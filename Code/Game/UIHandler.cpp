@@ -21,6 +21,8 @@ UIHandler::UIHandler(Camera* screenCamera)
 	m_screenCamera = screenCamera;
 	CreateVertsForMainMenu();
 	CreateVertsForLevelSelection();
+	CreateVertsForWhiteboxLevel();
+	CreateVertsForPausedMenu();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -38,23 +40,42 @@ void UIHandler::StartupCameraUI()
 //-----------------------------------------------------------------------------------------------
 void UIHandler::CreateVertsForMainMenu()
 {
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for Protogame2D", Vec2(504.f, 596.f), 32.f, Rgba8(127, 127, 0, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for Protogame2D", Vec2(500.f, 600.f), 32.f, Rgba8(255, 255, 0, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), 16.f, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), 16.f, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), 32.f, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), 32.f, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(352.f, 98.f), 32.f, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(350.f, 100.f), 32.f, Rgba8(255, 255, 255, 255));
+	float fontSize = 32.f;
+	float creditsFont = 16.f;
+
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for Protogame2D", Vec2(504.f, 596.f), fontSize, Rgba8(127, 127, 0, 255));
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for Protogame2D", Vec2(500.f, 600.f), fontSize, Rgba8(255, 255, 0, 255));
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), fontSize, Rgba8(127, 127, 127, 255));
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), fontSize, Rgba8(255, 255, 255, 255));
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(352.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(350.f, 100.f), fontSize, Rgba8(255, 255, 255, 255));
+
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), creditsFont, Rgba8(255, 255, 255, 255));
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), creditsFont, Rgba8(255, 255, 255, 255));
 }
 
 //------------------------------------------------------------------------------------------------
 void UIHandler::CreateVertsForLevelSelection()
 {
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, Stringf("This is the game screen for Protogame2D"), Vec2(550.f, 700.f), 32.f, Rgba8(255, 255, 255, 128));
+	float fontSize = 32.f;
+
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, Stringf("[Current Level]: Whitebox"), Vec2(550.f, 700.f), 32.f, Rgba8(255, 255, 255, 128));
 	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(352.f, 98.f), 32.f, Rgba8(127, 127, 127, 255));
 	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(350.f, 100.f), 32.f, Rgba8(255, 255, 255, 255));
-	
+}
+
+//------------------------------------------------------------------------------------------------
+void UIHandler::CreateVertsForWhiteboxLevel()
+{
+	float fontSize = 16.f;
+	AddVertsForTextTriangles2D(m_whiteboxLevelVerts, "[Whitebox Testing: Pause by Pressing ESC]", Vec2(350.f, 750.f), fontSize, Rgba8::WHITE);
+}
+
+//------------------------------------------------------------------------------------------------
+void UIHandler::CreateVertsForPausedMenu()
+{
+	float fontSize = 32.f;
+	AddVertsForTextTriangles2D(m_pausedMenuVerts, "Game Paused: Press ESC to go back to level selection", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -62,10 +83,10 @@ void UIHandler::SetUI(GameHandlerID gameHandlerID)
 {
 	switch (gameHandlerID)
 	{
-		case		GameHandlerID::MAIN_MENU:			m_navigationUI = MAIN;				break;
-		case		GameHandlerID::LEVEL_SELECT:		m_navigationUI = LEVEL_SELECTION;	break;
-		case		GameHandlerID::LEVEL_WHITEBOX:	m_navigationUI = LEVEL_WHITEBOX;	break;
-		case		GameHandlerID::PAUSED_MENU:		m_navigationUI = PAUSE_MENU;		break;
+		case		GameHandlerID::MAIN_MENU:			m_navigationUI = MAIN_MENU;			break;
+		case		GameHandlerID::LEVEL_SELECT:		m_navigationUI = LEVEL_SELECT;		break;
+		case		GameHandlerID::LEVEL_WHITEBOX:		m_navigationUI = LEVEL_WHITEBOX;	break;
+		case		GameHandlerID::PAUSED_MENU:			m_navigationUI = PAUSED_MENU;		break;
 		default:	ERROR_AND_DIE(Stringf("Invalid UI Number : %i", gameHandlerID));
 	}
 }
@@ -88,9 +109,10 @@ void UIHandler::Render() const
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
 	switch (m_navigationUI)
 	{
-	case NavigationUI::MAIN:			Render_MainMenu();	break;
-	case NavigationUI::LEVEL_SELECTION: Render_LevelSelection(); break;
-
+	case NavigationUI::MAIN_MENU:			Render_MainMenu();		break;
+	case NavigationUI::LEVEL_SELECT: Render_LevelSelection();		break;
+	case NavigationUI::LEVEL_WHITEBOX:	Render_WhiteboxLevel();		break;
+	case NavigationUI::PAUSED_MENU:		Render_PausedMenu();		break;
 	}
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
@@ -109,4 +131,16 @@ void UIHandler::Render_LevelSelection() const
 	g_engine->m_renderer->DrawVertexArray((int)m_levelSelectionVerts.size(), m_levelSelectionVerts.data());
 }
 
+//-----------------------------------------------------------------------------------------------
+void UIHandler::Render_WhiteboxLevel() const
+{
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)m_whiteboxLevelVerts.size(), m_whiteboxLevelVerts.data());
+}
 
+//-----------------------------------------------------------------------------------------------
+void UIHandler::Render_PausedMenu() const
+{
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)m_pausedMenuVerts.size(), m_pausedMenuVerts.data());
+}
