@@ -23,6 +23,8 @@ UIHandler::UIHandler(Camera* screenCamera)
 	CreateVertsForLevelSelection();
 	CreateVertsForWhiteboxLevel();
 	CreateVertsForPausedMenu();
+	CreateVertsForLevelComplete();
+	CreateVertsForLevelCrash();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -43,8 +45,8 @@ void UIHandler::CreateVertsForMainMenu()
 	float fontSize = 32.f;
 	float creditsFont = 16.f;
 
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for Protogame2D", Vec2(504.f, 596.f), fontSize, Rgba8(127, 127, 0, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for Protogame2D", Vec2(500.f, 600.f), fontSize, Rgba8(255, 255, 0, 255));
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for GeoDash", Vec2(504.f, 596.f), fontSize, Rgba8(127, 127, 0, 255));
+	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for GeoDash", Vec2(500.f, 600.f), fontSize, Rgba8(255, 255, 0, 255));
 	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), fontSize, Rgba8(127, 127, 127, 255));
 	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), fontSize, Rgba8(255, 255, 255, 255));
 	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(352.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
@@ -59,9 +61,9 @@ void UIHandler::CreateVertsForLevelSelection()
 {
 	float fontSize = 32.f;
 
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, Stringf("[Current Level]: Whitebox"), Vec2(550.f, 700.f), 32.f, Rgba8(255, 255, 255, 128));
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(352.f, 98.f), 32.f, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(350.f, 100.f), 32.f, Rgba8(255, 255, 255, 255));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, Stringf("[Current Level]: Whitebox"), Vec2(550.f, 700.f), fontSize, Rgba8(255, 255, 255, 128));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(352.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(350.f, 100.f), fontSize, Rgba8(255, 255, 255, 255));
 }
 
 //------------------------------------------------------------------------------------------------
@@ -69,6 +71,8 @@ void UIHandler::CreateVertsForWhiteboxLevel()
 {
 	float fontSize = 16.f;
 	AddVertsForTextTriangles2D(m_whiteboxLevelVerts, "[Whitebox Testing: Pause by Pressing ESC]", Vec2(350.f, 750.f), fontSize, Rgba8::WHITE);
+	AddVertsForTextTriangles2D(m_whiteboxLevelVerts, "[Crash by Pressing F1]", Vec2(350.f, 720.f), fontSize, Rgba8::WHITE);
+	AddVertsForTextTriangles2D(m_whiteboxLevelVerts, "[Complete by Pressing F2]", Vec2(350.f, 690.f), fontSize, Rgba8::WHITE);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -76,6 +80,20 @@ void UIHandler::CreateVertsForPausedMenu()
 {
 	float fontSize = 32.f;
 	AddVertsForTextTriangles2D(m_pausedMenuVerts, "Game Paused: Press ESC to go back to level selection", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
+}
+
+//------------------------------------------------------------------------------------------------
+void UIHandler::CreateVertsForLevelComplete()
+{
+	float fontSize = 32.f;
+	AddVertsForTextTriangles2D(m_levelCompleteVerts, "[LEVEL COMPLETE!]: Press ESC to go back to go back to the Level Selection Menu", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
+}
+
+//------------------------------------------------------------------------------------------------
+void UIHandler::CreateVertsForLevelCrash()
+{
+	float fontSize = 32.f;
+	AddVertsForTextTriangles2D(m_levelCrashVerts, "You have crashed!: Press SPACE to retry or ESC to go back", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -87,6 +105,8 @@ void UIHandler::SetUI(GameHandlerID gameHandlerID)
 		case		GameHandlerID::LEVEL_SELECT:		m_navigationUI = LEVEL_SELECT;		break;
 		case		GameHandlerID::LEVEL_WHITEBOX:		m_navigationUI = LEVEL_WHITEBOX;	break;
 		case		GameHandlerID::PAUSED_MENU:			m_navigationUI = PAUSED_MENU;		break;
+		case		GameHandlerID::LEVEL_CRASH:			m_navigationUI = LEVEL_CRASH;		break;
+		case		GameHandlerID::LEVEL_COMPLETE:			m_navigationUI = LEVEL_COMPLETE;		break;
 		default:	ERROR_AND_DIE(Stringf("Invalid UI Number : %i", gameHandlerID));
 	}
 }
@@ -109,10 +129,12 @@ void UIHandler::Render() const
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
 	switch (m_navigationUI)
 	{
-	case NavigationUI::MAIN_MENU:			Render_MainMenu();		break;
-	case NavigationUI::LEVEL_SELECT: Render_LevelSelection();		break;
+	case NavigationUI::MAIN_MENU:		Render_MainMenu();		break;
+	case NavigationUI::LEVEL_SELECT:	Render_LevelSelection();		break;
 	case NavigationUI::LEVEL_WHITEBOX:	Render_WhiteboxLevel();		break;
 	case NavigationUI::PAUSED_MENU:		Render_PausedMenu();		break;
+	case NavigationUI::LEVEL_CRASH:		Render_LevelCrash();		break;
+	case NavigationUI::LEVEL_COMPLETE:	Render_LevelComplete();		break;
 	}
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
@@ -138,9 +160,22 @@ void UIHandler::Render_WhiteboxLevel() const
 	g_engine->m_renderer->DrawVertexArray((int)m_whiteboxLevelVerts.size(), m_whiteboxLevelVerts.data());
 }
 
-//-----------------------------------------------------------------------------------------------
 void UIHandler::Render_PausedMenu() const
 {
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)m_pausedMenuVerts.size(), m_pausedMenuVerts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void UIHandler::Render_LevelComplete() const
+{
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)m_levelCompleteVerts.size(), m_levelCompleteVerts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void UIHandler::Render_LevelCrash() const
+{
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)m_levelCrashVerts.size(), m_levelCrashVerts.data());
 }

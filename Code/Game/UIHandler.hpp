@@ -13,6 +13,8 @@ enum NavigationUI
 	LEVEL_SELECT = 1,
 	LEVEL_WHITEBOX = 2,
 	PAUSED_MENU = 3,
+	LEVEL_CRASH = 4,
+	LEVEL_COMPLETE = 5,
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -29,6 +31,8 @@ public:
 	void CreateVertsForLevelSelection();
 	void CreateVertsForWhiteboxLevel();
 	void CreateVertsForPausedMenu();
+	void CreateVertsForLevelComplete();
+	void CreateVertsForLevelCrash();
 
 	void SetUI(GameHandlerID gameHandlerID);
 
@@ -41,12 +45,16 @@ public:
 	void Render_LevelSelection() const;
 	void Render_WhiteboxLevel() const;
 	void Render_PausedMenu() const;
+	void Render_LevelComplete() const;
+	void Render_LevelCrash() const;
 
 public:
 	std::vector<Vertex> m_mainMenuVerts;
 	std::vector<Vertex> m_levelSelectionVerts;
 	std::vector<Vertex> m_whiteboxLevelVerts;
 	std::vector<Vertex> m_pausedMenuVerts;
+	std::vector<Vertex> m_levelCompleteVerts;
+	std::vector<Vertex> m_levelCrashVerts;
 	
 	NavigationUI m_navigationUI;
 	Camera* m_screenCamera;
