@@ -45,16 +45,25 @@ void UIHandler::CreateVertsForMainMenu()
 	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(350.f, 100.f), 32.f, Rgba8(255, 255, 255, 255));
 }
 
-//-----------------------------------------------------------------------------------------------
-void UIHandler::SetUI(int uiNumber)
+//------------------------------------------------------------------------------------------------
+void UIHandler::CreateVertsForLevelSelection()
 {
-	switch (uiNumber)
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, Stringf("This is the game screen for Protogame2D"), Vec2(550.f, 700.f), 32.f, Rgba8(255, 255, 255, 128));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(352.f, 98.f), 32.f, Rgba8(127, 127, 127, 255));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(350.f, 100.f), 32.f, Rgba8(255, 255, 255, 255));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), 16.f, Rgba8(255, 255, 255, 255));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), 16.f, Rgba8(255, 255, 255, 255));
+}
+
+void UIHandler::SetUI(GameHandlerID gameHandlerID)
+{
+	switch (gameHandlerID)
 	{
-		case 0:		m_navigationUI = MAIN;				break;
-		case 1:		m_navigationUI = LEVEL_SELECTION;	break;
-		case 2:		m_navigationUI = LEVEL_WHITEBOX;	break;
-		case 3:		m_navigationUI = PAUSE_MENU;		break;
-		default:	ERROR_AND_DIE(Stringf("Invalid UI Number : %i", uiNumber));
+		case  GameHandlerID::MAIN_MENU:			m_navigationUI = MAIN;				break;
+		case  GameHandlerID::LEVEL_SELECT:		m_navigationUI = LEVEL_SELECTION;	break;
+		case  GameHandlerID::LEVEL_WHITEBOX:	m_navigationUI = LEVEL_WHITEBOX;	break;
+		case  GameHandlerID::PAUSED_MENU:		m_navigationUI = PAUSE_MENU;		break;
+		default:	ERROR_AND_DIE(Stringf("Invalid UI Number : %i", gameHandlerID));
 	}
 }
 
@@ -87,6 +96,13 @@ void UIHandler::Render_MainMenu() const
 {
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)m_mainMenuVerts.size(), m_mainMenuVerts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void UIHandler::Render_LevelSelection() const
+{
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)m_levelSelectionVerts.size(), m_mainMenuVerts.data());
 }
 
 

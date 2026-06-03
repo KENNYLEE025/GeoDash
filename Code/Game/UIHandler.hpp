@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/GameHandlerID.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Renderer/Camera.hpp"
 
@@ -25,7 +26,8 @@ public:
 	void StartupCameraUI();
 
 	void CreateVertsForMainMenu();
-	void SetUI(int uiNumber);
+	void CreateVertsForLevelSelection();
+	void SetUI(GameHandlerID gameHandlerID);
 
 	int GetCurrentUINumber() const;
 
@@ -33,8 +35,10 @@ public:
 	
 	void Render() const;
 	void Render_MainMenu() const;
+	void Render_LevelSelection() const;
 
 	std::vector<Vertex> m_mainMenuVerts;
+	std::vector<Vertex> m_levelSelectionVerts;
 	NavigationUI m_navigationUI;
 	Camera* m_screenCamera;
 };
