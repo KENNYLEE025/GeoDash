@@ -1,21 +1,10 @@
 #pragma once
 
-#include "Game/GameHandlerID.hpp"
+#include "Game/UIGameHandlerID.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Renderer/Camera.hpp"
 
 #include <vector>
-
-//-----------------------------------------------------------------------------------------------
-enum NavigationUI
-{
-	MAIN_MENU = 0,
-	LEVEL_SELECT = 1,
-	LEVEL_WHITEBOX = 2,
-	PAUSED_MENU = 3,
-	LEVEL_CRASH = 4,
-	LEVEL_COMPLETE = 5,
-};
 
 //-----------------------------------------------------------------------------------------------
 class UIHandler
@@ -34,9 +23,9 @@ public:
 	void CreateVertsForLevelComplete();
 	void CreateVertsForLevelCrash();
 
-	void SetUI(GameHandlerID gameHandlerID);
+	void SetUI(UIGameHandlerID gameHandlerID);
 
-	int GetCurrentUINumber() const;
+	UIGameHandlerID GetCurrentUINumber() const;
 
 	void Update(float deltaSeconds);
 	
@@ -56,6 +45,6 @@ public:
 	std::vector<Vertex> m_levelCompleteVerts;
 	std::vector<Vertex> m_levelCrashVerts;
 	
-	NavigationUI m_navigationUI;
+	UIGameHandlerID m_navigationUI;
 	Camera* m_screenCamera;
 };

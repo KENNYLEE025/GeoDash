@@ -97,22 +97,22 @@ void UIHandler::CreateVertsForLevelCrash()
 }
 
 //------------------------------------------------------------------------------------------------
-void UIHandler::SetUI(GameHandlerID gameHandlerID)
+void UIHandler::SetUI(UIGameHandlerID gameHandlerID)
 {
 	switch (gameHandlerID)
 	{
-		case		GameHandlerID::MAIN_MENU:			m_navigationUI = MAIN_MENU;			break;
-		case		GameHandlerID::LEVEL_SELECT:		m_navigationUI = LEVEL_SELECT;		break;
-		case		GameHandlerID::LEVEL_WHITEBOX:		m_navigationUI = LEVEL_WHITEBOX;	break;
-		case		GameHandlerID::PAUSED_MENU:			m_navigationUI = PAUSED_MENU;		break;
-		case		GameHandlerID::LEVEL_CRASH:			m_navigationUI = LEVEL_CRASH;		break;
-		case		GameHandlerID::LEVEL_COMPLETE:			m_navigationUI = LEVEL_COMPLETE;		break;
+		case		UIGameHandlerID::MAIN_MENU:			m_navigationUI = UIGameHandlerID::MAIN_MENU;			break;
+		case		UIGameHandlerID::LEVEL_SELECT:		m_navigationUI = UIGameHandlerID::LEVEL_SELECT;		break;
+		case		UIGameHandlerID::LEVEL_WHITEBOX:		m_navigationUI = UIGameHandlerID::LEVEL_WHITEBOX;	break;
+		case		UIGameHandlerID::PAUSED_MENU:			m_navigationUI = UIGameHandlerID::PAUSED_MENU;		break;
+		case		UIGameHandlerID::LEVEL_CRASH:			m_navigationUI = UIGameHandlerID::LEVEL_CRASH;		break;
+		case		UIGameHandlerID::LEVEL_COMPLETE:			m_navigationUI = UIGameHandlerID::LEVEL_COMPLETE;		break;
 		default:	ERROR_AND_DIE(Stringf("Invalid UI Number : %i", gameHandlerID));
 	}
 }
 
 //-----------------------------------------------------------------------------------------------
-int UIHandler::GetCurrentUINumber() const
+UIGameHandlerID UIHandler::GetCurrentUINumber() const
 {
 	return m_navigationUI;
 }
@@ -129,12 +129,12 @@ void UIHandler::Render() const
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
 	switch (m_navigationUI)
 	{
-	case NavigationUI::MAIN_MENU:		Render_MainMenu();		break;
-	case NavigationUI::LEVEL_SELECT:	Render_LevelSelection();		break;
-	case NavigationUI::LEVEL_WHITEBOX:	Render_WhiteboxLevel();		break;
-	case NavigationUI::PAUSED_MENU:		Render_PausedMenu();		break;
-	case NavigationUI::LEVEL_CRASH:		Render_LevelCrash();		break;
-	case NavigationUI::LEVEL_COMPLETE:	Render_LevelComplete();		break;
+	case UIGameHandlerID::MAIN_MENU:			Render_MainMenu();			break;
+	case UIGameHandlerID::LEVEL_SELECT:		Render_LevelSelection();	break;
+	case UIGameHandlerID::LEVEL_WHITEBOX:		Render_WhiteboxLevel();		break;
+	case UIGameHandlerID::PAUSED_MENU:		Render_PausedMenu();		break;
+	case UIGameHandlerID::LEVEL_CRASH:		Render_LevelCrash();		break;
+	case UIGameHandlerID::LEVEL_COMPLETE:		Render_LevelComplete();		break;
 	}
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }

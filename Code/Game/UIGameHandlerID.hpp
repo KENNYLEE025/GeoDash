@@ -1,6 +1,6 @@
 #pragma once
 
-enum class GameHandlerID
+enum class UIGameHandlerID
 {
 	MAIN_MENU = 0,
 	LEVEL_SELECT = 1,
