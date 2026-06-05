@@ -1,21 +1,18 @@
 #pragma once
 
 #include "Game/GameCommon.hpp"
+#include "Game/Player.hpp"
+#include "Game/UIGameHandlerID.hpp"
+#include "Game/UIHandler.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Renderer/Camera.hpp"
+#include "Engine/Core/Clock.hpp"
 
-//-----------------------------------------------------------------------------------------------
-class App;
-class Entity;
-class Debris;
+class Player;
 
-//-----------------------------------------------------------------------------------------------
-enum GameStates
-{
-	ATTRACTION_STATE,
-	INGAME_STATE,
-	GAME_STATE_SIZE
-};
+constexpr float PLAYER_CAMERA_X = 330.f;
+constexpr float PLAYER_CAMERA_Y = 510.f;
+
 
 //-----------------------------------------------------------------------------------------------
 class Game
@@ -24,34 +21,59 @@ public:
 	Game();
 	~Game();
 
-	void			Update();
-	void			Render() const;
+	void			Startup();
+	void			Shutdown();
 
-public:
-	Camera*			m_playerViewCamera									= nullptr;
-	Camera*			m_screenCamera										= nullptr;
+	void			CreatePlayer();
+	void			DeletePlayer();
 
-	Game*			m_game												= nullptr;
-	GameStates		m_gameState											= ATTRACTION_STATE;
-
-	bool			m_tempPauseInput									= false;
-
-	SoundID			m_menuMusicLoop										= MISSING_SOUND_ID;
-	SoundID			m_gameMusicLoop										= MISSING_SOUND_ID;
-
-	SoundPlaybackID m_musicChannel										= MISSING_SOUND_ID;
-
-protected:
-	void			UpdateAttractMode();
-
-	void			RenderUI() const;
-
-	void			RenderAttractMode() const;
-
-private:
 	void			InitializeSounds();
 	void			InitializeCameras();
+	void			InitializeUIHandler();
+	void			InitializeLevelGrid();
 
 	void			ShutdownAudio();
 	void			ShutdownCameras();
+
+	void			Update();
+	void			UpdatePlayerCamera();
+	void			Update_MenuState();
+	void			Update_LevelSelectState();
+	void			Update_LevelWhiteboxState();
+	void			Update_PausedGameState();
+	void			Update_LevelCompleteState();
+	void			Update_LevelCrashState();
+	void			ChangeGameState(UIGameHandlerID gameStateID);
+
+	void			Render() const;
+	void			RenderUI() const;
+	void			Render_AttractMode() const;
+
+	void			Render_WhiteboxLevel() const;
+
+	void			RenderGrid() const;
+
+
+	void			StartMusicLoop();
+
+public:
+	Camera*				m_playerViewCamera									= nullptr;
+	Camera*				m_screenCamera										= nullptr;
+
+	Clock				m_gameClock;
+
+	UIGameHandlerID		m_gameState											= UIGameHandlerID::MAIN_MENU;
+
+	bool				m_tempPauseInput									= false;
+
+	SoundID				m_menuMusicLoop										= MISSING_SOUND_ID;
+	SoundID				m_gameMusicLoop										= MISSING_SOUND_ID;
+
+	SoundPlaybackID		m_musicChannel										= MISSING_SOUND_ID;
+
+	UIHandler*			m_uiHandler = nullptr;
+
+	std::vector<Vertex> m_gridVerts;
+
+	Player*				m_player = nullptr;
 };

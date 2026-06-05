@@ -3,20 +3,16 @@
 #include "Game/App.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Core/Engine.hpp"
-#include "Engine/Core/Rgba8.hpp"
-#include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Renderer/Camera.hpp"
-#include "Engine/Renderer/SimpleTriangleFont.hpp"
 
 //-------------------------------------------------------------------------
 Game::Game()
+	: m_gameClock(Clock::GetSystemClock())
 {
-	InitializeSounds();
-	InitializeCameras();
-	m_musicChannel = g_engine->m_audio->StartSound(m_menuMusicLoop);
+	Startup();
 }
 
 //-------------------------------------------------------------------------
@@ -27,17 +23,75 @@ Game::~Game()
 }
 
 //-------------------------------------------------------------------------
+void Game::Startup()
+{
+	InitializeSounds();
+	InitializeCameras();
+	InitializeUIHandler();
+	InitializeLevelGrid();
+}
+
+//-------------------------------------------------------------------------
+void Game::Shutdown()
+{
+
+}
+
+//-------------------------------------------------------------------------
+void Game::CreatePlayer()
+{
+	if (!m_player)
+	{
+		m_player = new Player(this);
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::DeletePlayer()
+{
+	if (m_player)
+	{
+		delete m_player;
+		m_player = nullptr;
+	}
+}
+
+//-------------------------------------------------------------------------
 void Game::InitializeCameras()
 {
 	m_screenCamera = new Camera();
 	m_screenCamera->SetOrthoView(Vec2(0.f, 0.f), Vec2(SCREEN_SIZE_X, SCREEN_SIZE_Y));
+
+	m_playerViewCamera = new Camera();
+	m_playerViewCamera->SetOrthoView(Vec2(0.f, 0.f), Vec2(PLAYER_CAMERA_X, PLAYER_CAMERA_Y));
+}
+
+//-------------------------------------------------------------------------
+void Game::InitializeUIHandler()
+{
+	m_uiHandler = new UIHandler(m_screenCamera);
+	ChangeGameState(UIGameHandlerID::MAIN_MENU);
+}
+
+//-------------------------------------------------------------------------
+void Game::InitializeLevelGrid()
+{
+	float lineThickness = 10.f;
+	float gridSpacing = 30.f;			// 1 Tile Unit = 30 GD Units
+	float maxHeight = 100.f;
+	
+	for (int tileCountX = 0; tileCountX < 300; tileCountX++)
+	{
+		Vec2 gridLineMin = Vec2((int)tileCountX * gridSpacing, 0.f);
+		Vec2 gridLineMax = Vec2((int)tileCountX * gridSpacing, maxHeight);
+		AddVertsForLineSegment2D(m_gridVerts, gridLineMin, gridLineMax, lineThickness, Rgba8::GRAY);
+	}
 }
 
 //-------------------------------------------------------------------------
 void Game::InitializeSounds()
 {
-	m_menuMusicLoop = g_engine->m_audio->CreateOrGetSound("Data/Audio/menuLoop.mp3");
-	m_gameMusicLoop = g_engine->m_audio->CreateOrGetSound("Data/Audio/gameLoop.mp3");
+	
 }
 
 //-------------------------------------------------------------------------
@@ -62,84 +116,203 @@ void Game::ShutdownCameras()
 //-------------------------------------------------------------------------
 void Game::Update()
 {
-	if (m_gameState == ATTRACTION_STATE)
-	{
-		UpdateAttractMode();
-	}
+	float deltaSeconds = (float)m_gameClock.GetDeltaSeconds();
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	if (m_gameState == UIGameHandlerID::MAIN_MENU)
 	{
-		g_engine->m_audio->StopSound(m_musicChannel);
-		m_musicChannel = g_engine->m_audio->StartSound(m_menuMusicLoop, true, 0.5f, 0.f, 1.0f, false);
-		m_gameState = ATTRACTION_STATE;
+		Update_MenuState();
 	}
-
-	m_tempPauseInput = false;
+	else if (m_gameState == UIGameHandlerID::LEVEL_SELECT)
+	{
+		Update_LevelSelectState();
+	}
+	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
+	{
+		UpdatePlayerCamera();
+		Update_LevelWhiteboxState();
+	}
+	else if (m_gameState == UIGameHandlerID::PAUSED_MENU)
+	{
+		Update_PausedGameState();
+	}
+	else if (m_gameState == UIGameHandlerID::LEVEL_COMPLETE)
+	{
+		Update_LevelCompleteState();
+	}
+	else if (m_gameState == UIGameHandlerID::LEVEL_CRASH)
+	{
+		Update_LevelCrashState();
+	}
 }
 
 //-------------------------------------------------------------------------
-void Game::UpdateAttractMode()
+void Game::UpdatePlayerCamera()
 {
-	if (g_engine->m_input->wasKeyJustPressed(' ') || g_engine->m_input->wasKeyJustPressed('N'))
+	if (!m_player) return;
+	// Update player camera based on wasd
+
+	float playerViewMinX = m_player->m_position.x - PLAYER_CAMERA_X * 0.5f;
+	float playerViewMinY = m_player->m_position.y - PLAYER_CAMERA_Y * 0.5f;
+	float playerViewMaxX = m_player->m_position.x + PLAYER_CAMERA_X * 0.5f;
+	float playerViewMaxY = m_player->m_position.y + PLAYER_CAMERA_Y * 0.5f;
+
+	Vec2 viewMins = Vec2(playerViewMinX, playerViewMinY);
+	Vec2 viewMaxs = Vec2(playerViewMaxX, playerViewMaxY);
+
+	m_playerViewCamera->SetOrthoView(viewMins, viewMaxs);
+}
+
+//-------------------------------------------------------------------------
+void Game::ChangeGameState(UIGameHandlerID gameStateID)
+{
+	m_gameState = gameStateID;
+	m_uiHandler->SetUI(gameStateID);
+
+}
+
+//-------------------------------------------------------------------------
+void Game::Update_MenuState()
+{
+	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
-		m_tempPauseInput = true;
-
-		g_engine->m_audio->StopSound(m_musicChannel);
-		m_musicChannel = g_engine->m_audio->StartSound(m_gameMusicLoop, true, 0.5f, 0.f, 1.0f, false);
-
-		Vec2 worldCenter(WORLD_CENTER_X, WORLD_CENTER_Y);
-		m_tempPauseInput = true;
-		m_gameState = INGAME_STATE;
-		return;
+		g_engine->m_input->HandleKeyReleased(' ');
+		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
 	}
-
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))	
 	{
 		g_app->m_isQuitting = true;
 	}
 }
 
 //-------------------------------------------------------------------------
+void Game::Update_LevelSelectState()
+{
+	if (g_engine->m_input->wasKeyJustPressed(' '))
+	{
+		g_engine->m_input->HandleKeyReleased(' ');
+		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+		CreatePlayer();
+	}
+	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		ChangeGameState(UIGameHandlerID::MAIN_MENU);
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::Update_LevelWhiteboxState()
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		ChangeGameState(UIGameHandlerID::PAUSED_MENU);
+	}
+	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F1))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_F1);
+		ChangeGameState(UIGameHandlerID::LEVEL_CRASH);
+	}
+	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F2))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_F2);
+		ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::Update_PausedGameState()
+{
+	if (g_engine->m_input->wasKeyJustPressed(' '))
+	{
+		g_engine->m_input->HandleKeyReleased(' ');
+		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+	}
+	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
+		DeletePlayer();
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::Update_LevelCompleteState()
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
+		DeletePlayer();
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::Update_LevelCrashState()
+{
+	if (g_engine->m_input->wasKeyJustPressed(' '))
+	{
+		g_engine->m_input->HandleKeyReleased(' ');
+		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+		DeletePlayer();
+		CreatePlayer();
+	}
+	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
+		DeletePlayer();
+	}
+}
+
+//-------------------------------------------------------------------------
 void Game::Render() const
 {
-	if (m_gameState == ATTRACTION_STATE)
+	if (m_gameState == UIGameHandlerID::MAIN_MENU)
 	{
-		RenderAttractMode();
-		return;
+		Render_AttractMode();
+	}
+	else if (m_gameState == UIGameHandlerID::LEVEL_SELECT)
+	{
+
+	}
+	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
+	{
+		Render_WhiteboxLevel();
 	}
 
-	g_engine->m_renderer->BeginCamera(*m_screenCamera);
 	RenderUI();
-	g_engine->m_renderer->EndCamera(*m_screenCamera);
+}
+
+//-------------------------------------------------------------------------
+void Game::StartMusicLoop()
+{
+	m_musicChannel = g_engine->m_audio->StartSound(m_menuMusicLoop);
 }
 
 //-------------------------------------------------------------------------
 void Game::RenderUI() const
 {
-	std::vector<Vertex> m_attractionTextVerts;
-	AddVertsForTextTriangles2D(m_attractionTextVerts, Stringf("This is the game screen for Protogame2D"), Vec2(550.f, 700.f), 32.f, Rgba8(255, 255, 255, 128));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Press ESC to go to attract state", Vec2(352.f, 98.f), 32.f, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Press ESC to go to attract state", Vec2(350.f, 100.f), 32.f, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), 16.f, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), 16.f, Rgba8(255, 255, 255, 255));
-	g_engine->m_renderer->DrawVertexArray((int)m_attractionTextVerts.size(), m_attractionTextVerts.data());
+	m_uiHandler->Render();
 }
 
 //-------------------------------------------------------------------------
-void Game::RenderAttractMode() const
+void Game::Render_AttractMode() const
 {
-	g_engine->m_renderer->BeginCamera(*m_screenCamera);
+	
+}
 
-	std::vector<Vertex> m_attractionTextVerts;
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Attract screen for Protogame2D", Vec2(504.f, 596.f), 32.f, Rgba8(127, 127, 0, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Attract screen for Protogame2D", Vec2(500.f, 600.f), 32.f, Rgba8(255, 255, 0, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), 16.f, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), 16.f, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), 32.f, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), 32.f, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Press ESC to close game state", Vec2(352.f, 98.f), 32.f, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_attractionTextVerts, "Press ESC to close game state", Vec2(350.f, 100.f), 32.f, Rgba8(255, 255, 255, 255));
-	g_engine->m_renderer->DrawVertexArray((int)m_attractionTextVerts.size(), m_attractionTextVerts.data());
+//-------------------------------------------------------------------------
+void Game::Render_WhiteboxLevel() const
+{
+	g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
+	RenderGrid();
+	g_engine->m_renderer->EndCamera(*m_playerViewCamera);
+}
 
-	g_engine->m_renderer->EndCamera(*m_screenCamera);
+//-------------------------------------------------------------------------
+void Game::RenderGrid() const
+{
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)m_gridVerts.size(), m_gridVerts.data());
 }
