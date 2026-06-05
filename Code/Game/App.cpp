@@ -21,7 +21,7 @@ App::App()
 {
 	EngineConfig config;
 	config.m_windowConfig.m_clientAspect = 2.f;
-	config.m_windowConfig.m_windowTitle = "ProtoGame 2D";
+	config.m_windowConfig.m_windowTitle = "GeoDash";
 
 	g_engine = new Engine(config);
 	m_game = new Game();
@@ -118,8 +118,7 @@ void App::Update()
 //-------------------------------------------------------------------------
 void App::Render() const
 {
-	Rgba8 clearColor{0, 0, 0, 255};				
-	g_engine->m_renderer->ClearScreen(clearColor);
+	g_engine->m_renderer->ClearScreen(Rgba8::BLACK);
 	m_game->Render();
 
 	if (g_engine->m_console)

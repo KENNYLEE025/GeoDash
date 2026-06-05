@@ -14,6 +14,12 @@
     <Filter Include="Gameplay\GameConfig">
       <UniqueIdentifier>{dacd2c51-6d10-4de0-ad41-4212e35ddf49}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Gameplay\CubeProperties">
+      <UniqueIdentifier>{0214383a-4b2c-44da-9051-c69ea3373343}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Gameplay\UIHandler">
+      <UniqueIdentifier>{49e31463-c5e6-45be-a761-b838cd5e2228}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main_Windows.cpp">
@@ -28,6 +34,15 @@
     <ClCompile Include="GameCommon.cpp">
       <Filter>Gameplay\GameConfig</Filter>
     </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>Gameplay\CubeProperties</Filter>
+    </ClCompile>
+    <ClCompile Include="UIHandler.cpp">
+      <Filter>Gameplay\UIHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="UIGameHandlerID.hpp">
+      <Filter>Gameplay\UIHandler</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.hpp">
@@ -41,6 +56,15 @@
     </ClInclude>
     <ClInclude Include="GameCommon.hpp">
       <Filter>Gameplay\GameConfig</Filter>
+    </ClInclude>
+    <ClInclude Include="Player.hpp">
+      <Filter>Gameplay\CubeProperties</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerProperties.hpp">
+      <Filter>Gameplay\CubeProperties</Filter>
+    </ClInclude>
+    <ClInclude Include="UIHandler.hpp">
+      <Filter>Gameplay\UIHandler</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
