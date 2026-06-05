@@ -76,14 +76,21 @@ void Game::InitializeUIHandler()
 //-------------------------------------------------------------------------
 void Game::InitializeLevelGrid()
 {
-	float lineThickness = 10.f;
+	float lineThickness = 0.1f;
 	float gridSpacing = 30.f;			// 1 Tile Unit = 30 GD Units
-	float maxHeight = 100.f;
+	float maxHeight = 3000.f;
 	
 	for (int tileCountX = 0; tileCountX < 300; tileCountX++)
 	{
 		Vec2 gridLineMin = Vec2((int)tileCountX * gridSpacing, 0.f);
 		Vec2 gridLineMax = Vec2((int)tileCountX * gridSpacing, maxHeight);
+		AddVertsForLineSegment2D(m_gridVerts, gridLineMin, gridLineMax, lineThickness, Rgba8::GRAY);
+	}
+
+	for (int tileCountY = 0; tileCountY < 30; tileCountY++)
+	{
+		Vec2 gridLineMin = Vec2(0.f, (int)tileCountY * gridSpacing);
+		Vec2 gridLineMax = Vec2(900.f, (int)tileCountY * gridSpacing);
 		AddVertsForLineSegment2D(m_gridVerts, gridLineMin, gridLineMax, lineThickness, Rgba8::GRAY);
 	}
 }

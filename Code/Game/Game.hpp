@@ -10,8 +10,8 @@
 
 class Player;
 
-constexpr float PLAYER_CAMERA_X = 330.f;
-constexpr float PLAYER_CAMERA_Y = 510.f;
+constexpr float PLAYER_CAMERA_X = 475.f;
+constexpr float PLAYER_CAMERA_Y = 475.f * 0.5f;
 
 
 //-----------------------------------------------------------------------------------------------
