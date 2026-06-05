@@ -6,6 +6,7 @@
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Renderer/SimpleTriangleFont.hpp"
+#include "Player.hpp"
 
 //-----------------------------------------------------------------------------------------------
 UIHandler::UIHandler()
