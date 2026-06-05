@@ -36,7 +36,7 @@ public:
 	void			ShutdownCameras();
 
 	void			Update();
-	void			UpdatePlayerCamera();
+	void			UpdatePlayerCamera(float deltaSeconds);
 	void			Update_MenuState();
 	void			Update_LevelSelectState();
 	void			Update_LevelWhiteboxState();
@@ -50,6 +50,8 @@ public:
 	void			Render_AttractMode() const;
 
 	void			Render_WhiteboxLevel() const;
+
+	void			DebugRenderCurrentCoords() const;
 
 	void			RenderGrid() const;
 
@@ -76,4 +78,6 @@ public:
 	std::vector<Vertex> m_gridVerts;
 
 	Player*				m_player = nullptr;
+
+	bool				m_canRenderGrid = true;
 };

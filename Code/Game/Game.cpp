@@ -135,7 +135,7 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
-		UpdatePlayerCamera();
+		UpdatePlayerCamera(deltaSeconds);
 		Update_LevelWhiteboxState();
 	}
 	else if (m_gameState == UIGameHandlerID::PAUSED_MENU)
@@ -150,13 +150,15 @@ void Game::Update()
 	{
 		Update_LevelCrashState();
 	}
+
+	deltaSeconds;
 }
 
 //-------------------------------------------------------------------------
-void Game::UpdatePlayerCamera()
+void Game::UpdatePlayerCamera(float deltaSeconds)
 {
 	if (!m_player) return;
-	// Update player camera based on wasd
+	m_player->UpdateMovement(deltaSeconds);
 
 	float playerViewMinX = m_player->m_position.x - PLAYER_CAMERA_X * 0.5f;
 	float playerViewMinY = m_player->m_position.y - PLAYER_CAMERA_Y * 0.5f;
@@ -210,6 +212,11 @@ void Game::Update_LevelSelectState()
 //-------------------------------------------------------------------------
 void Game::Update_LevelWhiteboxState()
 {
+	if (g_engine->m_input->wasKeyJustPressed('G'))
+	{
+		m_canRenderGrid = !m_canRenderGrid;
+	}
+
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
@@ -225,6 +232,8 @@ void Game::Update_LevelWhiteboxState()
 		g_engine->m_input->HandleKeyReleased(KEYCODE_F2);
 		ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
 	}
+
+	
 }
 
 //-------------------------------------------------------------------------
@@ -312,9 +321,21 @@ void Game::Render_AttractMode() const
 //-------------------------------------------------------------------------
 void Game::Render_WhiteboxLevel() const
 {
-	g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
-	RenderGrid();
-	g_engine->m_renderer->EndCamera(*m_playerViewCamera);
+	if (m_canRenderGrid)
+	{
+		g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
+		RenderGrid();
+		g_engine->m_renderer->EndCamera(*m_playerViewCamera);
+	}
+	
+
+	DebugRenderCurrentCoords();
+}
+
+//-------------------------------------------------------------------------
+void Game::DebugRenderCurrentCoords() const
+{
+
 }
 
 //-------------------------------------------------------------------------

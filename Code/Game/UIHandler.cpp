@@ -130,12 +130,12 @@ void UIHandler::Render() const
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
 	switch (m_navigationUI)
 	{
-	case UIGameHandlerID::MAIN_MENU:			Render_MainMenu();			break;
+	case UIGameHandlerID::MAIN_MENU:		Render_MainMenu();			break;
 	case UIGameHandlerID::LEVEL_SELECT:		Render_LevelSelection();	break;
-	case UIGameHandlerID::LEVEL_WHITEBOX:		Render_WhiteboxLevel();		break;
+	case UIGameHandlerID::LEVEL_WHITEBOX:	Render_WhiteboxLevel();		break;
 	case UIGameHandlerID::PAUSED_MENU:		Render_PausedMenu();		break;
 	case UIGameHandlerID::LEVEL_CRASH:		Render_LevelCrash();		break;
-	case UIGameHandlerID::LEVEL_COMPLETE:		Render_LevelComplete();		break;
+	case UIGameHandlerID::LEVEL_COMPLETE:	Render_LevelComplete();		break;
 	}
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
