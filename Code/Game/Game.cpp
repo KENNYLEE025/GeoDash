@@ -158,12 +158,12 @@ void Game::Update()
 void Game::UpdatePlayerCamera(float deltaSeconds)
 {
 	if (!m_player) return;
-	m_player->UpdateMovement(deltaSeconds);
+	m_player->UpdateMovement_Input(deltaSeconds);
 
-	float playerViewMinX = m_player->m_position.x - PLAYER_CAMERA_X * 0.5f;
-	float playerViewMinY = m_player->m_position.y - PLAYER_CAMERA_Y * 0.5f;
-	float playerViewMaxX = m_player->m_position.x + PLAYER_CAMERA_X * 0.5f;
-	float playerViewMaxY = m_player->m_position.y + PLAYER_CAMERA_Y * 0.5f;
+	float playerViewMinX = m_player->m_cameraPosition.x - PLAYER_CAMERA_X * 0.5f;
+	float playerViewMinY = m_player->m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f;
+	float playerViewMaxX = m_player->m_cameraPosition.x + PLAYER_CAMERA_X * 0.5f;
+	float playerViewMaxY = m_player->m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f;
 
 	Vec2 viewMins = Vec2(playerViewMinX, playerViewMinY);
 	Vec2 viewMaxs = Vec2(playerViewMaxX, playerViewMaxY);
@@ -325,6 +325,7 @@ void Game::Render_WhiteboxLevel() const
 	{
 		g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
 		RenderGrid();
+		if (m_player)	m_player->RenderCube();
 		g_engine->m_renderer->EndCamera(*m_playerViewCamera);
 	}
 	
