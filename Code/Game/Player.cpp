@@ -30,6 +30,12 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 }
 
 //-----------------------------------------------------------------------------------------------
+void Player::Render() const
+{
+	RenderCube();
+}
+
+//-----------------------------------------------------------------------------------------------
 void Player::RenderCube() const
 {
 	std::vector<Vertex> verts;
