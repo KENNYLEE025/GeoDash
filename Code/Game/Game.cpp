@@ -325,7 +325,7 @@ void Game::Render_WhiteboxLevel() const
 	{
 		g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
 		RenderGrid();
-		if (m_player)	m_player->RenderCube();
+		if (m_player)	m_player->Render();
 		g_engine->m_renderer->EndCamera(*m_playerViewCamera);
 	}
 	
