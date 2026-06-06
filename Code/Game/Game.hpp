@@ -39,7 +39,7 @@ public:
 	void			UpdatePlayerCamera(float deltaSeconds);
 	void			Update_MenuState();
 	void			Update_LevelSelectState();
-	void			Update_LevelWhiteboxState();
+	void			Update_LevelWhiteboxState(float deltaSeconds);
 	void			Update_PausedGameState();
 	void			Update_LevelCompleteState();
 	void			Update_LevelCrashState();

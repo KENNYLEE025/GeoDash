@@ -87,10 +87,10 @@ void Game::InitializeLevelGrid()
 		AddVertsForLineSegment2D(m_gridVerts, gridLineMin, gridLineMax, lineThickness, Rgba8::GRAY);
 	}
 
-	for (int tileCountY = 0; tileCountY < 30; tileCountY++)
+	for (int tileCountY = 0; tileCountY < 300; tileCountY++)
 	{
 		Vec2 gridLineMin = Vec2(0.f, (int)tileCountY * gridSpacing);
-		Vec2 gridLineMax = Vec2(900.f, (int)tileCountY * gridSpacing);
+		Vec2 gridLineMax = Vec2(maxHeight, (int)tileCountY * gridSpacing);
 		AddVertsForLineSegment2D(m_gridVerts, gridLineMin, gridLineMax, lineThickness, Rgba8::GRAY);
 	}
 }
@@ -135,8 +135,9 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
+		if (m_player)	m_player->UpdateMovement_Physics(deltaSeconds);
 		UpdatePlayerCamera(deltaSeconds);
-		Update_LevelWhiteboxState();
+		Update_LevelWhiteboxState(deltaSeconds);
 	}
 	else if (m_gameState == UIGameHandlerID::PAUSED_MENU)
 	{
@@ -210,12 +211,14 @@ void Game::Update_LevelSelectState()
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_LevelWhiteboxState()
+void Game::Update_LevelWhiteboxState(float deltaSeconds)
 {
 	if (g_engine->m_input->wasKeyJustPressed('G'))
 	{
 		m_canRenderGrid = !m_canRenderGrid;
 	}
+
+	
 
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
