@@ -32,10 +32,10 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 	{
 		m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
 	}
-	if (g_engine->m_input->wasKeyJustPressed(' ') && m_isGrounded)
+	if (g_engine->m_input->isKeyDown(' ') && m_isGrounded)
 	{
 		m_cubeVelocity.y = PLAYER_DEFAULT_JUMP_FORCE;
-		m_isGrounded = false;
+ 		m_isGrounded = false;
 	}
 	m_cubePosition = Vec2(m_cameraPosition.x, m_cubePosition.y);
 }
@@ -43,17 +43,26 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void Player::UpdateMovement_Physics(float deltaSeconds)
 {
-	Vec2 normalizedGravityAcceleration = Vec2::ZERO;
-	if (!m_isGravityReversed)
-	{
-		normalizedGravityAcceleration.y = -1.f;
+	Vec2 normalizedGravityAcceleration = Vec2::ZERO; 
+	if (!m_isGravityReversed) 
+	{ 
+		normalizedGravityAcceleration.y = -1.f; 
+	} 
+	
+	if (!m_isGrounded) 
+	{ 
 		m_cubeVelocity += normalizedGravityAcceleration * PLAYER_GRAVITY_ACCELERATION * deltaSeconds;
-		m_cubePosition += m_cubeVelocity * deltaSeconds;
-		if (m_cubePosition.y <= 15.f)
-		{
-			m_cubePosition.y = 15.f;
-			m_isGrounded = true;
-		}
+		m_cubePosition += m_cubeVelocity * deltaSeconds; 
+	} 
+	
+	if (m_cubePosition.y <= 15.f) 
+	{ 
+		m_cubePosition.y = 15.f; 
+		m_isGrounded = true; 
+	} 
+	else 
+	{
+		m_isGrounded = false; 
 	}
 }
 

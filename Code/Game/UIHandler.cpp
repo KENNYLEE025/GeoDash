@@ -7,9 +7,11 @@
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Renderer/SimpleTriangleFont.hpp"
 #include "Player.hpp"
+#include "App.hpp"
 
 //-----------------------------------------------------------------------------------------------
-UIHandler::UIHandler()
+UIHandler::UIHandler(BitmapFont* font)
+	: m_bitmapFont(font)
 {
 	StartupCameraUI();
 
@@ -17,9 +19,10 @@ UIHandler::UIHandler()
 	CreateVertsForLevelSelection();
 }
 
-UIHandler::UIHandler(Camera* screenCamera)
+UIHandler::UIHandler(Camera* screenCamera, BitmapFont* font)
+	: m_bitmapFont(font)
 {
-	m_screenCamera = screenCamera;
+ 	m_screenCamera = screenCamera;
 	CreateVertsForMainMenu();
 	CreateVertsForLevelSelection();
 	CreateVertsForWhiteboxLevel();
@@ -62,9 +65,9 @@ void UIHandler::CreateVertsForLevelSelection()
 {
 	float fontSize = 32.f;
 
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, Stringf("[Current Level]: Whitebox"), Vec2(550.f, 700.f), fontSize, Rgba8(255, 255, 255, 128));
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(352.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(350.f, 100.f), fontSize, Rgba8(255, 255, 255, 255));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, Stringf("[Current Level]: Whitebox"), Vec2(500.f, 700.f), fontSize, Rgba8(255, 255, 255, 128));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(452.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
+	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(450.f, 100.f), fontSize, Rgba8(255, 255, 255, 255));
 }
 
 //------------------------------------------------------------------------------------------------
@@ -159,8 +162,11 @@ void UIHandler::Render_WhiteboxLevel() const
 {
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)m_whiteboxLevelVerts.size(), m_whiteboxLevelVerts.data());
+
+	RenderGDCoordsUI();
 }
 
+//-----------------------------------------------------------------------------------------------
 void UIHandler::Render_PausedMenu() const
 {
 	g_engine->m_renderer->BindShader(nullptr);
@@ -179,4 +185,20 @@ void UIHandler::Render_LevelCrash() const
 {
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)m_levelCrashVerts.size(), m_levelCrashVerts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void UIHandler::RenderGDCoordsUI() const
+{
+	std::vector<Vertex> verts; 
+	Player*& player = g_app->m_game->m_player;
+	Vec2 cubeCurrentGDCoords = Vec2(player->m_cubePosition.x, player->m_cubePosition.y);
+	m_bitmapFont->AddVertsForText2D(verts, Vec2(10.f, 10.f), 20.f, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y));
+	m_bitmapFont->AddVertsForText2D(verts, Vec2(10.f, 100.f), 20.f, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y));
+	m_bitmapFont->AddVertsForText2D(verts, Vec2(10.f, 70.f), 20.f, Stringf("[On Ground: %s]", player->m_isGrounded ? "TRUE" : "FALSE"));
+	m_bitmapFont->AddVertsForText2D(verts, Vec2(10.f, 40.f), 20.f, Stringf("[Flip Gravity: %s]", player->m_isGravityReversed ? "TRUE" : "FALSE"));
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+	g_engine->m_renderer->BindTexture(nullptr);
 }

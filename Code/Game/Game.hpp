@@ -31,6 +31,8 @@ public:
 	void			InitializeCameras();
 	void			InitializeUIHandler();
 	void			InitializeLevelGrid();
+	void			InitializeFonts();
+
 
 	void			ShutdownAudio();
 	void			ShutdownCameras();
@@ -78,6 +80,7 @@ public:
 	std::vector<Vertex> m_gridVerts;
 
 	Player*				m_player = nullptr;
-
+	BitmapFont*			m_bitmapFont = nullptr;
+	
 	bool				m_canRenderGrid = true;
 };

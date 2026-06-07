@@ -25,6 +25,7 @@ Game::~Game()
 //-------------------------------------------------------------------------
 void Game::Startup()
 {
+	InitializeFonts();
 	InitializeSounds();
 	InitializeCameras();
 	InitializeUIHandler();
@@ -69,7 +70,7 @@ void Game::InitializeCameras()
 //-------------------------------------------------------------------------
 void Game::InitializeUIHandler()
 {
-	m_uiHandler = new UIHandler(m_screenCamera);
+	m_uiHandler = new UIHandler(m_screenCamera, m_bitmapFont);
 	ChangeGameState(UIGameHandlerID::MAIN_MENU);
 }
 
@@ -93,6 +94,12 @@ void Game::InitializeLevelGrid()
 		Vec2 gridLineMax = Vec2(maxHeight, (int)tileCountY * gridSpacing);
 		AddVertsForLineSegment2D(m_gridVerts, gridLineMin, gridLineMax, lineThickness, Rgba8::GRAY);
 	}
+}
+
+//-------------------------------------------------------------------------
+void Game::InitializeFonts()
+{
+	m_bitmapFont = g_engine->m_renderer->CreateOrGetBitmapFont("Data/Fonts/SquirrelFixedFont");
 }
 
 //-------------------------------------------------------------------------
@@ -328,14 +335,15 @@ void Game::Render_WhiteboxLevel() const
 	{
 		g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
 		RenderGrid();
-		if (m_player)	m_player->Render();
+		if (m_player)
+		{
+			m_player->Render();
+		}
 		g_engine->m_renderer->EndCamera(*m_playerViewCamera);
 	}
-	
 
 	DebugRenderCurrentCoords();
 }
-
 //-------------------------------------------------------------------------
 void Game::DebugRenderCurrentCoords() const
 {

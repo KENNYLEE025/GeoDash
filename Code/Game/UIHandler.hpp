@@ -2,6 +2,7 @@
 
 #include "Game/UIGameHandlerID.hpp"
 #include "Engine/Core/Vertex.hpp"
+#include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Renderer/Camera.hpp"
 
 #include <vector>
@@ -10,8 +11,8 @@
 class UIHandler
 {
 public:
-	UIHandler();
-	UIHandler(Camera* screenCamera);
+	UIHandler(BitmapFont* font);
+	UIHandler(Camera* screenCamera, BitmapFont* font);
 	~UIHandler();
 
 	void StartupCameraUI();
@@ -37,6 +38,8 @@ public:
 	void Render_LevelComplete() const;
 	void Render_LevelCrash() const;
 
+	void RenderGDCoordsUI() const;
+
 public:
 	std::vector<Vertex> m_mainMenuVerts;
 	std::vector<Vertex> m_levelSelectionVerts;
@@ -47,4 +50,6 @@ public:
 	
 	UIGameHandlerID m_navigationUI;
 	Camera* m_screenCamera;
+
+	BitmapFont* m_bitmapFont = nullptr;
 };
