@@ -190,13 +190,17 @@ void UIHandler::Render_LevelCrash() const
 //-----------------------------------------------------------------------------------------------
 void UIHandler::RenderGDCoordsUI() const
 {
+	float screenPadding = 10.f;
+	float fontSize = 20.f;
+
 	std::vector<Vertex> verts; 
 	Player*& player = g_app->m_game->m_player;
 	Vec2 cubeCurrentGDCoords = Vec2(player->m_cubePosition.x, player->m_cubePosition.y);
-	m_bitmapFont->AddVertsForText2D(verts, Vec2(10.f, 10.f), 20.f, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y));
-	m_bitmapFont->AddVertsForText2D(verts, Vec2(10.f, 100.f), 20.f, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y));
-	m_bitmapFont->AddVertsForText2D(verts, Vec2(10.f, 70.f), 20.f, Stringf("[On Ground: %s]", player->m_isGrounded ? "TRUE" : "FALSE"));
-	m_bitmapFont->AddVertsForText2D(verts, Vec2(10.f, 40.f), 20.f, Stringf("[Flip Gravity: %s]", player->m_isGravityReversed ? "TRUE" : "FALSE"));
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, 100.f), fontSize);
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[On Ground: %s]", player->m_isGrounded ? "TRUE" : "FALSE"), Vec2(screenPadding, 70.f), fontSize);
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Flip Gravity: %s]", player->m_isGravityReversed ? "TRUE" : "FALSE"), Vec2(screenPadding, 40.f), fontSize);
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Can Activate Orb On Click]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, screenPadding), fontSize);
+
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());

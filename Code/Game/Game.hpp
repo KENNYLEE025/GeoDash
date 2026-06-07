@@ -53,8 +53,6 @@ public:
 
 	void			Render_WhiteboxLevel() const;
 
-	void			DebugRenderCurrentCoords() const;
-
 	void			RenderGrid() const;
 
 

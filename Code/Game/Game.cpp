@@ -225,8 +225,6 @@ void Game::Update_LevelWhiteboxState(float deltaSeconds)
 		m_canRenderGrid = !m_canRenderGrid;
 	}
 
-	
-
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
@@ -341,13 +339,6 @@ void Game::Render_WhiteboxLevel() const
 		}
 		g_engine->m_renderer->EndCamera(*m_playerViewCamera);
 	}
-
-	DebugRenderCurrentCoords();
-}
-//-------------------------------------------------------------------------
-void Game::DebugRenderCurrentCoords() const
-{
-
 }
 
 //-------------------------------------------------------------------------
