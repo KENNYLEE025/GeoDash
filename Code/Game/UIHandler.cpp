@@ -46,58 +46,58 @@ void UIHandler::StartupCameraUI()
 //-----------------------------------------------------------------------------------------------
 void UIHandler::CreateVertsForMainMenu()
 {
-	float fontSize = 32.f;
-	float creditsFont = 16.f;
+	float fontSize = 16.f;
+	float creditsFont = 12.f;
 
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for GeoDash", Vec2(504.f, 596.f), fontSize, Rgba8(127, 127, 0, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Attract screen for GeoDash", Vec2(500.f, 600.f), fontSize, Rgba8(255, 255, 0, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), fontSize, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), fontSize, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(352.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(350.f, 100.f), fontSize, Rgba8(255, 255, 255, 255));
+	m_bitmapFont->AddVertsForText2D(m_mainMenuVerts, "Attract screen for GeoDash", Vec2(504.f, 596.f), fontSize, Rgba8(127, 127, 0, 255));
+	m_bitmapFont->AddVertsForText2D(m_mainMenuVerts, "Attract screen for GeoDash", Vec2(500.f, 600.f), fontSize, Rgba8(255, 255, 0, 255));
+	m_bitmapFont->AddVertsForText2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), fontSize, Rgba8(127, 127, 127, 255));
+	m_bitmapFont->AddVertsForText2D(m_mainMenuVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), fontSize, Rgba8(255, 255, 255, 255));
+	m_bitmapFont->AddVertsForText2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(352.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
+	m_bitmapFont->AddVertsForText2D(m_mainMenuVerts, "Press ESC to close game state", Vec2(350.f, 100.f), fontSize, Rgba8(255, 255, 255, 255));
 
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), creditsFont, Rgba8(255, 255, 255, 255));
-	AddVertsForTextTriangles2D(m_mainMenuVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), creditsFont, Rgba8(255, 255, 255, 255));
+	m_bitmapFont->AddVertsForText2D(m_mainMenuVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), creditsFont, Rgba8(255, 255, 255, 255));
+	m_bitmapFont->AddVertsForText2D(m_mainMenuVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), creditsFont, Rgba8(255, 255, 255, 255));
 }
 
 //------------------------------------------------------------------------------------------------
 void UIHandler::CreateVertsForLevelSelection()
 {
-	float fontSize = 32.f;
+	float fontSize = 16.f;
 
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, Stringf("[Current Level]: Whitebox"), Vec2(500.f, 700.f), fontSize, Rgba8(255, 255, 255, 128));
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(452.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
-	AddVertsForTextTriangles2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(450.f, 100.f), fontSize, Rgba8(255, 255, 255, 255));
+	m_bitmapFont->AddVertsForText2D(m_levelSelectionVerts, Stringf("[Current Level]: Whitebox"), Vec2(500.f, 700.f), fontSize, Rgba8(255, 255, 255, 128));
+	m_bitmapFont->AddVertsForText2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(452.f, 98.f), fontSize, Rgba8(127, 127, 127, 255));
+	m_bitmapFont->AddVertsForText2D(m_levelSelectionVerts, "Press ESC to go to attract state", Vec2(450.f, 100.f), fontSize, Rgba8(255, 255, 255, 255));
 }
 
 //------------------------------------------------------------------------------------------------
 void UIHandler::CreateVertsForWhiteboxLevel()
 {
 	float fontSize = 16.f;
-	AddVertsForTextTriangles2D(m_whiteboxLevelVerts, "[Whitebox Testing: Pause by Pressing ESC]", Vec2(350.f, 750.f), fontSize, Rgba8::WHITE);
-	AddVertsForTextTriangles2D(m_whiteboxLevelVerts, "[Crash by Pressing F1]", Vec2(350.f, 720.f), fontSize, Rgba8::WHITE);
-	AddVertsForTextTriangles2D(m_whiteboxLevelVerts, "[Complete by Pressing F2]", Vec2(350.f, 690.f), fontSize, Rgba8::WHITE);
+	m_bitmapFont->AddVertsForText2D(m_whiteboxLevelVerts, "[Whitebox Testing: Pause by Pressing ESC]", Vec2(1200.f, 750.f), fontSize, Rgba8::WHITE);
+	m_bitmapFont->AddVertsForText2D(m_whiteboxLevelVerts, "[Crash by Pressing F1]", Vec2(1200.f, 720.f), fontSize, Rgba8::WHITE);
+	m_bitmapFont->AddVertsForText2D(m_whiteboxLevelVerts, "[Complete by Pressing F2]", Vec2(1200.f, 690.f), fontSize, Rgba8::WHITE);
 }
 
 //------------------------------------------------------------------------------------------------
 void UIHandler::CreateVertsForPausedMenu()
 {
-	float fontSize = 32.f;
-	AddVertsForTextTriangles2D(m_pausedMenuVerts, "Game Paused: Press ESC to go back to level selection", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
+	float fontSize = 16.f;
+	m_bitmapFont->AddVertsForText2D(m_pausedMenuVerts, "Game Paused: Press ESC to go back to level selection", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
 }
 
 //------------------------------------------------------------------------------------------------
 void UIHandler::CreateVertsForLevelComplete()
 {
-	float fontSize = 32.f;
-	AddVertsForTextTriangles2D(m_levelCompleteVerts, "[LEVEL COMPLETE!]: Press ESC to go back to go back to the Level Selection Menu", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
+	float fontSize = 16.f;
+	m_bitmapFont->AddVertsForText2D(m_levelCompleteVerts, "[LEVEL COMPLETE!]: Press ESC to go back to go back to the Level Selection Menu", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
 }
 
 //------------------------------------------------------------------------------------------------
 void UIHandler::CreateVertsForLevelCrash()
 {
-	float fontSize = 32.f;
-	AddVertsForTextTriangles2D(m_levelCrashVerts, "You have crashed!: Press SPACE to retry or ESC to go back", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
+	float fontSize = 16.f;
+	m_bitmapFont->AddVertsForText2D(m_levelCrashVerts, "You have crashed!: Press SPACE to retry or ESC to go back", Vec2(350.f, 450.f), fontSize, Rgba8::WHITE);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -131,6 +131,9 @@ void UIHandler::Update(float deltaSeconds)
 void UIHandler::Render() const 
 {
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
+	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+	g_engine->m_renderer->BindShader(nullptr);
+
 	switch (m_navigationUI)
 	{
 	case UIGameHandlerID::MAIN_MENU:		Render_MainMenu();			break;
@@ -146,21 +149,18 @@ void UIHandler::Render() const
 //-----------------------------------------------------------------------------------------------
 void UIHandler::Render_MainMenu() const
 {
-	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)m_mainMenuVerts.size(), m_mainMenuVerts.data());
 }
 
 //-----------------------------------------------------------------------------------------------
 void UIHandler::Render_LevelSelection() const
 {
-	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)m_levelSelectionVerts.size(), m_levelSelectionVerts.data());
 }
 
 //-----------------------------------------------------------------------------------------------
 void UIHandler::Render_WhiteboxLevel() const
 {
-	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)m_whiteboxLevelVerts.size(), m_whiteboxLevelVerts.data());
 
 	RenderGDCoordsUI();
@@ -191,7 +191,7 @@ void UIHandler::Render_LevelCrash() const
 void UIHandler::RenderGDCoordsUI() const
 {
 	float screenPadding = 10.f;
-	float fontSize = 20.f;
+	float fontSize = 16.f;
 
 	std::vector<Vertex> verts; 
 	Player*& player = g_app->m_game->m_player;
@@ -201,8 +201,14 @@ void UIHandler::RenderGDCoordsUI() const
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Flip Gravity: %s]", player->m_isGravityReversed ? "TRUE" : "FALSE"), Vec2(screenPadding, 40.f), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Can Activate Orb On Click]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, screenPadding), fontSize);
 
+	AABB2 screenBox = AABB2(Vec2::ZERO, m_screenCamera->GetOrthoTopRight());
+	Vec2 mouseCursorPos = g_engine->m_window->GetNormalizedMouseUV();
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cursor Screen Position Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 770.f), fontSize);
+
+
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cursor Player GD Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x + player->m_cubePosition.x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 750.f), fontSize);
+
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, 100.f), fontSize);
 	g_engine->m_renderer->BindShader(nullptr);
-	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
-	g_engine->m_renderer->BindTexture(nullptr);
 }
