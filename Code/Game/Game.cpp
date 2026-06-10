@@ -3,6 +3,7 @@
 #include "Game/App.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Math/Vec2.hpp"
@@ -54,6 +55,25 @@ void Game::DeletePlayer()
 	{
 		delete m_player;
 		m_player = nullptr;
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::CreateObjects()
+{
+	if (!m_gdObject)
+	{
+		m_gdObject = new GDObject();
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::DeleteObjects()
+{
+	if (m_gdObject)
+	{
+		delete m_gdObject;
+		m_gdObject = nullptr;
 	}
 }
 
@@ -209,6 +229,7 @@ void Game::Update_LevelSelectState()
 		g_engine->m_input->HandleKeyReleased(' ');
 		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
 		CreatePlayer();
+		CreateObjects();
 	}
 	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
@@ -220,6 +241,8 @@ void Game::Update_LevelSelectState()
 //-------------------------------------------------------------------------
 void Game::Update_LevelWhiteboxState(float deltaSeconds)
 {
+	UNUSED(deltaSeconds);
+
 	if (g_engine->m_input->wasKeyJustPressed('G'))
 	{
 		m_canRenderGrid = !m_canRenderGrid;
@@ -240,8 +263,6 @@ void Game::Update_LevelWhiteboxState(float deltaSeconds)
 		g_engine->m_input->HandleKeyReleased(KEYCODE_F2);
 		ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
 	}
-
-	
 }
 
 //-------------------------------------------------------------------------
@@ -257,6 +278,7 @@ void Game::Update_PausedGameState()
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
 		DeletePlayer();
+		DeleteObjects();
 	}
 }
 
@@ -268,6 +290,7 @@ void Game::Update_LevelCompleteState()
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
 		DeletePlayer();
+		DeleteObjects();
 	}
 }
 
@@ -278,6 +301,7 @@ void Game::Update_LevelCrashState()
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
 		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+		
 		DeletePlayer();
 		CreatePlayer();
 	}
@@ -286,6 +310,7 @@ void Game::Update_LevelCrashState()
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
 		DeletePlayer();
+		DeleteObjects();
 	}
 }
 
@@ -329,16 +354,22 @@ void Game::Render_AttractMode() const
 //-------------------------------------------------------------------------
 void Game::Render_WhiteboxLevel() const
 {
+	g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
+	
 	if (m_canRenderGrid)
 	{
-		g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
 		RenderGrid();
-		if (m_player)
-		{
-			m_player->Render();
-		}
-		g_engine->m_renderer->EndCamera(*m_playerViewCamera);
 	}
+	if (m_gdObject)
+	{
+		m_gdObject->Render();
+	}
+	if (m_player)
+	{
+		m_player->Render();
+	}
+
+	g_engine->m_renderer->EndCamera(*m_playerViewCamera);
 }
 
 //-------------------------------------------------------------------------

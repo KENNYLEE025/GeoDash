@@ -20,6 +20,9 @@
     <Filter Include="Gameplay\UIHandler">
       <UniqueIdentifier>{49e31463-c5e6-45be-a761-b838cd5e2228}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Gameplay\LevelObjects">
+      <UniqueIdentifier>{d99127f5-9318-4470-aa6e-9245cd55d4f9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main_Windows.cpp">
@@ -42,6 +45,9 @@
     </ClCompile>
     <ClCompile Include="UIGameHandlerID.hpp">
       <Filter>Gameplay\UIHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="GDObject.cpp">
+      <Filter>Gameplay\LevelObjects</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -66,8 +72,13 @@
     <ClInclude Include="UIHandler.hpp">
       <Filter>Gameplay\UIHandler</Filter>
     </ClInclude>
+    <ClInclude Include="GDObject.hpp">
+      <Filter>Gameplay\LevelObjects</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\readme.md" />
+    <None Include="..\..\readme.md">
+      <Filter>Gameplay</Filter>
+    </None>
   </ItemGroup>
 </Project>

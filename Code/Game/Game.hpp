@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/GameCommon.hpp"
+#include "Game/GDObject.hpp"
 #include "Game/Player.hpp"
 #include "Game/UIGameHandlerID.hpp"
 #include "Game/UIHandler.hpp"
@@ -27,16 +28,20 @@ public:
 	void			CreatePlayer();
 	void			DeletePlayer();
 
+	void			CreateObjects();
+	void			DeleteObjects();
+
 	void			InitializeSounds();
 	void			InitializeCameras();
 	void			InitializeUIHandler();
 	void			InitializeLevelGrid();
 	void			InitializeFonts();
 
-
+	// Shutdown Functions
 	void			ShutdownAudio();
 	void			ShutdownCameras();
 
+	// Update Functions
 	void			Update();
 	void			UpdatePlayerCamera(float deltaSeconds);
 	void			Update_MenuState();
@@ -81,4 +86,6 @@ public:
 	BitmapFont*			m_bitmapFont = nullptr;
 	
 	bool				m_canRenderGrid = true;
+
+	GDObject*			m_gdObject = nullptr;
 };
