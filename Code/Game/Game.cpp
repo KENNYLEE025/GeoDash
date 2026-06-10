@@ -6,6 +6,7 @@
 #include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Input/InputSystem.hpp"
+#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Renderer/Camera.hpp"
 
@@ -82,9 +83,6 @@ void Game::InitializeCameras()
 {
 	m_screenCamera = new Camera();
 	m_screenCamera->SetOrthoView(Vec2(0.f, 0.f), Vec2(SCREEN_SIZE_X, SCREEN_SIZE_Y));
-
-	m_playerViewCamera = new Camera();
-	m_playerViewCamera->SetOrthoView(Vec2(0.f, 0.f), Vec2(PLAYER_CAMERA_X, PLAYER_CAMERA_Y));
 }
 
 //-------------------------------------------------------------------------
@@ -142,9 +140,6 @@ void Game::ShutdownCameras()
 {
 	delete m_screenCamera;
 	m_screenCamera = nullptr;
-
-	delete m_playerViewCamera;
-	m_playerViewCamera = nullptr;
 }
 
 //-------------------------------------------------------------------------
@@ -162,8 +157,9 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
-		if (m_player)	m_player->UpdateMovement_Physics(deltaSeconds);
-		UpdatePlayerCamera(deltaSeconds);
+		if (m_player)	m_player->Update(deltaSeconds);
+		
+		CheckPlayerVsObjectsCollision(m_player, m_gdObject);
 		Update_LevelWhiteboxState(deltaSeconds);
 	}
 	else if (m_gameState == UIGameHandlerID::PAUSED_MENU)
@@ -180,23 +176,6 @@ void Game::Update()
 	}
 
 	deltaSeconds;
-}
-
-//-------------------------------------------------------------------------
-void Game::UpdatePlayerCamera(float deltaSeconds)
-{
-	if (!m_player) return;
-	m_player->UpdateMovement_Input(deltaSeconds);
-
-	float playerViewMinX = m_player->m_cameraPosition.x - PLAYER_CAMERA_X * 0.5f;
-	float playerViewMinY = m_player->m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f;
-	float playerViewMaxX = m_player->m_cameraPosition.x + PLAYER_CAMERA_X * 0.5f;
-	float playerViewMaxY = m_player->m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f;
-
-	Vec2 viewMins = Vec2(playerViewMinX, playerViewMinY);
-	Vec2 viewMaxs = Vec2(playerViewMaxX, playerViewMaxY);
-
-	m_playerViewCamera->SetOrthoView(viewMins, viewMaxs);
 }
 
 //-------------------------------------------------------------------------
@@ -314,6 +293,30 @@ void Game::Update_LevelCrashState()
 	}
 }
 
+
+//-------------------------------------------------------------------------
+void Game::CheckPlayerVsObjectsCollision(Player* player, GDObject* object)
+{
+	if (!player) return;
+	if (!object) return;
+
+	float playerCornerOffset = 15.f;
+	float playerWorldHitboxMinsX = player->m_cubePosition.x - playerCornerOffset; 
+	float playerWorldHitboxMinsY = player->m_cubePosition.y - playerCornerOffset;
+	float playerWorldHitboxMaxsX = player->m_cubePosition.x + playerCornerOffset;
+	float playerWorldHitboxMaxsY = player->m_cubePosition.y + playerCornerOffset;
+
+	AABB2 playerHitbox = AABB2(playerWorldHitboxMinsX, playerWorldHitboxMinsY, playerWorldHitboxMaxsX, playerWorldHitboxMaxsY);
+	AABB2 objectHitbox = object->m_hitbox;
+
+	if (!DoAABBsOverlap2D(playerHitbox, objectHitbox))
+	{
+		return;
+	}
+
+	m_player->m_isAlive = false;
+}
+
 //-------------------------------------------------------------------------
 void Game::Render() const
 {
@@ -354,22 +357,22 @@ void Game::Render_AttractMode() const
 //-------------------------------------------------------------------------
 void Game::Render_WhiteboxLevel() const
 {
-	g_engine->m_renderer->BeginCamera(*m_playerViewCamera);
+	g_engine->m_renderer->BeginCamera(*m_player->m_playerViewCamera);
 	
 	if (m_canRenderGrid)
 	{
 		RenderGrid();
 	}
+	if (!m_player)	return;
+	
 	if (m_gdObject)
 	{
 		m_gdObject->Render();
 	}
-	if (m_player)
-	{
-		m_player->Render();
-	}
+	
+	m_player->Render();
 
-	g_engine->m_renderer->EndCamera(*m_playerViewCamera);
+	g_engine->m_renderer->EndCamera(*m_player->m_playerViewCamera);
 }
 
 //-------------------------------------------------------------------------

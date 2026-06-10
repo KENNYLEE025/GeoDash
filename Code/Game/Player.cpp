@@ -8,17 +8,33 @@
 Player::Player(Game* owner)
 	: m_owner(owner)
 {
-
+	InitializePlayerCamera();
 }
 
 //-----------------------------------------------------------------------------------------------
 Player::~Player()
 {
+	ShutdownPlayerCamera();
 }
 
+void Player::InitializePlayerCamera()
+{
+	m_playerViewCamera = new Camera();
+	m_playerViewCamera->SetOrthoView(Vec2::ZERO, Vec2(PLAYER_CAMERA_X, PLAYER_CAMERA_Y));
+}
+
+void Player::ShutdownPlayerCamera()
+{
+	delete m_playerViewCamera;
+	m_playerViewCamera = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
 void Player::Update(float deltaSeconds)
 {
 	UpdateMovement_Physics(deltaSeconds);
+	UpdateMovement_Input(deltaSeconds);
+	UpdateMovement_Camera();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -38,6 +54,20 @@ void Player::UpdateMovement_Input(float deltaSeconds)
  		m_isGrounded = false;
 	}
 	m_cubePosition = Vec2(m_cameraPosition.x, m_cubePosition.y);
+}
+
+//-----------------------------------------------------------------------------------------------
+void Player::UpdateMovement_Camera()
+{
+	float playerViewMinX = m_cameraPosition.x - PLAYER_CAMERA_X * 0.5f;
+	float playerViewMinY = m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f;
+	float playerViewMaxX = m_cameraPosition.x + PLAYER_CAMERA_X * 0.5f;
+	float playerViewMaxY = m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f;
+
+	Vec2 viewMins = Vec2(playerViewMinX, playerViewMinY);
+	Vec2 viewMaxs = Vec2(playerViewMaxX, playerViewMaxY);
+
+	m_playerViewCamera->SetOrthoView(viewMins, viewMaxs);
 }
 
 //-----------------------------------------------------------------------------------------------

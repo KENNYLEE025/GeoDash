@@ -43,7 +43,6 @@ public:
 
 	// Update Functions
 	void			Update();
-	void			UpdatePlayerCamera(float deltaSeconds);
 	void			Update_MenuState();
 	void			Update_LevelSelectState();
 	void			Update_LevelWhiteboxState(float deltaSeconds);
@@ -51,6 +50,9 @@ public:
 	void			Update_LevelCompleteState();
 	void			Update_LevelCrashState();
 	void			ChangeGameState(UIGameHandlerID gameStateID);
+
+	// Collision Test
+	void			CheckPlayerVsObjectsCollision(Player* player, GDObject* object);
 
 	void			Render() const;
 	void			RenderUI() const;
@@ -64,7 +66,6 @@ public:
 	void			StartMusicLoop();
 
 public:
-	Camera*				m_playerViewCamera									= nullptr;
 	Camera*				m_screenCamera										= nullptr;
 
 	Clock				m_gameClock;

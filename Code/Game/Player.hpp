@@ -14,9 +14,12 @@ public:
 	Player(Game* owner);
 	~Player();
 
+	void InitializePlayerCamera();
+	void ShutdownPlayerCamera();
+
 	void Update(float deltaSeconds);
 	void UpdateMovement_Input(float deltaSeconds);
-
+	void UpdateMovement_Camera();
 	void UpdateMovement_Physics(float deltaSeconds);
 
 	void Render() const;
@@ -25,7 +28,8 @@ public:
 
 public:
 	Game* m_owner = nullptr;
-	
+	Camera* m_playerViewCamera		= nullptr;
+
 	Vec2 m_cameraPosition;
 	Vec2 m_cameraVelocity;
 

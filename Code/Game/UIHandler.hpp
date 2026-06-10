@@ -11,7 +11,7 @@
 class UIHandler
 {
 public:
-	UIHandler(BitmapFont* font);
+	UIHandler() = default;
 	UIHandler(Camera* screenCamera, BitmapFont* font);
 	~UIHandler();
 
