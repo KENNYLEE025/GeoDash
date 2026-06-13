@@ -146,6 +146,7 @@ void Game::ShutdownCameras()
 void Game::Update()
 {
 	float deltaSeconds = (float)m_gameClock.GetDeltaSeconds();
+	m_uiHandler->Update(deltaSeconds);
 
 	if (m_gameState == UIGameHandlerID::MAIN_MENU)
 	{
@@ -314,7 +315,7 @@ void Game::CheckPlayerVsObjectsCollision(Player* player, GDObject* object)
 		return;
 	}
 
-	m_player->m_isAlive = false;
+  	m_player->m_isAlive = false;
 }
 
 //-------------------------------------------------------------------------

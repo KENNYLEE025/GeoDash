@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/ActivatableButton.hpp"
 #include "Game/UIGameHandlerID.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Renderer/BitmapFont.hpp"
@@ -16,6 +17,8 @@ public:
 	~UIHandler();
 
 	void StartupCameraUI();
+
+	void CreateActivatableButtonsForMainMenu();
 
 	void CreateVertsForMainMenu();
 	void CreateVertsForLevelSelection();
@@ -48,6 +51,8 @@ public:
 	std::vector<Vertex> m_levelCompleteVerts;
 	std::vector<Vertex> m_levelCrashVerts;
 	
+	std::vector<ActivatableButton*> m_uiButtons;
+
 	UIGameHandlerID m_navigationUI;
 	Camera* m_screenCamera;
 

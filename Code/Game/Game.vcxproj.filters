@@ -23,6 +23,9 @@
     <Filter Include="Gameplay\LevelObjects">
       <UniqueIdentifier>{d99127f5-9318-4470-aa6e-9245cd55d4f9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Gameplay\ActivatableButton">
+      <UniqueIdentifier>{831783e0-5767-4fcd-a4ec-380386cbbabb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main_Windows.cpp">
@@ -49,6 +52,9 @@
     <ClCompile Include="GDObject.cpp">
       <Filter>Gameplay\LevelObjects</Filter>
     </ClCompile>
+    <ClCompile Include="ActivatableButton.cpp">
+      <Filter>Gameplay\ActivatableButton</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.hpp">
@@ -74,6 +80,9 @@
     </ClInclude>
     <ClInclude Include="GDObject.hpp">
       <Filter>Gameplay\LevelObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="ActivatableButton.hpp">
+      <Filter>Gameplay\ActivatableButton</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

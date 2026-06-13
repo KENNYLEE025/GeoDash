@@ -15,7 +15,7 @@ UIHandler::UIHandler(Camera* screenCamera, BitmapFont* font)
 	: m_bitmapFont(font)
 {
  	m_screenCamera = screenCamera;
-	CreateVertsForMainMenu();
+	CreateVertsForMainMenu();			CreateActivatableButtonsForMainMenu();
 	CreateVertsForLevelSelection();
 	CreateVertsForWhiteboxLevel();
 	CreateVertsForPausedMenu();
@@ -33,6 +33,16 @@ void UIHandler::StartupCameraUI()
 {
 	m_screenCamera = new Camera();
 	m_screenCamera->SetOrthoView(Vec2(0.f, 0.f), Vec2(SCREEN_SIZE_X, SCREEN_SIZE_Y));
+}
+
+//-----------------------------------------------------------------------------------------------
+void UIHandler::CreateActivatableButtonsForMainMenu()
+{
+	float screenCenterOffset = 40.f;
+	Vec2 screenCenter = Vec2(m_screenCamera->GetOrthoTopRight().x * 0.5f, m_screenCamera->GetOrthoTopRight().y * 0.5f);
+	AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
+	ActivatableButton* button = new ActivatableButton(m_screenCamera, boxLocation, UIGameHandlerID::LEVEL_SELECT, m_bitmapFont, "Test", Rgba8::GRAY, Rgba8::WHITE);
+	m_uiButtons.push_back(button);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -117,6 +127,10 @@ UIGameHandlerID UIHandler::GetCurrentUINumber() const
 void UIHandler::Update(float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
+	for (ActivatableButton* button : m_uiButtons)
+	{
+		button->Update(m_navigationUI);
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -142,6 +156,11 @@ void UIHandler::Render() const
 void UIHandler::Render_MainMenu() const
 {
 	g_engine->m_renderer->DrawVertexArray((int)m_mainMenuVerts.size(), m_mainMenuVerts.data());
+	
+	for (ActivatableButton* button : m_uiButtons)
+	{
+		button->Render();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
