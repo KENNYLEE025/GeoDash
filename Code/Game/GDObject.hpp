@@ -9,6 +9,7 @@ class GDObject
 {
 public:
 	GDObject();
+	GDObject(int id, Vec2 position, Rgba8 color);
 	~GDObject();
 
 	void Update(float deltaSeconds);

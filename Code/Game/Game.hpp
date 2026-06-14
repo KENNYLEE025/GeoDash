@@ -66,27 +66,27 @@ public:
 	void			StartMusicLoop();
 
 public:
-	Camera*				m_screenCamera										= nullptr;
+	Camera*					m_screenCamera										= nullptr;
 
-	Clock				m_gameClock;
+	Clock					m_gameClock;
 
-	UIGameHandlerID		m_gameState											= UIGameHandlerID::MAIN_MENU;
+	UIGameHandlerID			m_gameState											= UIGameHandlerID::MAIN_MENU;
 
-	bool				m_tempPauseInput									= false;
+	bool					m_tempPauseInput									= false;
 
-	SoundID				m_menuMusicLoop										= MISSING_SOUND_ID;
-	SoundID				m_gameMusicLoop										= MISSING_SOUND_ID;
+	SoundID					m_menuMusicLoop										= MISSING_SOUND_ID;
+	SoundID					m_gameMusicLoop										= MISSING_SOUND_ID;
 
-	SoundPlaybackID		m_musicChannel										= MISSING_SOUND_ID;
+	SoundPlaybackID			m_musicChannel										= MISSING_SOUND_ID;
 
-	UIHandler*			m_uiHandler = nullptr;
+	UIHandler*				m_uiHandler = nullptr;
 
-	std::vector<Vertex> m_gridVerts;
+	std::vector<Vertex>		m_gridVerts;
 
-	Player*				m_player = nullptr;
-	BitmapFont*			m_bitmapFont = nullptr;
+	Player*					m_player = nullptr;
+	BitmapFont*				m_bitmapFont = nullptr;
 	
-	bool				m_canRenderGrid = true;
+	bool					m_canRenderGrid = true;
 
-	GDObject*			m_gdObject = nullptr;
+	std::vector<GDObject*>	m_gdObjects;
 };

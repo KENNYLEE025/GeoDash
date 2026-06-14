@@ -49,7 +49,12 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		activatableButton = nullptr;
 	}
 
+	// Frequently used variables for construction
 	float plainTextFontSize = 16.f;
+	Vec2 screenCenter = Vec2(m_screenCamera->GetOrthoTopRight().x * 0.5f, m_screenCamera->GetOrthoTopRight().y * 0.5f);
+	float defaultScreenPadding = 20.f;
+	Rgba8 defaultTextColor = Rgba8::WHITE;
+	Rgba8 defaultBoxColor = Rgba8::GRAY;
 
 	if (uiID == UIGameHandlerID::MAIN_MENU)
 	{
@@ -65,16 +70,20 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), creditsFont, Rgba8::WHITE);
 
 		float screenCenterOffset = 40.f;
-		Vec2 screenCenter = Vec2(m_screenCamera->GetOrthoTopRight().x * 0.5f, m_screenCamera->GetOrthoTopRight().y * 0.5f);
 		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
-		ActivatableButton* button = new ActivatableButton(m_screenCamera, boxLocation, UIGameHandlerID::LEVEL_SELECT, m_bitmapFont, "Test", Rgba8::GRAY, Rgba8::WHITE);
-		animationButtonVerts.push_back(button);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIGameHandlerID::LEVEL_SELECT, m_bitmapFont, "Test", defaultBoxColor, defaultTextColor);
+		animationButtonVerts.push_back(buttonToLevelSelect);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_SELECT)
 	{
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, Stringf("[Current Level]: Whitebox"), Vec2(500.f, 700.f), plainTextFontSize, Rgba8(255, 255, 255, 128));
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to go to attract state", Vec2(452.f, 98.f), plainTextFontSize, Rgba8(127, 127, 127, 255));
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to go to attract state", Vec2(450.f, 100.f), plainTextFontSize, Rgba8(255, 255, 255, 255));
+
+		float screenCenterOffset = 80.f;
+		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - (screenCenterOffset * 0.5f), screenCenter.x + screenCenterOffset, screenCenter.y + (screenCenterOffset * 0.5f));
+		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(m_screenCamera, boxLocation, UIGameHandlerID::LEVEL_WHITEBOX, m_bitmapFont, "Whitebox", defaultBoxColor, defaultTextColor);
+		animationButtonVerts.push_back(buttonToWhiteboxLevel);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
@@ -166,6 +175,8 @@ void UIHandler::RenderGDCoordsUI() const
 {
 	float screenPadding = 10.f;
 	float fontSize = 16.f;
+
+	if (!g_app->m_game->m_player)	return;
 
 	std::vector<Vertex> verts; 
 	Player*& player = g_app->m_game->m_player;

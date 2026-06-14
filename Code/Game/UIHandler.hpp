@@ -33,7 +33,6 @@ public:
 	UIGameHandlerID GetCurrentUINumber() const;
 
 	void Update(UIGameHandlerID& gameState, float deltaSeconds);
-	
 	void Render() const;
 
 	void RenderGDCoordsUI() const;

@@ -10,7 +10,7 @@
 //-----------------------------------------------------------------------------------------------
 GDObject::GDObject()
 {
-	m_position = Vec2(60, 15);
+	m_position = Vec2(300.f, 15);
 
 	float cornerOffset = 15.f;
 	AABB2 hitbox;
@@ -20,7 +20,25 @@ GDObject::GDObject()
 	hitbox.m_maxs.y = m_position.y + cornerOffset;
 
 	m_hitbox = hitbox;
+	m_objectID = 216;
+}
 
+//-----------------------------------------------------------------------------------------------
+GDObject::GDObject(int id, Vec2 position, Rgba8 color)
+{
+	m_objectID = id;
+	m_position = position;
+	m_color = color;
+
+	float cornerOffset = 15.f;
+
+	AABB2 hitbox;
+	hitbox.m_mins.x = m_position.x - cornerOffset;
+	hitbox.m_mins.y = m_position.y - cornerOffset;
+	hitbox.m_maxs.x = m_position.x + cornerOffset;
+	hitbox.m_maxs.y = m_position.y + cornerOffset;
+
+	m_hitbox = hitbox;
 }
 
 //-----------------------------------------------------------------------------------------------

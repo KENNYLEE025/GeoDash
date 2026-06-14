@@ -62,20 +62,34 @@ void Game::DeletePlayer()
 //-------------------------------------------------------------------------
 void Game::CreateObjects()
 {
-	if (!m_gdObject)
+	if (!m_gdObjects.empty())
 	{
-		m_gdObject = new GDObject();
+		for (GDObject* object : m_gdObjects)
+		{
+			delete object;
+			object = nullptr;
+		}
 	}
+
+	m_gdObjects.clear();
+
+	m_gdObjects.push_back(new GDObject());
+	m_gdObjects.push_back(new GDObject(999, Vec2(600.f, 15.f), Rgba8::LIME));
+
 }
 
 //-------------------------------------------------------------------------
 void Game::DeleteObjects()
 {
-	if (m_gdObject)
+	if (!m_gdObjects.empty())
 	{
-		delete m_gdObject;
-		m_gdObject = nullptr;
+		for (GDObject* object : m_gdObjects)
+		{
+			delete object;
+			object = nullptr;
+		}
 	}
+	m_gdObjects.clear();
 }
 
 //-------------------------------------------------------------------------
@@ -154,6 +168,15 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_SELECT)
 	{
+		if (m_player)
+		{
+			DeletePlayer();
+		}
+		if (!m_gdObjects.empty())
+		{
+			DeleteObjects();
+		}
+
 		Update_LevelSelectState();
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
@@ -162,14 +185,18 @@ void Game::Update()
 		{
 			CreatePlayer();
 		}
-		if (m_gdObject)
+		if (!m_gdObjects.empty())
 		{
 			CreateObjects();
 		}
 
 		m_player->Update(deltaSeconds);
 		
-		CheckPlayerVsObjectsCollision(m_player, m_gdObject);
+		for (GDObject* object : m_gdObjects)
+		{
+			CheckPlayerVsObjectsCollision(m_player, object);
+		}
+		
 		Update_LevelWhiteboxState(deltaSeconds);
 	}
 	else if (m_gameState == UIGameHandlerID::PAUSED_MENU)
@@ -372,12 +399,15 @@ void Game::Render_WhiteboxLevel() const
 	{
 		RenderGrid();
 	}
-	if (!m_player)	return;
-	
-	if (m_gdObject)
+
+	if (!m_gdObjects.empty())
 	{
-		m_gdObject->Render();
+		for (GDObject* object : m_gdObjects)
+		{
+			object->Render();
+		}
 	}
+	
 	
 	m_player->Render();
 
