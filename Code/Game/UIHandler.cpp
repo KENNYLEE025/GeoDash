@@ -11,8 +11,9 @@
 
 
 //-----------------------------------------------------------------------------------------------
-UIHandler::UIHandler(Camera* screenCamera, BitmapFont* font)
-	: m_bitmapFont(font)
+UIHandler::UIHandler(Game* owner, Camera* screenCamera, BitmapFont* font)
+	: m_owner(owner)
+	, m_bitmapFont(font)
 {
  	m_screenCamera = screenCamera;
 	CreateAllUIElements();
@@ -99,10 +100,23 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	{
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "You have crashed!: Press SPACE to retry or ESC to go back", Vec2(350.f, 450.f), plainTextFontSize, Rgba8::WHITE);
 
+		float screenCenterOffset = 40.f;
+		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIGameHandlerID::LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		animationButtonVerts.push_back(buttonToLevelSelect);
+
+		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
+		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIGameHandlerID::LEVEL_WHITEBOX, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
+		animationButtonVerts.push_back(buttonToRetry);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_COMPLETE)
 	{
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[LEVEL COMPLETE!]: Press ESC to go back to go back to the Level Selection Menu", Vec2(350.f, 450.f), plainTextFontSize, Rgba8::WHITE);
+
+		float screenCenterOffset = 40.f;
+		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIGameHandlerID::LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		animationButtonVerts.push_back(buttonToLevelSelect);
 	}
 }
 

@@ -102,7 +102,7 @@ void Game::InitializeCameras()
 //-------------------------------------------------------------------------
 void Game::InitializeUIHandler()
 {
-	m_uiHandler = new UIHandler(m_screenCamera, m_bitmapFont);
+	m_uiHandler = new UIHandler(this, m_screenCamera, m_bitmapFont);
 	ChangeGameState(UIGameHandlerID::MAIN_MENU);
 }
 
@@ -223,7 +223,6 @@ void Game::ChangeGameState(UIGameHandlerID gameStateID)
 {
 	m_gameState = gameStateID;
 	m_uiHandler->SetUI(gameStateID);
-
 }
 
 //-------------------------------------------------------------------------

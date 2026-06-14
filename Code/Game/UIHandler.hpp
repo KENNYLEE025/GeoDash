@@ -8,6 +8,8 @@
 
 #include <vector>
 
+class Game;
+
 //-----------------------------------------------------------------------------------------------
 struct UIScreen
 {
@@ -20,7 +22,7 @@ class UIHandler
 {
 public:
 	UIHandler() = default;
-	UIHandler(Camera* screenCamera, BitmapFont* font);
+	UIHandler(Game* owner, Camera* screenCamera, BitmapFont* font);
 	~UIHandler();
 
 	void CreateAllUIElements();
@@ -41,6 +43,7 @@ public:
 	UIScreen const& GetUIElementID(UIGameHandlerID screenID) const;
 
 public:
+	Game* m_owner = nullptr;
 	std::vector<UIScreen> m_uiElements;
 	UIGameHandlerID m_navigationUI;
 	Camera* m_screenCamera;
