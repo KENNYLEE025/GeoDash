@@ -158,7 +158,16 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
-		if (m_player)	m_player->Update(deltaSeconds);
+		if (!m_player)
+		{
+			CreatePlayer();
+		}
+		if (m_gdObject)
+		{
+			CreateObjects();
+		}
+
+		m_player->Update(deltaSeconds);
 		
 		CheckPlayerVsObjectsCollision(m_player, m_gdObject);
 		Update_LevelWhiteboxState(deltaSeconds);
@@ -355,6 +364,8 @@ void Game::Render_AttractMode() const
 //-------------------------------------------------------------------------
 void Game::Render_WhiteboxLevel() const
 {
+	if (!m_player)	return;
+
 	g_engine->m_renderer->BeginCamera(*m_player->m_playerViewCamera);
 	
 	if (m_canRenderGrid)
