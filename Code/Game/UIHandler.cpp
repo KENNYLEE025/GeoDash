@@ -15,12 +15,14 @@ UIHandler::UIHandler(Camera* screenCamera, BitmapFont* font)
 	: m_bitmapFont(font)
 {
  	m_screenCamera = screenCamera;
-	CreateVertsForMainMenu();			CreateActivatableButtonsForMainMenu();
+	CreateVertsForMainMenu();			
 	CreateVertsForLevelSelection();
 	CreateVertsForWhiteboxLevel();
 	CreateVertsForPausedMenu();
 	CreateVertsForLevelComplete();
 	CreateVertsForLevelCrash();
+
+	CreateActivatableButtonsForMainMenu();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -107,11 +109,11 @@ void UIHandler::SetUI(UIGameHandlerID gameHandlerID)
 {
 	switch (gameHandlerID)
 	{
-		case		UIGameHandlerID::MAIN_MENU:			m_navigationUI = UIGameHandlerID::MAIN_MENU;			break;
-		case		UIGameHandlerID::LEVEL_SELECT:		m_navigationUI = UIGameHandlerID::LEVEL_SELECT;		break;
-		case		UIGameHandlerID::LEVEL_WHITEBOX:		m_navigationUI = UIGameHandlerID::LEVEL_WHITEBOX;	break;
-		case		UIGameHandlerID::PAUSED_MENU:			m_navigationUI = UIGameHandlerID::PAUSED_MENU;		break;
-		case		UIGameHandlerID::LEVEL_CRASH:			m_navigationUI = UIGameHandlerID::LEVEL_CRASH;		break;
+		case		UIGameHandlerID::MAIN_MENU:					m_navigationUI = UIGameHandlerID::MAIN_MENU;			break;
+		case		UIGameHandlerID::LEVEL_SELECT:				m_navigationUI = UIGameHandlerID::LEVEL_SELECT;			break;
+		case		UIGameHandlerID::LEVEL_WHITEBOX:			m_navigationUI = UIGameHandlerID::LEVEL_WHITEBOX;		break;
+		case		UIGameHandlerID::PAUSED_MENU:				m_navigationUI = UIGameHandlerID::PAUSED_MENU;			break;
+		case		UIGameHandlerID::LEVEL_CRASH:				m_navigationUI = UIGameHandlerID::LEVEL_CRASH;			break;
 		case		UIGameHandlerID::LEVEL_COMPLETE:			m_navigationUI = UIGameHandlerID::LEVEL_COMPLETE;		break;
 		default:	ERROR_AND_DIE(Stringf("Invalid UI Number : %i", gameHandlerID));
 	}
@@ -124,12 +126,13 @@ UIGameHandlerID UIHandler::GetCurrentUINumber() const
 }
 
 //-----------------------------------------------------------------------------------------------
-void UIHandler::Update(float deltaSeconds)
+void UIHandler::Update(UIGameHandlerID& gameState, float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
 	for (ActivatableButton* button : m_uiButtons)
 	{
 		button->Update(m_navigationUI);
+		gameState = m_navigationUI;
 	}
 }
 
@@ -142,12 +145,12 @@ void UIHandler::Render() const
 
 	switch (m_navigationUI)
 	{
-	case UIGameHandlerID::MAIN_MENU:		Render_MainMenu();			break;
-	case UIGameHandlerID::LEVEL_SELECT:		Render_LevelSelection();	break;
-	case UIGameHandlerID::LEVEL_WHITEBOX:	Render_WhiteboxLevel();		break;
-	case UIGameHandlerID::PAUSED_MENU:		Render_PausedMenu();		break;
-	case UIGameHandlerID::LEVEL_CRASH:		Render_LevelCrash();		break;
-	case UIGameHandlerID::LEVEL_COMPLETE:	Render_LevelComplete();		break;
+		case UIGameHandlerID::MAIN_MENU:		Render_MainMenu();			break;
+		case UIGameHandlerID::LEVEL_SELECT:		Render_LevelSelection();	break;
+		case UIGameHandlerID::LEVEL_WHITEBOX:	Render_WhiteboxLevel();		break;
+		case UIGameHandlerID::PAUSED_MENU:		Render_PausedMenu();		break;
+		case UIGameHandlerID::LEVEL_CRASH:		Render_LevelCrash();		break;
+		case UIGameHandlerID::LEVEL_COMPLETE:	Render_LevelComplete();		break;
 	}
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }

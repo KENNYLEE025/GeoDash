@@ -146,7 +146,7 @@ void Game::ShutdownCameras()
 void Game::Update()
 {
 	float deltaSeconds = (float)m_gameClock.GetDeltaSeconds();
-	m_uiHandler->Update(deltaSeconds);
+	m_uiHandler->Update(m_gameState, deltaSeconds);
 
 	if (m_gameState == UIGameHandlerID::MAIN_MENU)
 	{
@@ -175,8 +175,6 @@ void Game::Update()
 	{
 		Update_LevelCrashState();
 	}
-
-	deltaSeconds;
 }
 
 //-------------------------------------------------------------------------

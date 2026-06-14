@@ -31,7 +31,7 @@ public:
 
 	UIGameHandlerID GetCurrentUINumber() const;
 
-	void Update(float deltaSeconds);
+	void Update(UIGameHandlerID& gameState, float deltaSeconds);
 	
 	void Render() const;
 	void Render_MainMenu() const;
