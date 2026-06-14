@@ -22,6 +22,8 @@ public:
 	void UpdateMovement_Camera();
 	void UpdateMovement_Physics(float deltaSeconds);
 
+	void Update_OnEventCrashed(float deltaSeconds);
+
 	void Render() const;
 	void RenderCube() const;
 
@@ -45,4 +47,6 @@ public:
 	bool m_isJumpingAfterLanding	= false;
 	bool m_isGravityReversed		= false;
 	float m_defaultKillZoneY		= 300.f;
+	
+	float m_crashTimerElapsedSeconds = 0.f;
 };

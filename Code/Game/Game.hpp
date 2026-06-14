@@ -89,4 +89,8 @@ public:
 	bool					m_canRenderGrid = true;
 
 	std::vector<GDObject*>	m_gdObjects;
+
+private:
+	const float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
+
 };

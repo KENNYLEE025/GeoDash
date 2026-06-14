@@ -32,9 +32,16 @@ void Player::ShutdownPlayerCamera()
 //-----------------------------------------------------------------------------------------------
 void Player::Update(float deltaSeconds)
 {
-	UpdateMovement_Physics(deltaSeconds);
-	UpdateMovement_Input(deltaSeconds);
-	UpdateMovement_Camera();
+	if (m_isAlive)
+	{
+		UpdateMovement_Physics(deltaSeconds);
+		UpdateMovement_Input(deltaSeconds);
+		UpdateMovement_Camera();
+	}
+	else
+	{
+		Update_OnEventCrashed(deltaSeconds);
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -94,6 +101,12 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 	{
 		m_isGrounded = false; 
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Player::Update_OnEventCrashed(float deltaSeconds)
+{
+	m_crashTimerElapsedSeconds += deltaSeconds;
 }
 
 //-----------------------------------------------------------------------------------------------

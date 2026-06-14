@@ -192,6 +192,11 @@ void Game::Update()
 
 		m_player->Update(deltaSeconds);
 		
+		if (!m_player->m_isAlive && m_player->m_crashTimerElapsedSeconds > m_playerCrashBufferSeconds)
+		{
+			ChangeGameState(UIGameHandlerID::LEVEL_CRASH);
+		}
+
 		for (GDObject* object : m_gdObjects)
 		{
 			CheckPlayerVsObjectsCollision(m_player, object);
