@@ -185,7 +185,7 @@ void Game::Update()
 		{
 			CreatePlayer();
 		}
-		if (!m_gdObjects.empty())
+		if (m_gdObjects.empty())
 		{
 			CreateObjects();
 		}
@@ -260,6 +260,11 @@ void Game::Update_LevelWhiteboxState(float deltaSeconds)
 	if (g_engine->m_input->wasKeyJustPressed('G'))
 	{
 		m_canRenderGrid = !m_canRenderGrid;
+	}
+
+	if (m_player && m_player->m_isLevelComplete)
+	{
+		ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
 	}
 
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
@@ -348,6 +353,11 @@ void Game::CheckPlayerVsObjectsCollision(Player* player, GDObject* object)
 		return;
 	}
 
+
+	if (object->m_objectID == 999)
+	{
+		m_player->m_isLevelComplete = true;
+	}
   	m_player->m_isAlive = false;
 }
 

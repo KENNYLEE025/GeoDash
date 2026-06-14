@@ -40,7 +40,7 @@ public:
 	float m_acceleration = 0.f;
 
 	bool m_isAlive					= true;
-	bool m_isLevelComplete			= true;
+	bool m_isLevelComplete			= false;
 	bool m_isGrounded				= true;
 	bool m_isJumpingAfterLanding	= false;
 	bool m_isGravityReversed		= false;
