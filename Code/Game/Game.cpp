@@ -279,7 +279,6 @@ void Game::Update_LevelCrashState()
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
 		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
-		
 		DeletePlayer();
 		CreatePlayer();
 	}

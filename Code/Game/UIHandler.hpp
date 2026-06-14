@@ -9,6 +9,13 @@
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
+struct UIScreen
+{
+	std::vector<Vertex> m_uiPlainTextVerts;
+	std::vector<ActivatableButton*> m_uiButtons;
+};
+
+//-----------------------------------------------------------------------------------------------
 class UIHandler
 {
 public:
@@ -16,16 +23,10 @@ public:
 	UIHandler(Camera* screenCamera, BitmapFont* font);
 	~UIHandler();
 
+	void CreateAllUIElements();
+	void CreateEachUIElementForID(UIGameHandlerID uiID);
+
 	void StartupCameraUI();
-
-	void CreateActivatableButtonsForMainMenu();
-
-	void CreateVertsForMainMenu();
-	void CreateVertsForLevelSelection();
-	void CreateVertsForWhiteboxLevel();
-	void CreateVertsForPausedMenu();
-	void CreateVertsForLevelComplete();
-	void CreateVertsForLevelCrash();
 
 	void SetUI(UIGameHandlerID gameHandlerID);
 
@@ -34,25 +35,14 @@ public:
 	void Update(UIGameHandlerID& gameState, float deltaSeconds);
 	
 	void Render() const;
-	void Render_MainMenu() const;
-	void Render_LevelSelection() const;
-	void Render_WhiteboxLevel() const;
-	void Render_PausedMenu() const;
-	void Render_LevelComplete() const;
-	void Render_LevelCrash() const;
 
 	void RenderGDCoordsUI() const;
 
-public:
-	std::vector<Vertex> m_mainMenuVerts;
-	std::vector<Vertex> m_levelSelectionVerts;
-	std::vector<Vertex> m_whiteboxLevelVerts;
-	std::vector<Vertex> m_pausedMenuVerts;
-	std::vector<Vertex> m_levelCompleteVerts;
-	std::vector<Vertex> m_levelCrashVerts;
-	
-	std::vector<ActivatableButton*> m_uiButtons;
+	UIScreen& GetUIElementID(UIGameHandlerID screenID);
+	UIScreen const& GetUIElementID(UIGameHandlerID screenID) const;
 
+public:
+	std::vector<UIScreen> m_uiElements;
 	UIGameHandlerID m_navigationUI;
 	Camera* m_screenCamera;
 
