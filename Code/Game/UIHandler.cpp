@@ -1,11 +1,11 @@
-#include "UIHandler.hpp"
+#include "Game/UIHandler.hpp"
 
 #include "Game/GameCommon.hpp"
+#include "Game/UIGameHandlerID.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Renderer/Camera.hpp"
-#include "Engine/Renderer/SimpleTriangleFont.hpp"
 #include "Player.hpp"
 #include "App.hpp"
 
@@ -53,7 +53,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	// Frequently used variables for construction
 	float plainTextFontSize = 16.f;
 	Vec2 screenCenter = Vec2(m_screenCamera->GetOrthoTopRight().x * 0.5f, m_screenCamera->GetOrthoTopRight().y * 0.5f);
-	float defaultScreenPadding = 20.f;
+	// float defaultScreenPadding = 20.f;
 	Rgba8 defaultTextColor = Rgba8::WHITE;
 	Rgba8 defaultBoxColor = Rgba8::GRAY;
 
@@ -72,7 +72,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 
 		float screenCenterOffset = 40.f;
 		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIGameHandlerID::LEVEL_SELECT, m_bitmapFont, "Test", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Test", defaultBoxColor, defaultTextColor);
 		animationButtonVerts.push_back(buttonToLevelSelect);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_SELECT)
@@ -83,7 +83,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 
 		float screenCenterOffset = 80.f;
 		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - (screenCenterOffset * 0.5f), screenCenter.x + screenCenterOffset, screenCenter.y + (screenCenterOffset * 0.5f));
-		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(m_screenCamera, boxLocation, UIGameHandlerID::LEVEL_WHITEBOX, m_bitmapFont, "Whitebox", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(m_screenCamera, boxLocation, UIAction::PLAY_WHITEBOX_LEVEL, m_bitmapFont, "Whitebox", defaultBoxColor, defaultTextColor);
 		animationButtonVerts.push_back(buttonToWhiteboxLevel);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_WHITEBOX)
@@ -102,11 +102,11 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 
 		float screenCenterOffset = 40.f;
 		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIGameHandlerID::LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
 		animationButtonVerts.push_back(buttonToLevelSelect);
 
 		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIGameHandlerID::LEVEL_WHITEBOX, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
 		animationButtonVerts.push_back(buttonToRetry);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_COMPLETE)
@@ -115,7 +115,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 
 		float screenCenterOffset = 40.f;
 		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIGameHandlerID::LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
 		animationButtonVerts.push_back(buttonToLevelSelect);
 	}
 }
@@ -143,31 +143,31 @@ void UIHandler::SetUI(UIGameHandlerID gameHandlerID)
 }
 
 //-----------------------------------------------------------------------------------------------
-UIGameHandlerID UIHandler::GetCurrentUINumber() const
-{
-	return m_navigationUI;
-}
-
-//-----------------------------------------------------------------------------------------------
-void UIHandler::Update(UIGameHandlerID& gameState, float deltaSeconds)
+UIAction UIHandler::Update(UIGameHandlerID& gameState, float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
 	for (ActivatableButton* button : m_uiElements.at((size_t)gameState).m_uiButtons)
 	{
-		button->Update(m_navigationUI);
-		gameState = m_navigationUI;
+		UIAction action = button->Update();
+
+		if (action != UIAction::NONE)
+		{
+			return action;
+		}
 	}
+
+	return UIAction::NONE;
 }
 
 //-----------------------------------------------------------------------------------------------
-void UIHandler::Render() const 
+void UIHandler::Render(UIGameHandlerID currentState) const
 {
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
 	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 	g_engine->m_renderer->BindShader(nullptr);
 
-	std::vector<Vertex> textVerts = m_uiElements.at((size_t)GetCurrentUINumber()).m_uiPlainTextVerts;
-	std::vector<ActivatableButton*> buttonVerts = m_uiElements.at((size_t)GetCurrentUINumber()).m_uiButtons;
+	std::vector<Vertex> textVerts = m_uiElements.at((size_t)currentState).m_uiPlainTextVerts;
+	std::vector<ActivatableButton*> buttonVerts = m_uiElements.at((size_t)currentState).m_uiButtons;
 
 	g_engine->m_renderer->DrawVertexArray((int)textVerts.size(), textVerts.data());
 
@@ -176,7 +176,7 @@ void UIHandler::Render() const
 		button->Render();
 	}
 
-	if (GetCurrentUINumber() == UIGameHandlerID::LEVEL_WHITEBOX)
+	if (currentState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
 		RenderGDCoordsUI();
 	}

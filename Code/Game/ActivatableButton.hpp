@@ -11,10 +11,10 @@ class ActivatableButton
 {
 public:
 	ActivatableButton() = default;
-	ActivatableButton(Camera* referenceCamera, AABB2 const& buttonBox, UIGameHandlerID uiid, BitmapFont* font, std::string const& text, Rgba8 const& button, Rgba8 const& textColor);
+	ActivatableButton(Camera* referenceCamera, AABB2 const& buttonBox, UIAction action, BitmapFont* font, std::string const& text, Rgba8 const& button, Rgba8 const& textColor);
 	~ActivatableButton();
 
-	void Update(UIGameHandlerID& handlerID);
+	UIAction Update();
 	bool IsHoveringAtBox();
 	void Render() const;
 
@@ -26,6 +26,7 @@ public:
 	BitmapFont*			m_font;
 	std::string			m_text;
 	UIGameHandlerID		m_uiID;
+	UIAction			m_action;
 	Rgba8				m_textColor;
 	Rgba8				m_buttonColor;
 	bool				m_isClicked = false;

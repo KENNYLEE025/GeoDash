@@ -4,6 +4,7 @@
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/EngineCommon.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Math/MathUtils.hpp"
@@ -160,7 +161,9 @@ void Game::ShutdownCameras()
 void Game::Update()
 {
 	float deltaSeconds = (float)m_gameClock.GetDeltaSeconds();
-	m_uiHandler->Update(m_gameState, deltaSeconds);
+
+	UIAction action = m_uiHandler->Update(m_gameState, deltaSeconds);
+	Update_OnEventGoToUIAction(action);
 
 	if (m_gameState == UIGameHandlerID::MAIN_MENU)
 	{
@@ -168,15 +171,6 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_SELECT)
 	{
-		if (m_player)
-		{
-			DeletePlayer();
-		}
-		if (!m_gdObjects.empty())
-		{
-			DeleteObjects();
-		}
-
 		Update_LevelSelectState();
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
@@ -191,17 +185,17 @@ void Game::Update()
 		}
 
 		m_player->Update(deltaSeconds);
-		
+
 		if (!m_player->m_isAlive && m_player->m_crashTimerElapsedSeconds > m_playerCrashBufferSeconds)
 		{
-			ChangeGameState(UIGameHandlerID::LEVEL_CRASH);
+			Update_OnEventGoToUIAction(UIAction::CRASH_PLAYER);
 		}
 
 		for (GDObject* object : m_gdObjects)
 		{
 			CheckPlayerVsObjectsCollision(m_player, object);
 		}
-		
+
 		Update_LevelWhiteboxState(deltaSeconds);
 	}
 	else if (m_gameState == UIGameHandlerID::PAUSED_MENU)
@@ -245,14 +239,12 @@ void Game::Update_LevelSelectState()
 	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
-		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
-		CreatePlayer();
-		CreateObjects();
+		Update_OnEventGoToUIAction(UIAction::PLAY_WHITEBOX_LEVEL);
 	}
 	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
-		ChangeGameState(UIGameHandlerID::MAIN_MENU);
+		Update_OnEventGoToUIAction(UIAction::GOTO_MAIN_MENU);
 	}
 }
 
@@ -268,23 +260,23 @@ void Game::Update_LevelWhiteboxState(float deltaSeconds)
 
 	if (m_player && m_player->m_isLevelComplete)
 	{
-		ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
+		Update_OnEventGoToUIAction(UIAction::COMPLETE_LEVEL);
 	}
 
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
-		ChangeGameState(UIGameHandlerID::PAUSED_MENU);
+		Update_OnEventGoToUIAction(UIAction::PAUSE_GAME);
 	}
 	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F1))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_F1);
-		ChangeGameState(UIGameHandlerID::LEVEL_CRASH);
+		Update_OnEventGoToUIAction(UIAction::CRASH_PLAYER);
 	}
 	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F2))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_F2);
-		ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
+		Update_OnEventGoToUIAction(UIAction::COMPLETE_LEVEL);
 	}
 }
 
@@ -294,14 +286,12 @@ void Game::Update_PausedGameState()
 	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
-		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+		Update_OnEventGoToUIAction(UIAction::RESUME_GAME);
 	}
 	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
-		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
-		DeletePlayer();
-		DeleteObjects();
+		Update_OnEventGoToUIAction(UIAction::GOTO_LEVEL_SELECT);
 	}
 }
 
@@ -311,9 +301,7 @@ void Game::Update_LevelCompleteState()
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
-		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
-		DeletePlayer();
-		DeleteObjects();
+		Update_OnEventGoToUIAction(UIAction::GOTO_LEVEL_SELECT);
 	}
 }
 
@@ -323,19 +311,66 @@ void Game::Update_LevelCrashState()
 	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
-		ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
-		DeletePlayer();
-		CreatePlayer();
+		Update_OnEventGoToUIAction(UIAction::RESTART_LEVEL);
+
 	}
 	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
-		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
-		DeletePlayer();
-		DeleteObjects();
+		Update_OnEventGoToUIAction(UIAction::GOTO_LEVEL_SELECT);
 	}
 }
 
+//-------------------------------------------------------------------------
+void Game::Update_OnEventGoToUIAction(UIAction action)
+{
+	switch (action)
+	{
+		case UIAction::NONE:		
+			break;
+
+		case UIAction::GOTO_MAIN_MENU:
+			ChangeGameState(UIGameHandlerID::MAIN_MENU);
+			break;
+
+		case UIAction::GOTO_LEVEL_SELECT:
+			DeletePlayer();
+			DeleteObjects();
+			ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
+			break;
+
+		case UIAction::PLAY_WHITEBOX_LEVEL:
+			CreateObjects();
+			CreatePlayer();
+			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+			break;
+
+		case UIAction::PAUSE_GAME:
+			ChangeGameState(UIGameHandlerID::PAUSED_MENU);
+			break;
+
+		case UIAction::RESUME_GAME:
+			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+			break;
+
+		case UIAction::CRASH_PLAYER:
+			ChangeGameState(UIGameHandlerID::LEVEL_CRASH);
+			break;
+
+		case UIAction::RESTART_LEVEL:	// TODO: Reset object states
+			DeletePlayer();
+			CreatePlayer();
+			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+			break;
+
+		case UIAction::COMPLETE_LEVEL:
+			ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
+			break;
+
+		default:
+			ERROR_RECOVERABLE("UI Action not handled for this button");
+	}
+}
 
 //-------------------------------------------------------------------------
 void Game::CheckPlayerVsObjectsCollision(Player* player, GDObject* object)
@@ -393,7 +428,7 @@ void Game::StartMusicLoop()
 //-------------------------------------------------------------------------
 void Game::RenderUI() const
 {
-	m_uiHandler->Render();
+	m_uiHandler->Render(m_gameState);
 }
 
 //-------------------------------------------------------------------------

@@ -32,10 +32,8 @@ public:
 
 	void SetUI(UIGameHandlerID gameHandlerID);
 
-	UIGameHandlerID GetCurrentUINumber() const;
-
-	void Update(UIGameHandlerID& gameState, float deltaSeconds);
-	void Render() const;
+	UIAction Update(UIGameHandlerID& gameState, float deltaSeconds);
+	void Render(UIGameHandlerID currentState) const;
 
 	void RenderGDCoordsUI() const;
 

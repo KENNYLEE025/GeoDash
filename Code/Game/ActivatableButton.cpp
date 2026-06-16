@@ -1,5 +1,6 @@
 #include "Game/ActivatableButton.hpp"
 
+#include "Game/UIGameHandlerID.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Core/Vertex.hpp"
@@ -8,13 +9,13 @@
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
-ActivatableButton::ActivatableButton(Camera* referenceCamera, AABB2 const& buttonBox, UIGameHandlerID uiid, BitmapFont* font, std::string const& text, Rgba8 const& buttonColor, Rgba8 const& textColor)
+ActivatableButton::ActivatableButton(Camera* referenceCamera, AABB2 const& buttonBox, UIAction action, BitmapFont* font, std::string const& text, Rgba8 const& buttonColor, Rgba8 const& textColor)
 {
 	m_referenceCamera = referenceCamera;
 	m_buttonBox = buttonBox;
 	m_font = font;
 	m_text = text;
-	m_uiID = uiid;
+	m_action = action;
 	m_isClicked = false;
 	m_textColor = textColor;
 	m_buttonColor = buttonColor;
@@ -34,7 +35,7 @@ ActivatableButton::~ActivatableButton()
 }
 
 //-----------------------------------------------------------------------------------------------
-void ActivatableButton::Update(UIGameHandlerID& handlerID)
+UIAction ActivatableButton::Update()
 {
 	if (IsHoveringAtBox())
 	{
@@ -42,7 +43,8 @@ void ActivatableButton::Update(UIGameHandlerID& handlerID)
 
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))
 		{
-			handlerID = m_uiID;
+			g_engine->m_input->HandleKeyReleased(KEYCODE_LEFT_MOUSE_BUTTON);
+			return m_action;
 		}
 	}
 	else
@@ -50,6 +52,8 @@ void ActivatableButton::Update(UIGameHandlerID& handlerID)
 		m_buttonColor = m_unhighlightedButtonColor;
 		m_isClicked = false;
 	}
+
+	return UIAction::NONE;
 }
 
 //-----------------------------------------------------------------------------------------------

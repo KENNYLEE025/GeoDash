@@ -49,6 +49,7 @@ public:
 	void			Update_PausedGameState();
 	void			Update_LevelCompleteState();
 	void			Update_LevelCrashState();
+	void			Update_OnEventGoToUIAction(UIAction action);
 	void			ChangeGameState(UIGameHandlerID gameStateID);
 
 	// Collision Test
