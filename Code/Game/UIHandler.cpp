@@ -194,17 +194,19 @@ void UIHandler::RenderGDCoordsUI() const
 
 	std::vector<Vertex> verts; 
 	Player*& player = g_app->m_game->m_player;
-	Vec2 cubeCurrentGDCoords = Vec2(player->m_cubePosition.x, player->m_cubePosition.y);
+	Vec2 cubeCurrentGDCoords = Vec2(player->m_cubeCurrentPosition.x, player->m_cubeCurrentPosition.y);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, 130.f), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[On Ground: %s]", player->m_isGrounded ? "TRUE" : "FALSE"), Vec2(screenPadding, 100.f), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Flip Gravity: %s]", player->m_isGravityReversed ? "TRUE" : "FALSE"), Vec2(screenPadding, 70.f), fontSize);
 	// m_bitmapFont->AddVertsForText2D(verts, Stringf("[Can Activate Orb On Click]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, 40), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Collided with Object Once: %s]", player->m_isAlive ? "No" : "Yes"), Vec2(screenPadding, screenPadding), fontSize);
-
+	
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Delta (X, Y): %.2f, %.2f", player->m_deltaX, player->m_deltaY), Vec2(screenPadding, 160.f), fontSize);
+	
 	AABB2 screenBox = AABB2(Vec2::ZERO, m_screenCamera->GetOrthoTopRight());
 	Vec2 mouseCursorPos = g_engine->m_window->GetNormalizedMouseUV();
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cursor Screen Position Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 770.f), fontSize);
-	m_bitmapFont->AddVertsForText2D(verts, Stringf("[WIP Cursor Player GD Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x + player->m_cubePosition.x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 750.f), fontSize);
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[WIP Cursor Player GD Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x + player->m_cubeCurrentPosition.x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 750.f), fontSize);
 
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());

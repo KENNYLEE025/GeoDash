@@ -76,6 +76,7 @@ void Game::CreateObjects()
 
 	m_gdObjects.push_back(new GDObject());
 	m_gdObjects.push_back(new GDObject(999, Vec2(600.f, 15.f), Rgba8::LIME));
+	m_gdObjects.push_back(new GDObject(1, Vec2(450.f, 15.f), Rgba8::CYAN));
 
 }
 
@@ -378,13 +379,8 @@ void Game::CheckPlayerVsObjectsCollision(Player* player, GDObject* object)
 	if (!player) return;
 	if (!object) return;
 
-	float playerCornerOffset = 15.f;
-	float playerWorldHitboxMinsX = player->m_cubePosition.x - playerCornerOffset; 
-	float playerWorldHitboxMinsY = player->m_cubePosition.y - playerCornerOffset;
-	float playerWorldHitboxMaxsX = player->m_cubePosition.x + playerCornerOffset;
-	float playerWorldHitboxMaxsY = player->m_cubePosition.y + playerCornerOffset;
 
-	AABB2 playerHitbox = AABB2(playerWorldHitboxMinsX, playerWorldHitboxMinsY, playerWorldHitboxMaxsX, playerWorldHitboxMaxsY);
+	AABB2 playerHitbox = m_player->GetPlayerBoundsFromPosition(m_player->m_cubeCurrentPosition);
 	AABB2 objectHitbox = object->m_hitbox;
 
 	if (!DoAABBsOverlap2D(playerHitbox, objectHitbox))
@@ -392,12 +388,18 @@ void Game::CheckPlayerVsObjectsCollision(Player* player, GDObject* object)
 		return;
 	}
 
-
 	if (object->m_objectID == 999)
 	{
 		m_player->m_isLevelComplete = true;
 	}
-  	m_player->m_isAlive = false;
+	if (object->m_objectID == 216)
+	{
+  		m_player->m_isAlive = false;
+	}
+	if (object->m_objectID == 1)
+	{
+		m_player->OnEvent_CubePlatformCollision(object);
+	}
 }
 
 //-------------------------------------------------------------------------

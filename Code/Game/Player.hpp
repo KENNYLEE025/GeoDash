@@ -24,8 +24,12 @@ public:
 
 	void Update_OnEventCrashed(float deltaSeconds);
 
+	void OnEvent_CubePlatformCollision(GDObject* platform);
+
 	void Render() const;
 	void RenderCube() const;
+
+	AABB2 GetPlayerBoundsFromPosition(Vec2 const& position) const;
 
 
 public:
@@ -36,7 +40,8 @@ public:
 	Vec2 m_cameraVelocity;
 
 	AABB2 m_physicsHitbox			= AABB2(Vec2::ZERO, Vec2(30.f, 30.f));
-	Vec2 m_cubePosition				= Vec2(0.f, 15.f);
+	Vec2 m_cubeCurrentPosition		= Vec2(0.f, 15.f);
+	Vec2 m_cubePreviousPosition		= Vec2(0.f, 15.f);
 	Vec2 m_cubeVelocity				= Vec2::ZERO;
 	Vec2 m_angularVelocity			= Vec2::ZERO;
 	float m_acceleration = 0.f;
@@ -49,4 +54,8 @@ public:
 	float m_defaultKillZoneY		= 300.f;
 	
 	float m_crashTimerElapsedSeconds = 0.f;
+
+public:	// DEBUG
+	float m_deltaX = 0.f;
+	float m_deltaY = 0.f;
 };
