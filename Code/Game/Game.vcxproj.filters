@@ -20,11 +20,11 @@
     <Filter Include="Gameplay\UIHandler">
       <UniqueIdentifier>{49e31463-c5e6-45be-a761-b838cd5e2228}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Gameplay\LevelObjects">
-      <UniqueIdentifier>{d99127f5-9318-4470-aa6e-9245cd55d4f9}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Gameplay\ActivatableButton">
       <UniqueIdentifier>{831783e0-5767-4fcd-a4ec-380386cbbabb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Gameplay\LevelHandler">
+      <UniqueIdentifier>{d99127f5-9318-4470-aa6e-9245cd55d4f9}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -50,10 +50,16 @@
       <Filter>Gameplay\UIHandler</Filter>
     </ClCompile>
     <ClCompile Include="GDObject.cpp">
-      <Filter>Gameplay\LevelObjects</Filter>
+      <Filter>Gameplay\LevelHandler</Filter>
     </ClCompile>
     <ClCompile Include="ActivatableButton.cpp">
       <Filter>Gameplay\ActivatableButton</Filter>
+    </ClCompile>
+    <ClCompile Include="LevelHandler.cpp">
+      <Filter>Gameplay\LevelHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="LevelProperties.cpp">
+      <Filter>Gameplay\LevelHandler</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -79,10 +85,16 @@
       <Filter>Gameplay\UIHandler</Filter>
     </ClInclude>
     <ClInclude Include="GDObject.hpp">
-      <Filter>Gameplay\LevelObjects</Filter>
+      <Filter>Gameplay\LevelHandler</Filter>
     </ClInclude>
     <ClInclude Include="ActivatableButton.hpp">
       <Filter>Gameplay\ActivatableButton</Filter>
+    </ClInclude>
+    <ClInclude Include="LevelHandler.hpp">
+      <Filter>Gameplay\LevelHandler</Filter>
+    </ClInclude>
+    <ClInclude Include="LevelProperties.hpp">
+      <Filter>Gameplay\LevelHandler</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
