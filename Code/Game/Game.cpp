@@ -77,6 +77,8 @@ void Game::CreateObjects()
 	m_gdObjects.push_back(new GDObject());
 	m_gdObjects.push_back(new GDObject(999, Vec2(600.f, 15.f), Rgba8::LIME));
 	m_gdObjects.push_back(new GDObject(1, Vec2(450.f, 15.f), Rgba8::CYAN));
+	m_gdObjects.push_back(new GDObject(1, Vec2(550.f, 30.f), Rgba8::CYAN));
+	m_gdObjects.push_back(new GDObject(1, Vec2(350.f, 45.f), Rgba8::CYAN));
 
 }
 

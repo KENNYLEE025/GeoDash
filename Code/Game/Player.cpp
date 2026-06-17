@@ -144,12 +144,6 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 	// --- Landing on the ground (gravity: down) (IGNORE  XY COLLISIONS)
 	if ((currentPlayerBottom < platformTop && previousPlayerBottom > platformTop) || (AbsValue(currentPlayerBottom - platformTop) < 0.00001f))
 	{
-		if (m_isGravityReversed)
-		{
-			
-			m_isAlive = false;
-			return;
-		}
 		m_cubeVelocity = Vec2(m_cubeVelocity.x, 0.f);
 		m_isGrounded = true;
 		m_cubeCurrentPosition.y = platformTop + halfCubeHitbox;
@@ -157,11 +151,6 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 	}
 	if ((currentPlayerTop > platformBottom && previousPlayerTop < platformBottom) || (AbsValue(currentPlayerTop - platformBottom) < 0.00001f))
 	{
-		if (!m_isGravityReversed)
-		{
-			m_isAlive = false;
-			return;
-		}
 		m_cubeCurrentPosition.y = platformBottom - halfCubeHitbox;
 		m_cubeVelocity = Vec2(m_cubeVelocity.x, 0.f);
 		m_isGrounded = true;
