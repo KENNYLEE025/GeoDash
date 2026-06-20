@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/GDObject.hpp"
 #include "Engine/Core/XmlUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------

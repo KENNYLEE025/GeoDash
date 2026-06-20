@@ -76,7 +76,9 @@ void Game::CreateObjects()
 
 	m_gdObjects.push_back(new GDObject());
 	m_gdObjects.push_back(new GDObject(999, Vec2(600.f, 15.f), Rgba8::LIME));
-	m_gdObjects.push_back(new GDObject(1, Vec2(450.f, 15.f), Rgba8::CYAN));
+	m_gdObjects.push_back(new GDObject(1, Vec2(790.f, 15.f), Rgba8::CYAN));
+	m_gdObjects.push_back(new GDObject(1, Vec2(760.f, 15.f), Rgba8::CYAN));
+	m_gdObjects.push_back(new GDObject(1, Vec2(730.f, 15.f), Rgba8::CYAN));
 	m_gdObjects.push_back(new GDObject(1, Vec2(550.f, 30.f), Rgba8::CYAN));
 	m_gdObjects.push_back(new GDObject(1, Vec2(350.f, 45.f), Rgba8::CYAN));
 
@@ -301,9 +303,10 @@ void Game::Update_PausedGameState()
 //-------------------------------------------------------------------------
 void Game::Update_LevelCompleteState()
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC) || g_engine->m_input->wasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		g_engine->m_input->HandleKeyReleased(' ');
 		Update_OnEventGoToUIAction(UIAction::GOTO_LEVEL_SELECT);
 	}
 }

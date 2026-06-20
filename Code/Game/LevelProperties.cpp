@@ -1,6 +1,7 @@
 #include "Game/LevelProperties.hpp"
 
 #include "Game/GDObject.hpp"
+#include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Math/Vec2.hpp"
 
@@ -9,6 +10,7 @@ std::vector<LevelProperties*> LevelProperties::s_definitions;
 //-----------------------------------------------------------------------------------------------
 LevelProperties::LevelProperties(XmlElement const& element)
 {
+	UNUSED(element);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -42,6 +44,8 @@ Rgba8 LevelProperties::GetDebugColor(int debugID) const
 		case 216:
 			return Rgba8::DARK_RED;
 	}
+
+	return Rgba8(0, 0, 0, 0);
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -46,6 +46,10 @@ App::~App()
 void App::AddTextToDevConsole()
 {
 	g_engine->m_console->AddLine("Type help for a list of commands", g_engine->m_console->COLOR_INFO_MINOR);
+	g_engine->m_console->AddLine("WHITEBOX CONTROLS", g_engine->m_console->COLOR_INFO_MAJOR);
+	g_engine->m_console->AddLine("A/D - Move Left/Right", g_engine->m_console->COLOR_INFO_MINOR);
+	g_engine->m_console->AddLine("SPACE - Jump", g_engine->m_console->COLOR_INFO_MINOR);
+	g_engine->m_console->AddLine("ESC - Pause / Go Back", g_engine->m_console->COLOR_INFO_MINOR);
 	EventArgs args;
 	g_engine->m_events->FireEvent("help", args);
 }
