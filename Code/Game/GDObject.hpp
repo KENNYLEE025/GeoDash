@@ -8,16 +8,11 @@
 class GDObject
 {
 public:
-	GDObject();
-	GDObject(int id, Vec2 position, Rgba8 color);
-	~GDObject();
-
-	void Update(float deltaSeconds);
-	void Render() const;
+	GDObject() = default;
+	GDObject(int objectID, Vec2 const& gdTilePosition);
+	~GDObject() = default;
 
 public:
 	unsigned int m_objectID = 0;
-	AABB2 m_hitbox = AABB2::ZERO_TO_ONE;
-	Vec2 m_position = Vec2::ZERO;
-	Rgba8 m_color = Rgba8::DARK_RED;
+	Vec2 m_gdPosition = Vec2::ZERO;
 };

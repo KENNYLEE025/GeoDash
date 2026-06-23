@@ -1,0 +1,4 @@
+<SpriteProperties>
+	<Property id="1" hitboxMins="0.0,0.0" hitboxMaxs="1.0,1.0" debugColor="127,0,0,255" image="Data/Textures/square_01_001.png"/>
+	<Property id="216" hitboxMins="0.4,0.3" hitboxMaxs="0.6,0.7" debugColor="0,0,127,255" image="Data/Textures/spike_01_001.png"/>
+</SpriteProperties>

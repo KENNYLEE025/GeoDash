@@ -1,6 +1,7 @@
 ﻿#include "Game/Game.hpp"
 
 #include "Game/App.hpp"
+#include "Game/SpriteProperties.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/EngineCommon.hpp"
@@ -31,6 +32,10 @@ void Game::Startup()
 	InitializeFonts();
 	InitializeSounds();
 	InitializeCameras();
+
+	SpriteProperties::InitializeSpriteProperties("Data/Definitions/SpriteProperties.xml");
+	LevelProperties::InitializeLevelProperties("Data/Definitions/LevelProperties.xml");
+
 	InitializeUIHandler();
 	InitializeLevelGrid();
 }
@@ -38,7 +43,14 @@ void Game::Startup()
 //-------------------------------------------------------------------------
 void Game::Shutdown()
 {
+	DeletePlayer();
+	DeleteObjects();
 
+	if (m_uiHandler)
+	{
+		delete m_uiHandler;
+		m_uiHandler = nullptr;
+	}
 }
 
 //-------------------------------------------------------------------------
@@ -63,39 +75,23 @@ void Game::DeletePlayer()
 //-------------------------------------------------------------------------
 void Game::CreateObjects()
 {
-	if (!m_gdObjects.empty())
-	{
-		for (GDObject* object : m_gdObjects)
-		{
-			delete object;
-			object = nullptr;
-		}
-	}
+	DeleteObjects();
 
-	m_gdObjects.clear();
+	LevelProperties* levelProperties = LevelProperties::GetByLevelName("Fire Aura.gmd");
+	GUARANTEE_OR_DIE(levelProperties != nullptr, "Could not find level source Fire Aura.gmd");
 
-	m_gdObjects.push_back(new GDObject());
-	m_gdObjects.push_back(new GDObject(999, Vec2(600.f, 15.f), Rgba8::LIME));
-	m_gdObjects.push_back(new GDObject(1, Vec2(790.f, 15.f), Rgba8::CYAN));
-	m_gdObjects.push_back(new GDObject(1, Vec2(760.f, 15.f), Rgba8::CYAN));
-	m_gdObjects.push_back(new GDObject(1, Vec2(730.f, 15.f), Rgba8::CYAN));
-	m_gdObjects.push_back(new GDObject(1, Vec2(550.f, 30.f), Rgba8::CYAN));
-	m_gdObjects.push_back(new GDObject(1, Vec2(350.f, 45.f), Rgba8::CYAN));
+	m_levelHandler = new LevelHandler(this, 0, levelProperties);
 
 }
 
 //-------------------------------------------------------------------------
 void Game::DeleteObjects()
 {
-	if (!m_gdObjects.empty())
+	if (m_levelHandler)
 	{
-		for (GDObject* object : m_gdObjects)
-		{
-			delete object;
-			object = nullptr;
-		}
+		delete m_levelHandler;
+		m_levelHandler = nullptr;
 	}
-	m_gdObjects.clear();
 }
 
 //-------------------------------------------------------------------------
@@ -180,25 +176,20 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
-		if (!m_player)
-		{
-			CreatePlayer();
-		}
-		if (m_gdObjects.empty())
-		{
-			CreateObjects();
-		}
+		if (!m_player)	CreatePlayer();
+		if (!m_levelHandler)	CreateObjects();
 
 		m_player->Update(deltaSeconds);
+
+		if (m_levelHandler)
+		{
+			m_levelHandler->Update(deltaSeconds);
+			// m_levelHandler->CheckPlayerCollision(m_player);
+		}
 
 		if (!m_player->m_isAlive && m_player->m_crashTimerElapsedSeconds > m_playerCrashBufferSeconds)
 		{
 			Update_OnEventGoToUIAction(UIAction::CRASH_PLAYER);
-		}
-
-		for (GDObject* object : m_gdObjects)
-		{
-			CheckPlayerVsObjectsCollision(m_player, object);
 		}
 
 		Update_LevelWhiteboxState(deltaSeconds);
@@ -363,8 +354,10 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 			ChangeGameState(UIGameHandlerID::LEVEL_CRASH);
 			break;
 
-		case UIAction::RESTART_LEVEL:	// TODO: Reset object states
+		case UIAction::RESTART_LEVEL:
 			DeletePlayer();
+			DeleteObjects();
+			CreateObjects();
 			CreatePlayer();
 			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
 			break;
@@ -375,35 +368,6 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 
 		default:
 			ERROR_RECOVERABLE("UI Action not handled for this button");
-	}
-}
-
-//-------------------------------------------------------------------------
-void Game::CheckPlayerVsObjectsCollision(Player* player, GDObject* object)
-{
-	if (!player) return;
-	if (!object) return;
-
-
-	AABB2 playerHitbox = m_player->GetPlayerBoundsFromPosition(m_player->m_cubeCurrentPosition);
-	AABB2 objectHitbox = object->m_hitbox;
-
-	if (!DoAABBsOverlap2D(playerHitbox, objectHitbox))
-	{
-		return;
-	}
-
-	if (object->m_objectID == 999)
-	{
-		m_player->m_isLevelComplete = true;
-	}
-	if (object->m_objectID == 216)
-	{
-  		m_player->m_isAlive = false;
-	}
-	if (object->m_objectID == 1)
-	{
-		m_player->OnEvent_CubePlatformCollision(object);
 	}
 }
 
@@ -447,24 +411,20 @@ void Game::Render_AttractMode() const
 //-------------------------------------------------------------------------
 void Game::Render_WhiteboxLevel() const
 {
-	if (!m_player)	return;
+	if (!m_player) return;
 
 	g_engine->m_renderer->BeginCamera(*m_player->m_playerViewCamera);
-	
+
 	if (m_canRenderGrid)
 	{
 		RenderGrid();
 	}
 
-	if (!m_gdObjects.empty())
+	if (m_levelHandler)
 	{
-		for (GDObject* object : m_gdObjects)
-		{
-			object->Render();
-		}
+		m_levelHandler->Render();
 	}
-	
-	
+
 	m_player->Render();
 
 	g_engine->m_renderer->EndCamera(*m_player->m_playerViewCamera);

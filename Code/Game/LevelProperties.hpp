@@ -11,18 +11,17 @@ public:
 	LevelProperties(XmlElement const& element);
 	~LevelProperties();
 
-	void ParseObjects(XmlElement const& element);
-
-	Rgba8 GetDebugColor(int debugID) const;
+	void				ParseObjects(XmlElement const& element);
 
 public:
-	static void InitializeLevelProperties(char const* xmlFilePath);
-	static LevelProperties* GetByName(std::string const& name);
+	static void				InitializeLevelProperties(char const* xmlFilePath);
+	static LevelProperties*	GetByIndex(int index);
+	static LevelProperties*	GetByLevelName(std::string const& levelName);
 
 public:
 	static std::vector<LevelProperties*> s_definitions;
 
 public:
+	std::string m_source;
 	std::vector<GDObject*> m_gdObjects;
-	std::vector<std::string> m_levelName;
 };

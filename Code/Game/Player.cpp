@@ -1,8 +1,9 @@
 #include "Game/Player.hpp"
 
+#include "Game/GameUtils.hpp"
+#include "Game/PlayerProperties.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Math/MathUtils.hpp"
-#include "Game/PlayerProperties.hpp"
 
 //-----------------------------------------------------------------------------------------------
 Player::Player(Game* owner)
@@ -124,7 +125,9 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 
 	AABB2 currentPlayerBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);
 	AABB2 previousPlayerBox = GetPlayerBoundsFromPosition(m_cubePreviousPosition);
-	AABB2 platformBox = platform->m_hitbox;
+	Vec2 platformPosition = platform->m_gdPosition;
+
+	AABB2 platformHitbox = AABB2(platformPosition - Vec2(15.f, 15.f), platformPosition + Vec2(15.f, 15.f));
 
 	float currentPlayerLeft		= currentPlayerBox.m_mins.x;
 	float currentPlayerRight	= currentPlayerBox.m_maxs.x;
@@ -136,10 +139,10 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 	float previousPlayerTop		= previousPlayerBox.m_maxs.y;
 	float previousPlayerBottom	= previousPlayerBox.m_mins.y;
 
-	float platformLeft			= platformBox.m_mins.x;
-	float platformRight			= platformBox.m_maxs.x;
-	float platformTop			= platformBox.m_maxs.y;
-	float platformBottom		= platformBox.m_mins.y;
+	float platformLeft			= platformHitbox.m_mins.x;
+	float platformRight			= platformHitbox.m_maxs.x;
+	float platformTop			= platformHitbox.m_maxs.y;
+	float platformBottom		= platformHitbox.m_mins.y;
 
 	// --- Landing on the ground (gravity: down) (IGNORE  XY COLLISIONS)
 	if ((currentPlayerBottom < platformTop && previousPlayerBottom > platformTop) || (AbsValue(currentPlayerBottom - platformTop) < 0.00001f))
@@ -189,12 +192,4 @@ void Player::RenderCube() const
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
-}
-
-//-----------------------------------------------------------------------------------------------
-AABB2 Player::GetPlayerBoundsFromPosition(Vec2 const& position) const
-{
-	float const HALF_DIMENSIONS = 15.f;
-	AABB2 cubeBox = AABB2(position.x - HALF_DIMENSIONS, position.y - HALF_DIMENSIONS, position.x + HALF_DIMENSIONS, position.y + HALF_DIMENSIONS);
-	return cubeBox;
 }

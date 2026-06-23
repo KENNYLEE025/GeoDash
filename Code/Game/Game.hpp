@@ -2,6 +2,7 @@
 
 #include "Game/GameCommon.hpp"
 #include "Game/GDObject.hpp"
+#include "Game/LevelHandler.hpp"
 #include "Game/Player.hpp"
 #include "Game/UIGameHandlerID.hpp"
 #include "Game/UIHandler.hpp"
@@ -13,7 +14,6 @@ class Player;
 
 constexpr float PLAYER_CAMERA_X = 475.f;
 constexpr float PLAYER_CAMERA_Y = 475.f * 0.5f;
-
 
 //-----------------------------------------------------------------------------------------------
 class Game
@@ -89,8 +89,7 @@ public:
 	
 	bool					m_canRenderGrid = true;
 
-	std::vector<GDObject*>	m_gdObjects;
-
+	LevelHandler*			m_levelHandler = nullptr;
 private:
 	const float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
 

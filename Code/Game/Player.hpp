@@ -29,9 +29,6 @@ public:
 	void Render() const;
 	void RenderCube() const;
 
-	AABB2 GetPlayerBoundsFromPosition(Vec2 const& position) const;
-
-
 public:
 	Game* m_owner = nullptr;
 	Camera* m_playerViewCamera		= nullptr;

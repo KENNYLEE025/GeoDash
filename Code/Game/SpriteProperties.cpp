@@ -1,0 +1,54 @@
+#include "Game/SpriteProperties.hpp"
+
+#include "Game/GameUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
+
+//-----------------------------------------------------------------------------------------------
+std::map<int, SpriteProperties*> SpriteProperties::s_definitions;
+
+//-----------------------------------------------------------------------------------------------
+SpriteProperties::SpriteProperties(XmlElement const& element)
+{
+	m_objectID = ParseXmlAttribute(element, "id", 0);
+	Vec2 localHitboxMins = ParseXmlAttribute(element, "hitboxMins", Vec2::ZERO);
+	Vec2 localHitboxMaxs = ParseXmlAttribute(element, "hitboxMaxs", Vec2::ZERO);
+	m_spriteLocalHitbox = AABB2(localHitboxMins, localHitboxMaxs);
+	m_hitboxLocalColor = ParseXmlAttribute(element, "debugColor", Rgba8::WHITE);
+	m_imagePath = ParseXmlAttribute(element, "image", "");
+}
+
+//-----------------------------------------------------------------------------------------------
+SpriteProperties::~SpriteProperties()
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+void SpriteProperties::InitializeSpriteProperties(char const* xmlFilePath)
+{
+	XmlDocument doc;
+	doc.LoadFile(xmlFilePath);
+
+	XmlElement const* root = doc.RootElement();
+	GUARANTEE_OR_DIE(root != nullptr, "Unable to load SpriteProperties");
+
+	XmlElement const* element = root->FirstChildElement("Property");
+	while (element)
+	{
+ 		SpriteProperties* definition = new SpriteProperties(*element);
+		s_definitions[definition->m_objectID] = definition;
+		element = element->NextSiblingElement("Property");
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+SpriteProperties const* SpriteProperties::GetByID(int objectID)
+{
+	std::map<int, SpriteProperties*>::const_iterator iter = s_definitions.find(objectID);
+
+	if (iter == s_definitions.end())
+	{
+		return nullptr;
+	}
+
+	return iter->second;
+}

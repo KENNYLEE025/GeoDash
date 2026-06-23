@@ -26,6 +26,9 @@
     <Filter Include="Gameplay\LevelHandler">
       <UniqueIdentifier>{d99127f5-9318-4470-aa6e-9245cd55d4f9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Definitions">
+      <UniqueIdentifier>{496f0e02-398e-4e60-8b29-260bd50afc27}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main_Windows.cpp">
@@ -60,6 +63,15 @@
     </ClCompile>
     <ClCompile Include="LevelProperties.cpp">
       <Filter>Gameplay\LevelHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="SpriteProperties.cpp">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="SpriteProperties.cpp">
+      <Filter>Gameplay\LevelHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="GameUtils.cpp">
+      <Filter>Gameplay\GameHandler</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -96,10 +108,24 @@
     <ClInclude Include="LevelProperties.hpp">
       <Filter>Gameplay\LevelHandler</Filter>
     </ClInclude>
+    <ClInclude Include="SpriteProperties.hpp">
+      <Filter>Gameplay\LevelHandler</Filter>
+    </ClInclude>
+    <ClInclude Include="GameUtils.hpp">
+      <Filter>Gameplay\GameHandler</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\readme.md">
       <Filter>Gameplay</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Xml Include="..\..\Run\Data\Definitions\LevelProperties.xml">
+      <Filter>Definitions</Filter>
+    </Xml>
+    <Xml Include="..\..\Run\Data\Definitions\SpriteProperties.xml">
+      <Filter>Definitions</Filter>
+    </Xml>
   </ItemGroup>
 </Project>

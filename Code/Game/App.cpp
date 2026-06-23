@@ -39,7 +39,7 @@ App::~App()
 	m_game = nullptr;
 
 	if (g_engine)	delete g_engine;
-					g_engine = nullptr;
+	g_engine = nullptr;
 }
 
 //-------------------------------------------------------------------------
