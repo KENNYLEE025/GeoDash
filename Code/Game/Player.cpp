@@ -13,12 +13,19 @@ Player::Player(Game* owner)
 {
 	InitializePlayerCamera();
 	ResetPlayerPosition();
+	InitializePlayerTexture();
 }
 
 //-----------------------------------------------------------------------------------------------
 Player::~Player()
 {
 	ShutdownPlayerCamera();
+}
+
+//-----------------------------------------------------------------------------------------------
+void Player::InitializePlayerTexture()
+{
+	m_texture = g_engine->m_renderer->CreateOrGetTextureFromFile("Data/Textures/player_01_001.png");
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -64,22 +71,22 @@ void Player::Update(float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void Player::UpdateMovement_Input(float deltaSeconds)
 {
-	if (g_engine->m_input->isKeyDown('A'))
-	{
-		m_cameraPosition.x -= CUBE_DEFAULT_SPEED * deltaSeconds;
-	}
-	if (g_engine->m_input->isKeyDown('D'))
-	{
-		m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
-	}
+	// if (g_engine->m_input->isKeyDown('A'))
+	// {
+	// 	m_cameraPosition.x -= CUBE_DEFAULT_SPEED * deltaSeconds;
+	// }
+	// if (g_engine->m_input->isKeyDown('D'))
+	// {
+	// 	m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+	// }
+
+	m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+	
 	if ((g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON)) && m_isGrounded)
 	{
 		m_cubeVelocity.y = PLAYER_DEFAULT_JUMP_FORCE;
  		m_isGrounded = false;
 	}
-	
-	m_deltaX = m_cubeCurrentPosition.x - m_cubePreviousPosition.x;
-	m_deltaY = m_cubeCurrentPosition.y - m_cubePreviousPosition.y;
 
 	m_cubePreviousPosition = m_cubeCurrentPosition;
 	m_cubeCurrentPosition = Vec2(m_cameraPosition.x, m_cubeCurrentPosition.y);
@@ -137,6 +144,10 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 	{ 
 		// Red hitbox
 		m_cubeVelocity += normalizedGravityAcceleration * PLAYER_GRAVITY_ACCELERATION * deltaSeconds;
+		if (m_cubeVelocity.y < MAX_PLAYER_Y_SPEED)
+		{
+			m_cubeVelocity.y = MAX_PLAYER_Y_SPEED;
+		}
 		m_cubeCurrentPosition += m_cubeVelocity * deltaSeconds; 
 
 		// Yellow + Cosmetic Hitbox
@@ -250,7 +261,8 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 //-----------------------------------------------------------------------------------------------
 void Player::Render() const
 {
-	RenderCube();
+	Render_CubeTexture();
+	// Render_CubeHitboxes();
 	RenderUI();
 }
 
@@ -261,7 +273,18 @@ void Player::RenderUI() const
 }
 
 //-----------------------------------------------------------------------------------------------
-void Player::RenderCube() const
+void Player::Render_CubeTexture() const
+{
+	std::vector<Vertex> verts;
+	AddVertsForOBB2D(verts, m_orientedHitbox, Rgba8::WHITE);
+	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+	g_engine->m_renderer->BindTexture(m_texture);
+	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+
+}
+
+//-----------------------------------------------------------------------------------------------
+void Player::Render_CubeHitboxes() const
 {
 	std::vector<Vertex> verts;
 	AABB2 cubeBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);

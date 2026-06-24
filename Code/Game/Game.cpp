@@ -114,18 +114,19 @@ void Game::InitializeLevelGrid()
 	float lineThickness = 0.1f;
 	float gridSpacing = 30.f;			// 1 Tile Unit = 30 GD Units
 	float maxHeight = 3000.f;
+	float maxWidth = 100000.f;
 	
-	for (int tileCountX = 0; tileCountX < 300; tileCountX++)
+	for (int tileCountX = 0; tileCountX < 1000; tileCountX++)
 	{
 		Vec2 gridLineMin = Vec2((int)tileCountX * gridSpacing, 0.f);
 		Vec2 gridLineMax = Vec2((int)tileCountX * gridSpacing, maxHeight);
 		AddVertsForLineSegment2D(m_gridVerts, gridLineMin, gridLineMax, lineThickness, Rgba8::GRAY);
 	}
 
-	for (int tileCountY = 0; tileCountY < 300; tileCountY++)
+	for (int tileCountY = 0; tileCountY < 1000; tileCountY++)
 	{
 		Vec2 gridLineMin = Vec2(0.f, (int)tileCountY * gridSpacing);
-		Vec2 gridLineMax = Vec2(maxHeight, (int)tileCountY * gridSpacing);
+		Vec2 gridLineMax = Vec2(maxWidth, (int)tileCountY * gridSpacing);
 		AddVertsForLineSegment2D(m_gridVerts, gridLineMin, gridLineMax, lineThickness, Rgba8::GRAY);
 	}
 }
@@ -412,9 +413,10 @@ void Game::Render_AttractMode() const
 void Game::Render_WhiteboxLevel() const
 {
 	if (!m_player) return;
+	g_engine->m_renderer->ClearScreen(Rgba8::TEAL);
 
 	g_engine->m_renderer->BeginCamera(*m_player->m_playerViewCamera);
-
+	RenderGround();
 	if (m_canRenderGrid)
 	{
 		RenderGrid();
@@ -424,7 +426,6 @@ void Game::Render_WhiteboxLevel() const
 	{
 		m_levelHandler->Render();
 	}
-
 	m_player->Render();
 
 	g_engine->m_renderer->EndCamera(*m_player->m_playerViewCamera);
@@ -435,4 +436,14 @@ void Game::RenderGrid() const
 {
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)m_gridVerts.size(), m_gridVerts.data());
+}
+
+//-------------------------------------------------------------------------
+void Game::RenderGround() const
+{
+	std::vector<Vertex> groundVerts;
+	AddVertsForLineSegment2D(groundVerts, Vec2(0.f, -0.75f), Vec2(100000.f, -0.75f), 1.5f, Rgba8::WHITE);
+	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+	g_engine->m_renderer->BindTexture(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)groundVerts.size(), groundVerts.data());
 }

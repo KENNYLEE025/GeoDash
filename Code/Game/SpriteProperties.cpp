@@ -1,6 +1,7 @@
 #include "Game/SpriteProperties.hpp"
 
 #include "Game/GameUtils.hpp"
+#include "Engine/Core/Engine.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -15,11 +16,26 @@ SpriteProperties::SpriteProperties(XmlElement const& element)
 	m_spriteLocalHitbox = AABB2(localHitboxMins, localHitboxMaxs);
 	m_hitboxLocalColor = ParseXmlAttribute(element, "debugColor", Rgba8::WHITE);
 	m_imagePath = ParseXmlAttribute(element, "image", "");
+	if (!m_imagePath.empty())
+	{
+		LoadSpriteFromFilePath();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 SpriteProperties::~SpriteProperties()
 {
+}
+
+//-----------------------------------------------------------------------------------------------
+void SpriteProperties::LoadSpriteFromFilePath()
+{
+	m_texture = g_engine->m_renderer->CreateOrGetTextureFromFile(m_imagePath.c_str());
+
+	if (!m_texture)
+	{
+		DebuggerPrintf("Test");
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

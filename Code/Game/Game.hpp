@@ -64,6 +64,8 @@ public:
 
 	void			RenderGrid() const;
 
+	void			RenderGround() const;
+
 
 	void			StartMusicLoop();
 

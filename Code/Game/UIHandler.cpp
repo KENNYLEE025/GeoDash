@@ -185,13 +185,11 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 		Vec2 basisNormal = g_app->m_game->m_player->m_orientedHitbox.m_iBasisNormal;
 		m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis: %.2f, %.2f", basisNormal.x, basisNormal.y), Vec2(10.f, 200.f), 15.f, Rgba8::WHITE);
 		m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis Degrees : %.1f", Atan2Degrees(basisNormal.y, basisNormal.x)), Vec2(10.f, 220.f), 15.f, Rgba8::WHITE);
+
 		g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
 	}
-
-	
-
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
 
@@ -206,6 +204,7 @@ void UIHandler::RenderGDCoordsUI() const
 	std::vector<Vertex> verts; 
 	Player*& player = g_app->m_game->m_player;
 	Vec2 cubeCurrentGDCoords = Vec2(player->m_cubeCurrentPosition.x, player->m_cubeCurrentPosition.y);
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("FPS: %.2f", 1.f / g_app->m_game->m_gameClock.GetDeltaSeconds()), Vec2(screenPadding, 190.f), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, 130.f), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[On Ground: %s]", player->m_isGrounded ? "TRUE" : "FALSE"), Vec2(screenPadding, 100.f), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Flip Gravity: %s]", player->m_isGravityReversed ? "TRUE" : "FALSE"), Vec2(screenPadding, 70.f), fontSize);
@@ -221,6 +220,9 @@ void UIHandler::RenderGDCoordsUI() const
 
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+
+
+	
 }
 
 //-----------------------------------------------------------------------------------------------

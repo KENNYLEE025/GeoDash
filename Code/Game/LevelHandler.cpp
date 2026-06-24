@@ -36,7 +36,7 @@ void LevelHandler::Update(float deltaSeconds)
 void LevelHandler::Render() const
 {
 	RenderObjects();
-	RenderObjects_DebugHitboxes();
+	// RenderObjects_DebugHitboxes();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -44,23 +44,26 @@ void LevelHandler::RenderObjects() const
 {
 	if (!m_levelProperties)	return;
 
-	std::vector<Vertex> verts;
-
+	
 	for (GDObject const* object : m_levelProperties->m_gdObjects)
 	{
+		std::vector<Vertex> verts;
+		Texture* texture = nullptr;
 		if (!object) continue;
 
 		SpriteProperties const* spriteDefinition = SpriteProperties::GetByID(object->m_objectID);
 
 		if (!spriteDefinition)	continue;
-
-		Vec2 worldCenter = object->m_gdPosition * GD_UNITS_PER_TILE;
+		
+		Vec2 worldCenter = object->m_gdPosition;
 		AABB2 bounds = AABB2(worldCenter - Vec2(15.f, 15.f), worldCenter + Vec2(15.f, 15.f));
-		AddVertsForAABB2D(verts, bounds, Rgba8::WHITE);
-	}
+		texture = spriteDefinition->m_texture;
 
-	g_engine->m_renderer->BindTexture(nullptr);
-	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+		AddVertsForAABB2D(verts, bounds, Rgba8::WHITE);
+		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+		g_engine->m_renderer->BindTexture(texture);
+		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

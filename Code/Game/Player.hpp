@@ -4,6 +4,7 @@
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Renderer/Camera.hpp"
+#include "Engine/Renderer/Texture.hpp"
 
 class Game;
 
@@ -15,6 +16,7 @@ public:
 	Player(Game* owner);
 	~Player();
 
+	void InitializePlayerTexture();
 	void InitializePlayerCamera();
 	void ShutdownPlayerCamera();
 	void ResetPlayerPosition();
@@ -29,12 +31,13 @@ public:
 	void OnEvent_CubePlatformCollision(GDObject* platform);
 
 	void Render() const;
-	void RenderCube() const;
-	void			RenderUI() const;
+	void Render_CubeHitboxes() const;
+	void RenderUI() const;
+
+	void Render_CubeTexture() const;
 
 
 	float CalculateNearestQuadrantDegrees(float degrees);
-	float GetSimplifiedDegreesZeroTo360(float degrees);
 
 public:
 	Game* m_owner = nullptr;
@@ -61,6 +64,8 @@ public:
 	float m_crashTimerElapsedSeconds = 0.f;
 
 	float m_playerTimer = 0.f;
+
+	Texture* m_texture = nullptr;
 
 public:	// DEBUG
 	float m_deltaX = 0.f;
