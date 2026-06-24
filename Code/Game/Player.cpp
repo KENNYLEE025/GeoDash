@@ -10,6 +10,7 @@ Player::Player(Game* owner)
 	: m_owner(owner)
 {
 	InitializePlayerCamera();
+	ResetPlayerPosition();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -33,8 +34,19 @@ void Player::ShutdownPlayerCamera()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Player::ResetPlayerPosition()
+{
+	m_cubeCurrentPosition = Vec2(0.f, 15.f);
+	m_cubePreviousPosition = Vec2(0.f, 15.f);
+	m_physicsHitbox = AABB2(Vec2::ZERO, Vec2(30.f, 30.f));
+	m_orientedHitbox = OBB2(m_cubeCurrentPosition, Vec2(0.f, 1.f), Vec2(15.f, 15.f));
+}
+
+//-----------------------------------------------------------------------------------------------
 void Player::Update(float deltaSeconds)
 {
+	m_playerTimer += deltaSeconds;
+
 	if (m_isAlive)
 	{
 		UpdateMovement_Input(deltaSeconds);
@@ -70,6 +82,8 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 
 	m_cubePreviousPosition = m_cubeCurrentPosition;
 	m_cubeCurrentPosition = Vec2(m_cameraPosition.x, m_cubeCurrentPosition.y);
+
+	m_orientedHitbox.m_center = m_cubeCurrentPosition;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -79,8 +93,6 @@ void Player::UpdateMovement_Camera()
 
 	float playerViewMinX = m_cameraPosition.x - PLAYER_CAMERA_X * 0.5f + cameraOffsetX;
 	float playerViewMaxX = m_cameraPosition.x + PLAYER_CAMERA_X * 0.5f + cameraOffsetX;
-
-	float playerPositionY = m_cubeCurrentPosition.y;
 	
 	float playerViewMinY = m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f;
 	float playerViewMaxY = m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f;
@@ -121,6 +133,14 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 	{ 
 		m_cubeVelocity += normalizedGravityAcceleration * PLAYER_GRAVITY_ACCELERATION * deltaSeconds;
 		m_cubeCurrentPosition += m_cubeVelocity * deltaSeconds; 
+
+		Vec2 iBasis = m_orientedHitbox.m_iBasisNormal;
+
+		float iBasisAngle = Atan2Degrees(iBasis.y, iBasis.x);
+		iBasisAngle -= CUBE_ANGULAR_VELOCITY * deltaSeconds;
+
+		m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(iBasisAngle, 1.f);
+		
 	} 
 	
 	if (m_cubeCurrentPosition.y <= 15.f) 
@@ -132,6 +152,8 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 	{
 		m_isGrounded = false; 
 	}
+
+	
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -211,6 +233,9 @@ void Player::RenderCube() const
 	std::vector<Vertex> verts;
 	AABB2 cubeBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);	
 	AddVertsForAABB2D(verts, cubeBox, Rgba8(255, 0, 0, 128));
+
+	AddVertsForOBB2D(verts, m_orientedHitbox, Rgba8::YELLOW);
+
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());

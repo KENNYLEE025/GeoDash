@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Game.hpp"
+#include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Renderer/Camera.hpp"
 
@@ -16,6 +17,7 @@ public:
 
 	void InitializePlayerCamera();
 	void ShutdownPlayerCamera();
+	void ResetPlayerPosition();
 
 	void Update(float deltaSeconds);
 	void UpdateMovement_Input(float deltaSeconds);
@@ -37,6 +39,7 @@ public:
 	Vec2 m_cameraVelocity;
 
 	AABB2 m_physicsHitbox			= AABB2(Vec2::ZERO, Vec2(30.f, 30.f));
+	OBB2 m_orientedHitbox			= OBB2();
 	Vec2 m_cubeCurrentPosition		= Vec2(0.f, 15.f);
 	Vec2 m_cubePreviousPosition		= Vec2(0.f, 15.f);
 	Vec2 m_cubeVelocity				= Vec2::ZERO;
@@ -51,6 +54,8 @@ public:
 	float m_defaultKillZoneY		= 300.f;
 	
 	float m_crashTimerElapsedSeconds = 0.f;
+
+	float m_playerTimer = 0.f;
 
 public:	// DEBUG
 	float m_deltaX = 0.f;
