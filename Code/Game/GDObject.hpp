@@ -9,7 +9,7 @@ class GDObject
 {
 public:
 	GDObject() = default;
-	GDObject(int objectID, Vec2 const& gdTilePosition);
+	GDObject(int objectID, Vec2 const& gdPosition);
 	~GDObject() = default;
 
 public:

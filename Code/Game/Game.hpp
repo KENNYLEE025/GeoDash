@@ -11,6 +11,7 @@
 #include "Engine/Core/Clock.hpp"
 
 class Player;
+class LevelHandler;
 
 constexpr float PLAYER_CAMERA_X = 475.f;
 constexpr float PLAYER_CAMERA_Y = 475.f * 0.5f;

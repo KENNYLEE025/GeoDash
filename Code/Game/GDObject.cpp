@@ -8,8 +8,8 @@
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
-GDObject::GDObject(int objectID, Vec2 const& gdTilePosition)
+GDObject::GDObject(int objectID, Vec2 const& gdPosition)
 {
 	m_objectID = objectID;
-	m_gdPosition = gdTilePosition;
+	m_gdPosition = gdPosition;
 }

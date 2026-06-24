@@ -184,7 +184,7 @@ void Game::Update()
 		if (m_levelHandler)
 		{
 			m_levelHandler->Update(deltaSeconds);
-			// m_levelHandler->CheckPlayerCollision(m_player);
+			m_levelHandler->CheckPlayerCollision(m_player);
 		}
 
 		if (!m_player->m_isAlive && m_player->m_crashTimerElapsedSeconds > m_playerCrashBufferSeconds)

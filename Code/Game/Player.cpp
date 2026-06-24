@@ -56,7 +56,7 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 	{
 		m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
 	}
-	if (g_engine->m_input->isKeyDown(' ') && m_isGrounded)
+	if ((g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON)) && m_isGrounded)
 	{
 		m_cubeVelocity.y = PLAYER_DEFAULT_JUMP_FORCE;
  		m_isGrounded = false;
@@ -73,10 +73,12 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void Player::UpdateMovement_Camera()
 {
-	float playerViewMinX = m_cameraPosition.x - PLAYER_CAMERA_X * 0.5f;
-	float playerViewMinY = m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f;
-	float playerViewMaxX = m_cameraPosition.x + PLAYER_CAMERA_X * 0.5f;
-	float playerViewMaxY = m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f;
+	float cameraOffsetX = PLAYER_CAMERA_X * .25f;
+	float cameraOffsetY = PLAYER_CAMERA_Y * .33f;
+	float playerViewMinX = m_cameraPosition.x - PLAYER_CAMERA_X * 0.5f + cameraOffsetX;
+	float playerViewMinY = m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f + cameraOffsetY;
+	float playerViewMaxX = m_cameraPosition.x + PLAYER_CAMERA_X * 0.5f + cameraOffsetX;
+	float playerViewMaxY = m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f + cameraOffsetY;
 
 	Vec2 viewMins = Vec2(playerViewMinX, playerViewMinY);
 	Vec2 viewMaxs = Vec2(playerViewMaxX, playerViewMaxY);
@@ -129,20 +131,20 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 
 	AABB2 platformHitbox = AABB2(platformPosition - Vec2(15.f, 15.f), platformPosition + Vec2(15.f, 15.f));
 
-	float currentPlayerLeft		= currentPlayerBox.m_mins.x;
-	float currentPlayerRight	= currentPlayerBox.m_maxs.x;
-	float currentPlayerTop		= currentPlayerBox.m_maxs.y;
-	float currentPlayerBottom	= currentPlayerBox.m_mins.y;
+	float currentPlayerLeft = currentPlayerBox.m_mins.x;
+	float currentPlayerRight = currentPlayerBox.m_maxs.x;
+	float currentPlayerTop = currentPlayerBox.m_maxs.y;
+	float currentPlayerBottom = currentPlayerBox.m_mins.y;
 
-	float previousPlayerLeft	= previousPlayerBox.m_mins.x;
-	float previousPlayerRight	= previousPlayerBox.m_maxs.x;
-	float previousPlayerTop		= previousPlayerBox.m_maxs.y;
-	float previousPlayerBottom	= previousPlayerBox.m_mins.y;
+	float previousPlayerLeft = previousPlayerBox.m_mins.x;
+	float previousPlayerRight = previousPlayerBox.m_maxs.x;
+	float previousPlayerTop = previousPlayerBox.m_maxs.y;
+	float previousPlayerBottom = previousPlayerBox.m_mins.y;
 
-	float platformLeft			= platformHitbox.m_mins.x;
-	float platformRight			= platformHitbox.m_maxs.x;
-	float platformTop			= platformHitbox.m_maxs.y;
-	float platformBottom		= platformHitbox.m_mins.y;
+	float platformLeft = platformHitbox.m_mins.x;
+	float platformRight = platformHitbox.m_maxs.x;
+	float platformTop = platformHitbox.m_maxs.y;
+	float platformBottom = platformHitbox.m_mins.y;
 
 	// --- Landing on the ground (gravity: down) (IGNORE  XY COLLISIONS)
 	if ((currentPlayerBottom < platformTop && previousPlayerBottom > platformTop) || (AbsValue(currentPlayerBottom - platformTop) < 0.00001f))
@@ -174,7 +176,6 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 	// --- Left side collision 
 	// --- Right side collision 
 }
-
 
 //-----------------------------------------------------------------------------------------------
 void Player::Render() const

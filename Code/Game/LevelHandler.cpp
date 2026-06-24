@@ -6,6 +6,7 @@
 #include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -106,4 +107,47 @@ AABB2 LevelHandler::GetWorldHitbox(GDObject const& object, SpriteProperties cons
 	Vec2 worldMaxs = worldCenter + Vec2((localMaxs.x - 0.5f) * GD_UNITS_PER_TILE, (localMaxs.y - 0.5f) * GD_UNITS_PER_TILE);
 
 	return AABB2(worldMins, worldMaxs);
+}
+
+//-----------------------------------------------------------------------------------------------
+void LevelHandler::CheckPlayerCollision(Player* player)
+{
+	if (!player) return;
+	if (!m_levelProperties) return;
+	if (!player->m_isAlive) return;
+
+	AABB2 playerHitbox = GetPlayerBoundsFromPosition(player->m_cubeCurrentPosition);
+
+	for (GDObject* object : m_levelProperties->m_gdObjects)
+	{
+		if (!object) continue;
+
+		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
+		if (!spriteProperties) continue;
+
+		AABB2 objectHitbox = GetWorldHitbox(*object, *spriteProperties);
+
+		if (!DoAABBsOverlap2D(playerHitbox, objectHitbox))
+		{
+			continue;
+		}
+
+		if (object->m_objectID == 999)
+		{
+			player->m_isLevelComplete = true;
+			return;
+		}
+
+		if (object->m_objectID == 216)
+		{
+			player->m_isAlive = false;
+			return;
+		}
+
+		if (object->m_objectID == 1 || object->m_objectID == 90)
+		{
+			player->OnEvent_CubePlatformCollision(object);
+			continue;
+		}
+	}
 }

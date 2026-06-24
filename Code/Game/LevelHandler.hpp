@@ -2,10 +2,12 @@
 
 #include "Game/GDObject.hpp"
 #include "Game/LevelProperties.hpp"
+#include "Game/Player.hpp"
 
 #include <vector>
 
 class Game;
+class Player;
 class SpriteProperties;
 
 //-----------------------------------------------------------------------------------------------
@@ -24,6 +26,9 @@ public:
 
 	AABB2 GetTileWorldBounds(Vec2 const& gdPosition) const;
 	AABB2 GetWorldHitbox(GDObject const& object, SpriteProperties const& spriteProperties) const;
+	
+	void CheckPlayerCollision(Player* player);
+
 public:
 	Game* m_owner = nullptr;
 	LevelProperties* m_levelProperties = nullptr;
