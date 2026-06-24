@@ -1649,4 +1649,11 @@
 		<Object id="1011" positionX="27615" positionY="15" positionX_GDTiles="920.5" positionY_GDTiles="0.5" rotation="0" mainColor="1" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
 		<Object id="1" positionX="27615" positionY="585" positionX_GDTiles="920.5" positionY_GDTiles="19.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
 	</Level>
+	<Level source="Test.gmd" objectCount="5" gdUnitsPerTile="30">
+		<Object id="216" positionX="15" positionY="225" positionX_GDTiles="0.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
+	<Object id="216" positionX="15" positionY="255" positionX_GDTiles="0.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
+	<Object id="216" positionX="15" positionY="285" positionX_GDTiles="0.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
+	<Object id="216" positionX="15" positionY="315" positionX_GDTiles="0.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
+	<Object id="216" positionX="15" positionY="345" positionX_GDTiles="0.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
+	</Level>
 </GeometryDashLevel>
