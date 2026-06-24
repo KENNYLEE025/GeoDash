@@ -30,6 +30,11 @@ public:
 
 	void Render() const;
 	void RenderCube() const;
+	void			RenderUI() const;
+
+
+	float CalculateNearestQuadrantDegrees(float degrees);
+	float GetSimplifiedDegreesZeroTo360(float degrees);
 
 public:
 	Game* m_owner = nullptr;

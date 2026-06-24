@@ -3,7 +3,9 @@
 #include "Game/GameUtils.hpp"
 #include "Game/PlayerProperties.hpp"
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include "Engine/Renderer/SimpleTriangleFont.hpp"
 
 //-----------------------------------------------------------------------------------------------
 Player::Player(Game* owner)
@@ -76,7 +78,6 @@ void Player::UpdateMovement_Input(float deltaSeconds)
  		m_isGrounded = false;
 	}
 	
-
 	m_deltaX = m_cubeCurrentPosition.x - m_cubePreviousPosition.x;
 	m_deltaY = m_cubeCurrentPosition.y - m_cubePreviousPosition.y;
 
@@ -129,31 +130,56 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 		normalizedGravityAcceleration.y = -1.f; 
 	} 
 	
+	Vec2 iBasis = m_orientedHitbox.m_iBasisNormal;
+	float iBasisAngle = Atan2Degrees(iBasis.y, iBasis.x);
+	
 	if (!m_isGrounded) 
 	{ 
+		// Red hitbox
 		m_cubeVelocity += normalizedGravityAcceleration * PLAYER_GRAVITY_ACCELERATION * deltaSeconds;
 		m_cubeCurrentPosition += m_cubeVelocity * deltaSeconds; 
 
-		Vec2 iBasis = m_orientedHitbox.m_iBasisNormal;
-
-		float iBasisAngle = Atan2Degrees(iBasis.y, iBasis.x);
-		iBasisAngle -= CUBE_ANGULAR_VELOCITY * deltaSeconds;
-
+		// Yellow + Cosmetic Hitbox
+		if (!m_isGravityReversed)
+		{
+			iBasisAngle -= CUBE_ANGULAR_VELOCITY * deltaSeconds;
+		}
+		else
+		{
+			iBasisAngle += CUBE_ANGULAR_VELOCITY * deltaSeconds;
+		}
 		m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(iBasisAngle, 1.f);
-		
 	} 
+	else
+	{
+		float val = AbsValue(fmodf(iBasisAngle, 90.f));
+		if (val > 36.f)
+		{
+			float targetAngleQuadrant = CalculateNearestQuadrantDegrees(iBasisAngle);
+			float angleDiff = GetShortestAngularDispDegrees(iBasisAngle, targetAngleQuadrant);
+			float turnRate = CUBE_ANGULAR_VELOCITY * deltaSeconds;
+			float clampedTurnRate = GetClamped(angleDiff, -turnRate, turnRate);
+			clampedTurnRate += angleDiff;
+			m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(clampedTurnRate);
+		}
+		else
+		{
+			m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(CalculateNearestQuadrantDegrees(iBasisAngle));
+		}
+		
+
+	}
 	
 	if (m_cubeCurrentPosition.y <= 15.f) 
 	{ 
 		m_cubeCurrentPosition.y = 15.f; 
-		m_isGrounded = true; 
+ 		m_isGrounded = true; 
 	} 
-	else 
+	else  
 	{
 		m_isGrounded = false; 
 	}
 
-	
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -225,19 +251,46 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 void Player::Render() const
 {
 	RenderCube();
+	RenderUI();
+}
+
+//-----------------------------------------------------------------------------------------------
+void Player::RenderUI() const
+{
+
 }
 
 //-----------------------------------------------------------------------------------------------
 void Player::RenderCube() const
 {
 	std::vector<Vertex> verts;
-	AABB2 cubeBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);	
+	AABB2 cubeBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);
 	AddVertsForAABB2D(verts, cubeBox, Rgba8(255, 0, 0, 128));
 
 	AddVertsForOBB2D(verts, m_orientedHitbox, Rgba8::YELLOW);
 
+	AddVertsForLineSegment2D(verts, m_cubeCurrentPosition, m_cubeCurrentPosition + m_orientedHitbox.m_iBasisNormal * 15.f, 2.f, Rgba8::WHITE);
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+}
+
+//-----------------------------------------------------------------------------------------------
+float Player::CalculateNearestQuadrantDegrees(float degrees)
+{
+	float test = -180.f;
+	if (degrees > -45.f && degrees <= 45.f)
+	{
+		test = 0.f;
+	}
+	if (degrees > 45.f && degrees <= 135.f)
+	{
+		test =  90.f;
+	}
+	if (degrees > -135.f && degrees <= -45.f)
+	{
+		test = -90.f;
+	}
+	return test;
 }

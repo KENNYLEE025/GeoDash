@@ -8,6 +8,7 @@
 #include "Engine/Renderer/Camera.hpp"
 #include "Player.hpp"
 #include "App.hpp"
+#include <Engine/Math/MathUtils.hpp>
 
 
 //-----------------------------------------------------------------------------------------------
@@ -179,7 +180,17 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 	if (currentState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
 		RenderGDCoordsUI();
+
+		std::vector<Vertex> verts;
+		Vec2 basisNormal = g_app->m_game->m_player->m_orientedHitbox.m_iBasisNormal;
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis: %.2f, %.2f", basisNormal.x, basisNormal.y), Vec2(10.f, 200.f), 15.f, Rgba8::WHITE);
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis Degrees : %.1f", Atan2Degrees(basisNormal.y, basisNormal.x)), Vec2(10.f, 220.f), 15.f, Rgba8::WHITE);
+		g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
 	}
+
+	
 
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
