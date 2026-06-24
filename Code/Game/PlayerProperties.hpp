@@ -11,3 +11,6 @@ constexpr float PLAYER_DEFAULT_JUMP_FORCE			= 58.5f * CUBE_JUMP_FORCE_SCALE;		//
 constexpr float PLAYER_GRAVITY_ACCELERATION			= 26.28f * CUBE_JUMP_GRAVITY_SCALE;		// -0.876 tile units
 constexpr float MAX_PLAYER_Y_SPEED					= -78.f;								// 2.6 tile units
 constexpr float CUBE_ANGULAR_VELOCITY_PER_SECOND	= 360.f;
+
+constexpr float MIN_CAMERA_Y_POSITION_FACTOR		= 0.33f;
+constexpr float MAX_CAMERA_Y_POSITION_FACTOR		= 0.75f;

@@ -18,12 +18,14 @@ Player::~Player()
 	ShutdownPlayerCamera();
 }
 
+//-----------------------------------------------------------------------------------------------
 void Player::InitializePlayerCamera()
 {
 	m_playerViewCamera = new Camera();
 	m_playerViewCamera->SetOrthoView(Vec2::ZERO, Vec2(PLAYER_CAMERA_X, PLAYER_CAMERA_Y));
 }
 
+//-----------------------------------------------------------------------------------------------
 void Player::ShutdownPlayerCamera()
 {
 	delete m_playerViewCamera;
@@ -74,11 +76,31 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 void Player::UpdateMovement_Camera()
 {
 	float cameraOffsetX = PLAYER_CAMERA_X * .25f;
-	float cameraOffsetY = PLAYER_CAMERA_Y * .33f;
+
 	float playerViewMinX = m_cameraPosition.x - PLAYER_CAMERA_X * 0.5f + cameraOffsetX;
-	float playerViewMinY = m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f + cameraOffsetY;
 	float playerViewMaxX = m_cameraPosition.x + PLAYER_CAMERA_X * 0.5f + cameraOffsetX;
-	float playerViewMaxY = m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f + cameraOffsetY;
+
+	float playerPositionY = m_cubeCurrentPosition.y;
+	
+	float playerViewMinY = m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f;
+	float playerViewMaxY = m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f;
+
+	float cameraDeadZoneMinY = playerViewMinY + PLAYER_CAMERA_Y * MIN_CAMERA_Y_POSITION_FACTOR;
+	float cameraDeadZoneMaxY = playerViewMinY + PLAYER_CAMERA_Y * MAX_CAMERA_Y_POSITION_FACTOR;
+
+	if (m_cubeCurrentPosition.y < cameraDeadZoneMinY)
+	{
+		float pushAmountY = m_cubeCurrentPosition.y - cameraDeadZoneMinY;
+		m_cameraPosition.y += pushAmountY;
+	}
+	else if (m_cubeCurrentPosition.y > cameraDeadZoneMaxY)
+	{
+		float pushAmountY = m_cubeCurrentPosition.y - cameraDeadZoneMaxY;
+		m_cameraPosition.y += pushAmountY;
+	}
+
+	playerViewMinY = m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f;
+	playerViewMaxY = m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f;
 
 	Vec2 viewMins = Vec2(playerViewMinX, playerViewMinY);
 	Vec2 viewMaxs = Vec2(playerViewMaxX, playerViewMaxY);
