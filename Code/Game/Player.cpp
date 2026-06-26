@@ -82,7 +82,7 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 
 	m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
 	
-	if ((g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON)) && m_isGrounded)
+	if ((g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON) || g_engine->m_input->isKeyDown(KEYCODE_UPARROW)) && m_isGrounded)
 	{
 		m_cubeVelocity.y = PLAYER_DEFAULT_JUMP_FORCE;
  		m_isGrounded = false;
@@ -175,6 +175,7 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 		}
 		else
 		{
+			//TODO: Fix
 			m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(CalculateNearestQuadrantDegrees(iBasisAngle));
 		}
 		
@@ -206,11 +207,18 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 
 	float halfCubeHitbox = 15.f;
 
+
 	AABB2 currentPlayerBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);
 	AABB2 previousPlayerBox = GetPlayerBoundsFromPosition(m_cubePreviousPosition);
 	Vec2 platformPosition = platform->m_gdPosition;
 
 	AABB2 platformHitbox = AABB2(platformPosition - Vec2(15.f, 15.f), platformPosition + Vec2(15.f, 15.f));
+	AABB2 currentPlatformCollisionHitbox = AABB2(Vec2(m_cubeCurrentPosition - Vec2(4.f, 4.f)), (Vec2(m_cubeCurrentPosition + Vec2(4.f, 4.f))));
+	if (DoAABBsOverlap2D(currentPlatformCollisionHitbox, platformHitbox))
+	{
+		m_isAlive = false;
+		return;
+	}
 
 	float currentPlayerLeft = currentPlayerBox.m_mins.x;
 	float currentPlayerRight = currentPlayerBox.m_maxs.x;
@@ -242,16 +250,7 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 		m_isGrounded = true;
 		return;
 	}
-	if (currentPlayerRight > platformLeft && previousPlayerRight < platformLeft)
-	{
-		m_isAlive = false;
-		return;
-	}
-	if (currentPlayerLeft < platformRight && previousPlayerLeft > platformRight)
-	{
-		m_isAlive = false;
-		return;
-	}
+	
 
 	// --- Landing on the ground (gravity: up)  (IGNORE  XY COLLISIONS)
 	// --- Left side collision 
@@ -261,8 +260,8 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 //-----------------------------------------------------------------------------------------------
 void Player::Render() const
 {
-	Render_CubeTexture();
-	// Render_CubeHitboxes();
+	// Render_CubeTexture();
+	Render_CubeHitboxes();
 	RenderUI();
 }
 
@@ -289,6 +288,9 @@ void Player::Render_CubeHitboxes() const
 	std::vector<Vertex> verts;
 	AABB2 cubeBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);
 	AddVertsForAABB2D(verts, cubeBox, Rgba8(255, 0, 0, 128));
+	
+	AABB2 collisionBox = AABB2(Vec2(m_cubeCurrentPosition - Vec2(4.f, 4.f)), (Vec2(m_cubeCurrentPosition + Vec2(4.f, 4.f))));
+	AddVertsForAABB2D(verts, collisionBox, Rgba8(0, 0, 255, 128));
 
 	AddVertsForOBB2D(verts, m_orientedHitbox, Rgba8::YELLOW);
 

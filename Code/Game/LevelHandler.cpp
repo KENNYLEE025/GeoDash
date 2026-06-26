@@ -149,6 +149,13 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 
 		if (object->m_objectID == 1 || object->m_objectID == 90)
 		{
+			AABB2 platformHitbox = AABB2(object->m_gdPosition - Vec2(15.f, 15.f), object->m_gdPosition + Vec2(15.f, 15.f));
+			if (DoAABBsOverlap2D(m_owner->m_player->m_platformCollisionHitbox, platformHitbox))
+			{
+				m_owner->m_player->m_isAlive = false;
+				return;
+			}
+
 			player->OnEvent_CubePlatformCollision(object);
 			continue;
 		}

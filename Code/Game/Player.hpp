@@ -45,9 +45,12 @@ public:
 
 	Vec2 m_cameraPosition;
 	Vec2 m_cameraVelocity;
-
+	
+	// Hitbox debugger
 	AABB2 m_physicsHitbox			= AABB2(Vec2::ZERO, Vec2(30.f, 30.f));
+	AABB2 m_platformCollisionHitbox = AABB2(11.f, 11.f, 19.f, 19.f);
 	OBB2 m_orientedHitbox			= OBB2();
+	
 	Vec2 m_cubeCurrentPosition		= Vec2(0.f, 15.f);
 	Vec2 m_cubePreviousPosition		= Vec2(0.f, 15.f);
 	Vec2 m_cubeVelocity				= Vec2::ZERO;
