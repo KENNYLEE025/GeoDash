@@ -72,20 +72,25 @@ void Player::Update(float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void Player::UpdateMovement_Input(float deltaSeconds)
 {
-	 if (g_engine->m_input->isKeyDown('A'))
-	 {
-	 	m_cameraPosition.x -= CUBE_DEFAULT_SPEED * deltaSeconds;
-	 }
-	 if (g_engine->m_input->isKeyDown('D'))
-	 {
-	 	m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
-	 }
-
-	// m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+	if (m_autoHorizontalMovement)
+	{
+		m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+	}
+	else
+	{
+		if (g_engine->m_input->isKeyDown('A'))
+		{
+			m_cameraPosition.x -= CUBE_DEFAULT_SPEED * deltaSeconds;
+		}
+		if (g_engine->m_input->isKeyDown('D'))
+		{
+			m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+		}
+	}
 	
 	if ((g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON) || g_engine->m_input->isKeyDown(KEYCODE_UPARROW)) && m_isGrounded)
 	{
-		m_cubeVelocity.y = PLAYER_DEFAULT_JUMP_FORCE;
+		m_cubeVelocity.y = m_isGravityReversed ? -PLAYER_DEFAULT_JUMP_FORCE : PLAYER_DEFAULT_JUMP_FORCE;
  		m_isGrounded = false;
 	}
 
@@ -150,6 +155,10 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 	{ 
 		normalizedGravityAcceleration.y = -1.f; 
 	} 
+	else
+	{
+		normalizedGravityAcceleration.y = 1.f; 
+	}
 	
 	Vec2 iBasis = m_orientedHitbox.m_iBasisNormal;
 	float iBasisAngle = Atan2Degrees(iBasis.y, iBasis.x);
@@ -158,10 +167,12 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 	{ 
 		// Red hitbox
 		m_cubeVelocity += normalizedGravityAcceleration * PLAYER_GRAVITY_ACCELERATION * deltaSeconds;
-		if (m_cubeVelocity.y < MAX_PLAYER_Y_SPEED)
+		
+		if (m_cubeVelocity.y < MAX_PLAYER_Y_SPEED && m_isGravityReversed)
 		{
 			m_cubeVelocity.y = MAX_PLAYER_Y_SPEED;
 		}
+		
 		m_cubeCurrentPosition += m_cubeVelocity * deltaSeconds; 
 
 		// Yellow + Cosmetic Hitbox
@@ -177,33 +188,45 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 	} 
 	else
 	{
-		float val = AbsValue(fmodf(iBasisAngle, 90.f));
-		if (val > 36.f)
+		float targetAngle = CalculateNearestQuadrantDegrees(iBasisAngle);
+		float angleDiff = GetShortestAngularDispDegrees(iBasisAngle, targetAngle);
+		float maxTurnThisFrame = CUBE_ANGULAR_VELOCITY * deltaSeconds;
+		float turnThisFrame = GetClamped(angleDiff, -maxTurnThisFrame, maxTurnThisFrame);
+		float newAngle = iBasisAngle + turnThisFrame;
+
+		if (AbsValue(angleDiff) <= maxTurnThisFrame)
 		{
-			float targetAngleQuadrant = CalculateNearestQuadrantDegrees(iBasisAngle);
-			float angleDiff = GetShortestAngularDispDegrees(iBasisAngle, targetAngleQuadrant);
-			float turnRate = CUBE_ANGULAR_VELOCITY * deltaSeconds;
-			float clampedTurnRate = GetClamped(angleDiff, -turnRate, turnRate);
-			clampedTurnRate += angleDiff;
-			m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(clampedTurnRate);
+			newAngle = targetAngle;
+		}
+
+		m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(newAngle, 1.f);
+	}
+	
+	// Ground check to only ground the player when they are falling into the ground (nonzero velocity resets to zero)
+	if (!m_isGravityReversed)
+	{
+		if (m_cubeCurrentPosition.y <= 15.f)
+		{
+			m_cubeCurrentPosition.y = 15.f;
+
+			if (m_cubeVelocity.y <= 0.f)
+			{
+				m_cubeVelocity.y = 0.f;
+				m_isGrounded = true;
+			}
+			else
+			{
+				m_isGrounded = false;
+			}
 		}
 		else
 		{
-			//TODO: Fix
-			m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(CalculateNearestQuadrantDegrees(iBasisAngle));
+			m_isGrounded = false;
 		}
-		
-
 	}
-	
-	if (m_cubeCurrentPosition.y <= 15.f) 
-	{ 
-		m_cubeCurrentPosition.y = 15.f; 
- 		m_isGrounded = true; 
-	} 
-	else  
+	else
 	{
-		m_isGrounded = false; 
+		m_isGrounded = false;
 	}
 
 }
@@ -240,15 +263,16 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 	float platformTop = platformHitbox.m_maxs.y;
 	float platformBottom = platformHitbox.m_mins.y;
 
-	// --- Landing on the ground (gravity: down) (IGNORE  XY COLLISIONS)
-	if ((currentPlayerBottom < platformTop && previousPlayerBottom > platformTop) || (AbsValue(currentPlayerBottom - platformTop) < 0.00001f))
+	// --- Landing on the ground (gravity: down)
+	if ((currentPlayerBottom < platformTop && previousPlayerBottom > platformTop) || (AbsValue(currentPlayerBottom - platformTop) < 0.00001f) && !m_isGravityReversed)
 	{
 		m_cubeVelocity = Vec2(m_cubeVelocity.x, 0.f);
 		m_isGrounded = true;
 		m_cubeCurrentPosition.y = platformTop + halfCubeHitbox;
 		return;
 	}
-	if ((currentPlayerTop > platformBottom && previousPlayerTop < platformBottom) || (AbsValue(currentPlayerTop - platformBottom) < 0.00001f))
+	// --- Landing on the ceiling (gravity: up)
+	if ((currentPlayerTop > platformBottom && previousPlayerTop < platformBottom) || (AbsValue(currentPlayerTop - platformBottom) < 0.00001f) && m_isGravityReversed)
 	{
 		m_cubeCurrentPosition.y = platformBottom - halfCubeHitbox;
 		m_cubeVelocity = Vec2(m_cubeVelocity.x, 0.f);
@@ -264,8 +288,29 @@ void Player::OnEvent_RingOverlap(GDObject* ring)
 
 	if (ring->m_objectID == 36)
 	{
-		m_cubeVelocity.y = YELLOW_RING_JUMP_FORCE;
+		m_cubeVelocity.y = m_isGravityReversed ? -YELLOW_RING_JUMP_FORCE : YELLOW_RING_JUMP_FORCE;
 	}
+	if (ring->m_objectID == 84)
+	{
+		m_cubeVelocity.y = m_isGravityReversed ? -BLUE_RING_JUMP_FORCE : BLUE_RING_JUMP_FORCE;
+		m_isGravityReversed = !m_isGravityReversed;
+	}	
+	ring->m_canNoLongerActivate = true;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Player::OnEvent_PadOverlap(GDObject* pad)
+{
+	if (pad->m_objectID == 35)
+	{
+		m_cubeVelocity.y = m_isGravityReversed ? -YELLOW_PAD_JUMP_FORCE : YELLOW_PAD_JUMP_FORCE;
+	}
+	if (pad->m_objectID == 67)
+	{
+		m_cubeVelocity.y = m_isGravityReversed ? -BLUE_PAD_JUMP_FORCE : BLUE_PAD_JUMP_FORCE;
+		m_isGravityReversed = !m_isGravityReversed;
+	}
+	pad->m_canNoLongerActivate = true;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -315,18 +360,28 @@ void Player::Render_CubeHitboxes() const
 //-----------------------------------------------------------------------------------------------
 float Player::CalculateNearestQuadrantDegrees(float degrees)
 {
-	float test = -180.f;
-	if (degrees > -45.f && degrees <= 45.f)
+	float normalizedDegrees = degrees;
+
+	while (normalizedDegrees < 0.f)
 	{
-		test = 0.f;
+		normalizedDegrees += 360.f;
 	}
-	if (degrees > 45.f && degrees <= 135.f)
+	while (normalizedDegrees >= 360.f)
 	{
-		test =  90.f;
+		normalizedDegrees -= 360.f;
 	}
-	if (degrees > -135.f && degrees <= -45.f)
+
+	if (normalizedDegrees >= 315.f || normalizedDegrees < 45.f)
 	{
-		test = -90.f;
+		return 0.f;
 	}
-	return test;
+	if (normalizedDegrees >= 45.f && normalizedDegrees < 135.f)
+	{
+		return 90.f;
+	}
+	if (normalizedDegrees >= 135.f && normalizedDegrees < 225.f)
+	{
+		return 180.f;
+	}
+	return 270.f;
 }

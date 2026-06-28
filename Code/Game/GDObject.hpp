@@ -15,4 +15,5 @@ public:
 public:
 	unsigned int m_objectID = 0;
 	Vec2 m_gdPosition = Vec2::ZERO;
+	bool m_canNoLongerActivate = false;
 };

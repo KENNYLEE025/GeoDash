@@ -17,6 +17,8 @@ public:
 	LevelHandler() = default;
 	LevelHandler(Game* owner, int levelID, LevelProperties* levelProperties);
 	~LevelHandler() = default;
+	
+	void ResetObjectStates();
 
 	void Update(float deltaSeconds);
 	void Render() const;

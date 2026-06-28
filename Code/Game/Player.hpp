@@ -31,6 +31,7 @@ public:
 	
 	void OnEvent_CubePlatformCollision(GDObject* platform);
 	void OnEvent_RingOverlap(GDObject* ring);
+	void OnEvent_PadOverlap(GDObject* pad);
 
 	void Render() const;
 	void Render_CubeHitboxes() const;
@@ -73,5 +74,7 @@ public:
 public:	// DEBUG
 	bool m_canToggleTextures = true;
 	bool m_canToggleHitboxes = false;
+
+	bool m_autoHorizontalMovement = true;
 
 };

@@ -15,12 +15,19 @@ LevelHandler::LevelHandler(Game* owner, int levelID, LevelProperties* levelPrope
 	, m_levelProperties(levelProperties)
 {
 	m_levelID = levelID;
-	if (!m_levelProperties)
-	{
-		ERROR_AND_DIE("LevelProperties was null");
-	}
+	GUARANTEE_OR_DIE(m_levelProperties, "LevelProperties was null")
+	ResetObjectStates();
 }
 
+//-----------------------------------------------------------------------------------------------
+void LevelHandler::ResetObjectStates()
+{
+	for (GDObject* object : m_levelProperties->m_gdObjects)
+	{
+		if (!object)	continue;
+		object->m_canNoLongerActivate = false;
+	}
+}
 
 //-----------------------------------------------------------------------------------------------
 void LevelHandler::Update(float deltaSeconds)
@@ -116,10 +123,12 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 	if (!player->m_isAlive) return;
 
 	AABB2 playerHitbox = GetPlayerBoundsFromPosition(player->m_cubeCurrentPosition);
+	bool didActivateJumpObjectThisFrame = false;
 
 	for (GDObject* object : m_levelProperties->m_gdObjects)
 	{
 		if (!object) continue;
+		if (object->m_canNoLongerActivate) continue;
 
 		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
 		if (!spriteProperties) continue;
@@ -143,8 +152,34 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 			return;
 		}
 
+		if (spriteProperties->m_metaData == RING)
+		{
+			AABB2 ringHitbox = GetPlayerBoundsFromPosition(m_owner->m_player->m_cubeCurrentPosition);
+			if (DoAABBsOverlap2D(ringHitbox, objectHitbox))
+			{
+				player->OnEvent_RingOverlap(object);
+				didActivateJumpObjectThisFrame = true;
+				continue;
+			}
+		}
+
+		if (spriteProperties->m_metaData == PAD)
+		{
+			AABB2 padHitbox = GetPlayerBoundsFromPosition(m_owner->m_player->m_cubeCurrentPosition);
+			if (DoAABBsOverlap2D(padHitbox, objectHitbox))
+			{
+				player->OnEvent_PadOverlap(object);
+				didActivateJumpObjectThisFrame = true;
+				continue;
+			}
+		}
+
 		if (spriteProperties->m_metaData == PLATFORM)
 		{
+			if (didActivateJumpObjectThisFrame)
+			{
+				continue;
+			}
 			AABB2 platformHitbox = AABB2(spriteProperties->m_spriteLocalHitbox);
 			if (DoAABBsOverlap2D(m_owner->m_player->m_platformCollisionHitbox, platformHitbox))
 			{
@@ -155,15 +190,5 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 			player->OnEvent_CubePlatformCollision(object);
 			continue;
 		}
-
-		if (spriteProperties->m_metaData == RING)
-		{
-			AABB2 platformHitbox = GetPlayerBoundsFromPosition(m_owner->m_player->m_cubeCurrentPosition);
-			if (DoAABBsOverlap2D(platformHitbox, objectHitbox))
-			{
-				player->OnEvent_RingOverlap(object);
-			}
-		}
-
 	}
 }
