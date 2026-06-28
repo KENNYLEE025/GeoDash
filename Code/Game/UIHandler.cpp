@@ -211,8 +211,6 @@ void UIHandler::RenderGDCoordsUI() const
 	// m_bitmapFont->AddVertsForText2D(verts, Stringf("[Can Activate Orb On Click]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, 40), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Collided with Object Once: %s]", player->m_isAlive ? "No" : "Yes"), Vec2(screenPadding, screenPadding), fontSize);
 	
-	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Delta (X, Y): %.2f, %.2f", player->m_deltaX, player->m_deltaY), Vec2(screenPadding, 160.f), fontSize);
-	
 	AABB2 screenBox = AABB2(Vec2::ZERO, m_screenCamera->GetOrthoTopRight());
 	Vec2 mouseCursorPos = g_engine->m_window->GetNormalizedMouseUV();
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cursor Screen Position Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 770.f), fontSize);

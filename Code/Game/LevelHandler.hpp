@@ -16,7 +16,7 @@ class LevelHandler
 public:
 	LevelHandler() = default;
 	LevelHandler(Game* owner, int levelID, LevelProperties* levelProperties);
-	~LevelHandler();
+	~LevelHandler() = default;
 
 	void Update(float deltaSeconds);
 	void Render() const;

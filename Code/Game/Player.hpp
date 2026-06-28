@@ -23,6 +23,7 @@ public:
 
 	void Update(float deltaSeconds);
 	void UpdateMovement_Input(float deltaSeconds);
+	void Update_PlayerVisuals();
 	void UpdateMovement_Camera();
 	void UpdateMovement_Physics(float deltaSeconds);
 
@@ -42,6 +43,7 @@ public:
 public:
 	Game* m_owner = nullptr;
 	Camera* m_playerViewCamera		= nullptr;
+	Texture* m_texture = nullptr;
 
 	Vec2 m_cameraPosition;
 	Vec2 m_cameraVelocity;
@@ -65,12 +67,10 @@ public:
 	float m_defaultKillZoneY		= 300.f;
 	
 	float m_crashTimerElapsedSeconds = 0.f;
-
 	float m_playerTimer = 0.f;
 
-	Texture* m_texture = nullptr;
-
 public:	// DEBUG
-	float m_deltaX = 0.f;
-	float m_deltaY = 0.f;
+	bool m_canToggleTextures = true;
+	bool m_canToggleHitboxes = false;
+
 };

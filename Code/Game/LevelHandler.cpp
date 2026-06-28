@@ -21,10 +21,6 @@ LevelHandler::LevelHandler(Game* owner, int levelID, LevelProperties* levelPrope
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
-LevelHandler::~LevelHandler()
-{
-}
 
 //-----------------------------------------------------------------------------------------------
 void LevelHandler::Update(float deltaSeconds)
@@ -36,7 +32,7 @@ void LevelHandler::Update(float deltaSeconds)
 void LevelHandler::Render() const
 {
 	RenderObjects();
-	// RenderObjects_DebugHitboxes();
+	if (m_owner->m_player->m_canToggleTextures)	RenderObjects_DebugHitboxes();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -44,7 +40,6 @@ void LevelHandler::RenderObjects() const
 {
 	if (!m_levelProperties)	return;
 
-	
 	for (GDObject const* object : m_levelProperties->m_gdObjects)
 	{
 		std::vector<Vertex> verts;
@@ -56,8 +51,10 @@ void LevelHandler::RenderObjects() const
 		if (!spriteDefinition)	continue;
 		
 		Vec2 worldCenter = object->m_gdPosition;
-		AABB2 bounds = AABB2(worldCenter - Vec2(15.f, 15.f), worldCenter + Vec2(15.f, 15.f));
-		texture = spriteDefinition->m_texture;
+		Vec2 textureMinLocalCoords = ConvertTileCoordsToGDCoords(spriteDefinition->m_textureCosmeticBox.m_mins * 2.f);
+		Vec2 textureMaxLocalCoords = ConvertTileCoordsToGDCoords(spriteDefinition->m_textureCosmeticBox.m_maxs * 2.f);
+		AABB2 bounds = AABB2(worldCenter + textureMinLocalCoords - Vec2(15.f, 15.f), worldCenter + textureMaxLocalCoords - Vec2(15.f, 15.f));
+ 		texture = spriteDefinition->m_texture;
 
 		AddVertsForAABB2D(verts, bounds, Rgba8::WHITE);
 		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
@@ -86,6 +83,7 @@ void LevelHandler::RenderObjects_DebugHitboxes() const
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
 }
 
@@ -135,19 +133,19 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 			continue;
 		}
 
-		if (object->m_objectID == 999)
+		if (spriteProperties->m_metaData == LEVEL_COMPLETE)
 		{
 			player->m_isLevelComplete = true;
 			return;
 		}
 
-		if (object->m_objectID == 216)
+		if (spriteProperties->m_metaData == HAZARD)
 		{
 			player->m_isAlive = false;
 			return;
 		}
 
-		if (object->m_objectID == 1 || object->m_objectID == 90)
+		if (spriteProperties->m_metaData == PLATFORM)
 		{
 			AABB2 platformHitbox = AABB2(object->m_gdPosition - Vec2(15.f, 15.f), object->m_gdPosition + Vec2(15.f, 15.f));
 			if (DoAABBsOverlap2D(m_owner->m_player->m_platformCollisionHitbox, platformHitbox))

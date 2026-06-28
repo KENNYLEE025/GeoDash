@@ -66,21 +66,22 @@ void Player::Update(float deltaSeconds)
 	{
 		Update_OnEventCrashed(deltaSeconds);
 	}
+	Update_PlayerVisuals();
 }
 
 //-----------------------------------------------------------------------------------------------
 void Player::UpdateMovement_Input(float deltaSeconds)
 {
-	// if (g_engine->m_input->isKeyDown('A'))
-	// {
-	// 	m_cameraPosition.x -= CUBE_DEFAULT_SPEED * deltaSeconds;
-	// }
-	// if (g_engine->m_input->isKeyDown('D'))
-	// {
-	// 	m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
-	// }
+	 if (g_engine->m_input->isKeyDown('A'))
+	 {
+	 	m_cameraPosition.x -= CUBE_DEFAULT_SPEED * deltaSeconds;
+	 }
+	 if (g_engine->m_input->isKeyDown('D'))
+	 {
+	 	m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+	 }
 
-	m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+	// m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
 	
 	if ((g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON) || g_engine->m_input->isKeyDown(KEYCODE_UPARROW)) && m_isGrounded)
 	{
@@ -92,6 +93,19 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 	m_cubeCurrentPosition = Vec2(m_cameraPosition.x, m_cubeCurrentPosition.y);
 
 	m_orientedHitbox.m_center = m_cubeCurrentPosition;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Player::Update_PlayerVisuals()
+{
+	if (g_engine->m_input->wasKeyJustPressed('T'))
+	{
+		m_canToggleTextures = !m_canToggleTextures;
+	}
+	if (g_engine->m_input->wasKeyJustPressed('H'))
+	{
+		m_canToggleHitboxes = !m_canToggleHitboxes;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -207,7 +221,6 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 
 	float halfCubeHitbox = 15.f;
 
-
 	AABB2 currentPlayerBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);
 	AABB2 previousPlayerBox = GetPlayerBoundsFromPosition(m_cubePreviousPosition);
 	Vec2 platformPosition = platform->m_gdPosition;
@@ -220,18 +233,12 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 		return;
 	}
 
-	float currentPlayerLeft = currentPlayerBox.m_mins.x;
-	float currentPlayerRight = currentPlayerBox.m_maxs.x;
 	float currentPlayerTop = currentPlayerBox.m_maxs.y;
 	float currentPlayerBottom = currentPlayerBox.m_mins.y;
 
-	float previousPlayerLeft = previousPlayerBox.m_mins.x;
-	float previousPlayerRight = previousPlayerBox.m_maxs.x;
 	float previousPlayerTop = previousPlayerBox.m_maxs.y;
 	float previousPlayerBottom = previousPlayerBox.m_mins.y;
 
-	float platformLeft = platformHitbox.m_mins.x;
-	float platformRight = platformHitbox.m_maxs.x;
 	float platformTop = platformHitbox.m_maxs.y;
 	float platformBottom = platformHitbox.m_mins.y;
 
@@ -260,8 +267,8 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 //-----------------------------------------------------------------------------------------------
 void Player::Render() const
 {
-	// Render_CubeTexture();
-	Render_CubeHitboxes();
+	if (m_canToggleTextures)	Render_CubeTexture();
+	if (m_canToggleHitboxes)	Render_CubeHitboxes();
 	RenderUI();
 }
 

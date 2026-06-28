@@ -20,6 +20,12 @@ SpriteProperties::SpriteProperties(XmlElement const& element)
 	{
 		LoadSpriteFromFilePath();
 	}
+
+	Vec2 textureMins = ParseXmlAttribute(element, "textureMins", Vec2::ZERO);
+	Vec2 textureMaxs = ParseXmlAttribute(element, "textureMaxs", Vec2::ZERO);
+	m_textureCosmeticBox = AABB2(textureMins, textureMaxs);
+
+	m_metaData = ParseMetadata(m_objectID);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -35,6 +41,36 @@ void SpriteProperties::LoadSpriteFromFilePath()
 	if (!m_texture)
 	{
 		DebuggerPrintf("Test");
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+SpriteMetaData SpriteProperties::ParseMetadata(int objectID)
+{
+	switch (objectID)
+	{
+		// PLATFORMS
+		case 1:
+		case 90:
+			return PLATFORM;
+
+		// HAZARD
+		case 8:
+		case 216:
+			return HAZARD;
+
+		// RING
+		case 36:
+		case 84:
+			return RING;
+
+		// PAD
+		case 35:
+		case 67:
+			return PAD;
+
+		default:
+			return NORMAL;
 	}
 }
 

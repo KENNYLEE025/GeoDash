@@ -2,7 +2,7 @@
 
 // ------------------------------------------------------------------------------------------------------
 constexpr float CUBE_JUMP_FORCE_SCALE = 11.0f;
-constexpr float CUBE_JUMP_GRAVITY_SCALE = 110.0f;
+constexpr float CUBE_JUMP_GRAVITY_SCALE = 112.0f;
 
 // ------------------------------------------------------------------------------------------------------
 // These values are already multiplied by 30 for GD Unit conversion

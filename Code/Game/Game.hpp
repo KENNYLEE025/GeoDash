@@ -53,19 +53,12 @@ public:
 	void			Update_OnEventGoToUIAction(UIAction action);
 	void			ChangeGameState(UIGameHandlerID gameStateID);
 
-	// Collision Test
-	void			CheckPlayerVsObjectsCollision(Player* player, GDObject* object);
-
 	void			Render() const;
 	void			RenderUI() const;
 	void			Render_AttractMode() const;
-
 	void			Render_WhiteboxLevel() const;
-
 	void			RenderGrid() const;
-
 	void			RenderGround() const;
-
 
 	void			StartMusicLoop();
 
@@ -76,23 +69,19 @@ public:
 
 	UIGameHandlerID			m_gameState											= UIGameHandlerID::MAIN_MENU;
 
-	bool					m_tempPauseInput									= false;
-
 	SoundID					m_menuMusicLoop										= MISSING_SOUND_ID;
 	SoundID					m_gameMusicLoop										= MISSING_SOUND_ID;
 
 	SoundPlaybackID			m_musicChannel										= MISSING_SOUND_ID;
 
+	BitmapFont*				m_bitmapFont = nullptr;
+	Player*					m_player = nullptr;
 	UIHandler*				m_uiHandler = nullptr;
+	LevelHandler*			m_levelHandler = nullptr;
 
 	std::vector<Vertex>		m_gridVerts;
+	bool					m_canRenderGrid = false;
 
-	Player*					m_player = nullptr;
-	BitmapFont*				m_bitmapFont = nullptr;
-	
-	bool					m_canRenderGrid = true;
-
-	LevelHandler*			m_levelHandler = nullptr;
 private:
 	const float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
 

@@ -76,12 +76,11 @@ void Game::DeletePlayer()
 void Game::CreateObjects()
 {
 	DeleteObjects();
-
-	LevelProperties* levelProperties = LevelProperties::GetByLevelName("Fire Aura.gmd");
-	GUARANTEE_OR_DIE(levelProperties != nullptr, "Could not find level source Fire Aura.gmd");
+	std::string levelName = "FeatureTest.gmd";
+	LevelProperties* levelProperties = LevelProperties::GetByLevelName(levelName);
+	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source %s", levelName.c_str()));
 
 	m_levelHandler = new LevelHandler(this, 0, levelProperties);
-
 }
 
 //-------------------------------------------------------------------------
