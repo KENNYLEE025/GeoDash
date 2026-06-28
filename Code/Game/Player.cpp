@@ -217,8 +217,6 @@ void Player::Update_OnEventCrashed(float deltaSeconds)
 //-------------------------------------------------------------------------
 void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 {
-	if (platform->m_objectID != 1)	return;
-
 	float halfCubeHitbox = 15.f;
 
 	AABB2 currentPlayerBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);
@@ -257,11 +255,17 @@ void Player::OnEvent_CubePlatformCollision(GDObject* platform)
 		m_isGrounded = true;
 		return;
 	}
-	
+}
 
-	// --- Landing on the ground (gravity: up)  (IGNORE  XY COLLISIONS)
-	// --- Left side collision 
-	// --- Right side collision 
+//-----------------------------------------------------------------------------------------------
+void Player::OnEvent_RingOverlap(GDObject* ring)
+{
+	if (!g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))	return;
+
+	if (ring->m_objectID == 36)
+	{
+		m_cubeVelocity.y = YELLOW_RING_JUMP_FORCE;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

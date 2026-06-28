@@ -14,3 +14,5 @@ constexpr float CUBE_ANGULAR_VELOCITY				= 360.f;
 
 constexpr float MIN_CAMERA_Y_POSITION_FACTOR		= 0.33f;
 constexpr float MAX_CAMERA_Y_POSITION_FACTOR		= 0.75f;
+
+constexpr float YELLOW_RING_JUMP_FORCE = 57.3f * CUBE_JUMP_FORCE_SCALE;

@@ -24,7 +24,7 @@ public:
 	void RenderObjects() const;
 	void RenderObjects_DebugHitboxes() const;
 
-	AABB2 GetTileWorldBounds(Vec2 const& gdPosition) const;
+	AABB2 GetObjectTextureCoords(Vec2 const& worldCenter, SpriteProperties const* spriteDefinition) const;
 	AABB2 GetWorldHitbox(GDObject const& object, SpriteProperties const& spriteProperties) const;
 	
 	void CheckPlayerCollision(Player* player);

@@ -28,8 +28,9 @@ public:
 	void UpdateMovement_Physics(float deltaSeconds);
 
 	void Update_OnEventCrashed(float deltaSeconds);
-
+	
 	void OnEvent_CubePlatformCollision(GDObject* platform);
+	void OnEvent_RingOverlap(GDObject* ring);
 
 	void Render() const;
 	void Render_CubeHitboxes() const;

@@ -51,9 +51,7 @@ void LevelHandler::RenderObjects() const
 		if (!spriteDefinition)	continue;
 		
 		Vec2 worldCenter = object->m_gdPosition;
-		Vec2 textureMinLocalCoords = ConvertTileCoordsToGDCoords(spriteDefinition->m_textureCosmeticBox.m_mins * 2.f);
-		Vec2 textureMaxLocalCoords = ConvertTileCoordsToGDCoords(spriteDefinition->m_textureCosmeticBox.m_maxs * 2.f);
-		AABB2 bounds = AABB2(worldCenter + textureMinLocalCoords - Vec2(15.f, 15.f), worldCenter + textureMaxLocalCoords - Vec2(15.f, 15.f));
+		AABB2 bounds = GetObjectTextureCoords(worldCenter, spriteDefinition);
  		texture = spriteDefinition->m_texture;
 
 		AddVertsForAABB2D(verts, bounds, Rgba8::WHITE);
@@ -88,12 +86,12 @@ void LevelHandler::RenderObjects_DebugHitboxes() const
 }
 
 //-----------------------------------------------------------------------------------------------
-AABB2 LevelHandler::GetTileWorldBounds(Vec2 const& gdPosition) const
+AABB2 LevelHandler::GetObjectTextureCoords(Vec2 const& worldCenter, SpriteProperties const* spriteDefinition) const
 {
-	Vec2 halfTile = Vec2(GD_UNITS_PER_TILE * 0.5f, GD_UNITS_PER_TILE * 0.5f);
-	Vec2 worldBoundsX = gdPosition - halfTile;
-	Vec2 worldBoundsY = gdPosition + halfTile;
-	return AABB2(worldBoundsX, worldBoundsY);
+	Vec2 textureMinLocalCoords = ConvertTileCoordsToGDCoords(spriteDefinition->m_textureCosmeticBox.m_mins * 2.f);
+	Vec2 textureMaxLocalCoords = ConvertTileCoordsToGDCoords(spriteDefinition->m_textureCosmeticBox.m_maxs * 2.f);
+	AABB2 bounds = AABB2(worldCenter + textureMinLocalCoords - Vec2(15.f, 15.f), worldCenter + textureMaxLocalCoords - Vec2(15.f, 15.f));
+	return bounds;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -147,7 +145,7 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 
 		if (spriteProperties->m_metaData == PLATFORM)
 		{
-			AABB2 platformHitbox = AABB2(object->m_gdPosition - Vec2(15.f, 15.f), object->m_gdPosition + Vec2(15.f, 15.f));
+			AABB2 platformHitbox = AABB2(spriteProperties->m_spriteLocalHitbox);
 			if (DoAABBsOverlap2D(m_owner->m_player->m_platformCollisionHitbox, platformHitbox))
 			{
 				m_owner->m_player->m_isAlive = false;
@@ -157,5 +155,15 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 			player->OnEvent_CubePlatformCollision(object);
 			continue;
 		}
+
+		if (spriteProperties->m_metaData == RING)
+		{
+			AABB2 platformHitbox = GetPlayerBoundsFromPosition(m_owner->m_player->m_cubeCurrentPosition);
+			if (DoAABBsOverlap2D(platformHitbox, objectHitbox))
+			{
+				player->OnEvent_RingOverlap(object);
+			}
+		}
+
 	}
 }
