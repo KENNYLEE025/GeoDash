@@ -72,7 +72,7 @@ void Player::Update(float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void Player::UpdateMovement_Input(float deltaSeconds)
 {
-	if (m_autoHorizontalMovement)
+	if (m_canAutoScroll)
 	{
 		m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
 	}
@@ -238,45 +238,64 @@ void Player::Update_OnEventCrashed(float deltaSeconds)
 }
 
 //-------------------------------------------------------------------------
-void Player::OnEvent_CubePlatformCollision(GDObject* platform)
+void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbox)
 {
-	float halfCubeHitbox = 15.f;
+	AABB2 previousPlayerHitbox = GetPlayerRegularBoundsFromPosition(m_cubePreviousPosition);
+	AABB2 previousPlatformCollisionHitbox = GetPlayerPlatformBoundsFromPosition(m_cubePreviousPosition);
 
-	AABB2 currentPlayerBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);
-	AABB2 previousPlayerBox = GetPlayerBoundsFromPosition(m_cubePreviousPosition);
-	Vec2 platformPosition = platform->m_gdPosition;
+	AABB2 currentPlatformCollisionHitbox = GetPlayerPlatformBoundsFromPosition(m_cubeCurrentPosition);
+	
+	float currentPlayerTop = playerHitbox.m_maxs.y;
+	float currentPlayerBottom = playerHitbox.m_mins.y;
 
-	AABB2 platformHitbox = AABB2(platformPosition - Vec2(15.f, 15.f), platformPosition + Vec2(15.f, 15.f));
-	AABB2 currentPlatformCollisionHitbox = AABB2(Vec2(m_cubeCurrentPosition - Vec2(4.f, 4.f)), (Vec2(m_cubeCurrentPosition + Vec2(4.f, 4.f))));
-	if (DoAABBsOverlap2D(currentPlatformCollisionHitbox, platformHitbox))
+	float previousPlayerTop = previousPlayerHitbox.m_maxs.y;
+	float previousPlayerBottom = previousPlayerHitbox.m_mins.y;
+
+	float platformTop = objectHitbox.m_maxs.y;
+	float platformBottom = objectHitbox.m_mins.y;
+
+	float playerHalfHitboxY = (playerHitbox.m_maxs.y - playerHitbox.m_mins.y) * 0.5f;
+
+	float playerToGroundTolerance = 1.0f;
+
+	if (!m_isGravityReversed)
+	{
+		bool didCrossPlatformTop = previousPlayerBottom >= platformTop && currentPlayerBottom <= platformTop;
+		
+		//Is the player’s top side close enough to the underside of the platform, and is the player moving upward into it or staying still?
+		bool isRestingOnPlatformTop = AbsValue(currentPlayerBottom - platformTop) <= playerToGroundTolerance && m_cubeVelocity.y <= 0.f;
+
+		if (didCrossPlatformTop || isRestingOnPlatformTop)
+		{
+			m_cubeCurrentPosition.y = platformTop + playerHalfHitboxY;
+			m_orientedHitbox.m_center = m_cubeCurrentPosition;
+			m_cubeVelocity.y = 0.f;
+			m_isGrounded = true;
+			return;
+		}
+	}
+
+	// --- Landing on the ceiling/platform bottom (gravity: up)
+	if (m_isGravityReversed)
+	{
+		bool didCrossPlatformBottom = previousPlayerTop <= platformBottom && currentPlayerTop >= platformBottom;
+		
+		//Is the player’s bottom side close enough to the top side of the platform, and is the player moving downward into it or staying still?
+		bool isRestingOnPlatformBottom = AbsValue(currentPlayerTop - platformBottom) <= playerToGroundTolerance && m_cubeVelocity.y >= 0.f;
+
+		if (didCrossPlatformBottom || isRestingOnPlatformBottom)
+		{
+			m_cubeCurrentPosition.y = platformBottom - playerHalfHitboxY;
+			m_orientedHitbox.m_center = m_cubeCurrentPosition;
+			m_cubeVelocity.y = 0.f;
+			m_isGrounded = true;
+			return;
+		}
+	}
+
+	if (DoAABBsOverlap2D(currentPlatformCollisionHitbox, objectHitbox))
 	{
 		m_isAlive = false;
-		return;
-	}
-
-	float currentPlayerTop = currentPlayerBox.m_maxs.y;
-	float currentPlayerBottom = currentPlayerBox.m_mins.y;
-
-	float previousPlayerTop = previousPlayerBox.m_maxs.y;
-	float previousPlayerBottom = previousPlayerBox.m_mins.y;
-
-	float platformTop = platformHitbox.m_maxs.y;
-	float platformBottom = platformHitbox.m_mins.y;
-
-	// --- Landing on the ground (gravity: down)
-	if ((currentPlayerBottom < platformTop && previousPlayerBottom > platformTop) || (AbsValue(currentPlayerBottom - platformTop) < 0.00001f) && !m_isGravityReversed)
-	{
-		m_cubeVelocity = Vec2(m_cubeVelocity.x, 0.f);
-		m_isGrounded = true;
-		m_cubeCurrentPosition.y = platformTop + halfCubeHitbox;
-		return;
-	}
-	// --- Landing on the ceiling (gravity: up)
-	if ((currentPlayerTop > platformBottom && previousPlayerTop < platformBottom) || (AbsValue(currentPlayerTop - platformBottom) < 0.00001f) && m_isGravityReversed)
-	{
-		m_cubeCurrentPosition.y = platformBottom - halfCubeHitbox;
-		m_cubeVelocity = Vec2(m_cubeVelocity.x, 0.f);
-		m_isGrounded = true;
 		return;
 	}
 }
@@ -335,17 +354,16 @@ void Player::Render_CubeTexture() const
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 	g_engine->m_renderer->BindTexture(m_texture);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
-
 }
 
 //-----------------------------------------------------------------------------------------------
 void Player::Render_CubeHitboxes() const
 {
 	std::vector<Vertex> verts;
-	AABB2 cubeBox = GetPlayerBoundsFromPosition(m_cubeCurrentPosition);
+	AABB2 cubeBox = GetPlayerRegularBoundsFromPosition(m_cubeCurrentPosition);
 	AddVertsForAABB2D(verts, cubeBox, Rgba8(255, 0, 0, 128));
 	
-	AABB2 collisionBox = AABB2(Vec2(m_cubeCurrentPosition - Vec2(4.f, 4.f)), (Vec2(m_cubeCurrentPosition + Vec2(4.f, 4.f))));
+	AABB2 collisionBox = GetPlayerPlatformBoundsFromPosition(m_cubeCurrentPosition);
 	AddVertsForAABB2D(verts, collisionBox, Rgba8(0, 0, 255, 128));
 
 	AddVertsForOBB2D(verts, m_orientedHitbox, Rgba8::YELLOW);

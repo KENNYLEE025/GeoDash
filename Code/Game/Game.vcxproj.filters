@@ -26,7 +26,7 @@
     <Filter Include="Gameplay\LevelHandler">
       <UniqueIdentifier>{d99127f5-9318-4470-aa6e-9245cd55d4f9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Definitions">
+    <Filter Include="Properties">
       <UniqueIdentifier>{496f0e02-398e-4e60-8b29-260bd50afc27}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -122,10 +122,10 @@
   </ItemGroup>
   <ItemGroup>
     <Xml Include="..\..\Run\Data\Definitions\LevelProperties.xml">
-      <Filter>Definitions</Filter>
+      <Filter>Properties</Filter>
     </Xml>
     <Xml Include="..\..\Run\Data\Definitions\SpriteProperties.xml">
-      <Filter>Definitions</Filter>
+      <Filter>Properties</Filter>
     </Xml>
   </ItemGroup>
 </Project>

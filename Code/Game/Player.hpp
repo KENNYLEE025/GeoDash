@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Game.hpp"
+#include "Game/SpriteProperties.hpp"
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Renderer/Camera.hpp"
@@ -28,8 +29,8 @@ public:
 	void UpdateMovement_Physics(float deltaSeconds);
 
 	void Update_OnEventCrashed(float deltaSeconds);
-	
-	void OnEvent_CubePlatformCollision(GDObject* platform);
+
+	void OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbox);
 	void OnEvent_RingOverlap(GDObject* ring);
 	void OnEvent_PadOverlap(GDObject* pad);
 
@@ -75,6 +76,6 @@ public:	// DEBUG
 	bool m_canToggleTextures = true;
 	bool m_canToggleHitboxes = false;
 
-	bool m_autoHorizontalMovement = true;
+	bool m_canAutoScroll = false;
 
 };

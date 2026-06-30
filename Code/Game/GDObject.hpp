@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Engine/Core/Rgba8.hpp"
-#include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/Vec2.hpp"
 
 //-----------------------------------------------------------------------------------------------

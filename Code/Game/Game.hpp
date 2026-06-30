@@ -83,6 +83,6 @@ public:
 	bool					m_canRenderGrid = false;
 
 private:
-	const float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
+	const float m_playerCrashBufferSeconds = 10.5f;	// How many seconds should elapse until LEVEL_CRASH activates
 
 };

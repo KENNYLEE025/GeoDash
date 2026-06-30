@@ -122,7 +122,7 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 	if (!m_levelProperties) return;
 	if (!player->m_isAlive) return;
 
-	AABB2 playerHitbox = GetPlayerBoundsFromPosition(player->m_cubeCurrentPosition);
+	AABB2 playerHitbox = GetPlayerRegularBoundsFromPosition(player->m_cubeCurrentPosition);
 	bool didActivateJumpObjectThisFrame = false;
 
 	for (GDObject* object : m_levelProperties->m_gdObjects)
@@ -134,6 +134,7 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 		if (!spriteProperties) continue;
 
 		AABB2 objectHitbox = GetWorldHitbox(*object, *spriteProperties);
+		AABB2 playerplatformHitbox = GetPlayerPlatformBoundsFromPosition(player->m_cubeCurrentPosition);
 
 		if (!DoAABBsOverlap2D(playerHitbox, objectHitbox))
 		{
@@ -154,8 +155,7 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 
 		if (spriteProperties->m_metaData == RING)
 		{
-			AABB2 ringHitbox = GetPlayerBoundsFromPosition(m_owner->m_player->m_cubeCurrentPosition);
-			if (DoAABBsOverlap2D(ringHitbox, objectHitbox))
+			if (DoAABBsOverlap2D(playerHitbox, objectHitbox))
 			{
 				player->OnEvent_RingOverlap(object);
 				didActivateJumpObjectThisFrame = true;
@@ -165,8 +165,7 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 
 		if (spriteProperties->m_metaData == PAD)
 		{
-			AABB2 padHitbox = GetPlayerBoundsFromPosition(m_owner->m_player->m_cubeCurrentPosition);
-			if (DoAABBsOverlap2D(padHitbox, objectHitbox))
+			if (DoAABBsOverlap2D(playerHitbox, objectHitbox))
 			{
 				player->OnEvent_PadOverlap(object);
 				didActivateJumpObjectThisFrame = true;
@@ -180,14 +179,9 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 			{
 				continue;
 			}
-			AABB2 platformHitbox = AABB2(spriteProperties->m_spriteLocalHitbox);
-			if (DoAABBsOverlap2D(m_owner->m_player->m_platformCollisionHitbox, platformHitbox))
-			{
-				m_owner->m_player->m_isAlive = false;
-				return;
-			}
+			
 
-			player->OnEvent_CubePlatformCollision(object);
+			player->OnEvent_CubePlatformCollision(playerHitbox, objectHitbox);
 			continue;
 		}
 	}
