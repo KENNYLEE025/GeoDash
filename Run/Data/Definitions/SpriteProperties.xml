@@ -1,5 +1,27 @@
 <SpriteProperties>
-	<Property id="1" hitboxMins="0.0,0.0" hitboxMaxs="1.0,1.0" debugColor="0,0,127,255" image="Data/Textures/square_01_001.png"/>
-	<Property id="216" hitboxMins="0.4,0.3" hitboxMaxs="0.6,0.7" debugColor="127,0,0,255" image="Data/Textures/spike_01_001.png"/>
-	<Property id="90" hitboxMins="0.0,0.3" hitboxMaxs="0.6,0.7" debugColor="127,0,0,255" image="Data/Textures/spike_01_001.png"/>
+	<!-- PLATFORMS -->
+	<Property id="1"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
+	<Property id="90"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
+	
+	<!-- SPIKES -->
+	<Property id="8"	hitboxMins="0.4,0.3"	hitboxMaxs="0.6,0.7"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="127,0,0,255"	image="Data/Textures/spike_01_001.png"/>
+	<Property id="216"	hitboxMins="0.4,0.3"	hitboxMaxs="0.6,0.7"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="127,0,0,255"	image="Data/Textures/spike_01_001.png"/>
+
+	<!-- ORBS -->
+	<Property id="36"	hitboxMins="-0.1,-0.1"	hitboxMaxs="1.1,1.1"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,255,0,255"	image="Data/Textures/ring_01_001.png"/>
+	<Property id="84"	hitboxMins="-0.1,-0.1"	hitboxMaxs="1.1,1.1"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,255,0,255"	image="Data/Textures/gravring_01_001.png"/>
+																																			
+	<!-- JUMP PADS -->																														
+	<Property id="35"	hitboxMins="0.1,0.43"	hitboxMaxs="0.9,0.57"	textureMins="0.1,0.43"	textureMaxs="0.9,0.57"		debugColor="0,255,0,255"	image="Data/Textures/bump_01_001.png"/>
+	<Property id="67"	hitboxMins="0.1,0.43"	hitboxMaxs="0.9,0.57"	textureMins="0.1,0.43"	textureMaxs="0.9,0.57"		debugColor="0,255,0,255"	image="Data/Textures/gravbump_01_001.png"/>
+	
+	<!-- WIP (Solid platforms)-->																														
+	<Property id="2"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
+	<Property id="3"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
+	<Property id="4"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
+	<Property id="5"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
+	<Property id="6"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
+	<Property id="7"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
+	<Property id="40"	hitboxMins="0.0,0.267"	hitboxMaxs="1.0,0.733"	textureMins="0.0,0.267"	textureMaxs="1.0,0.733"		debugColor="0,0,127,255"	image="Data/Textures/plank_01_001.png"/>
+	
 </SpriteProperties>
