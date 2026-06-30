@@ -32,6 +32,9 @@ public:
 	
 	void CheckPlayerCollision(Player* player);
 
+	Vec2 ConvertLocalPointToWorld(Vec2 const& worldCenter, Vec2 const& localPoint) const;
+	void AddVertsForRotatedTextureBox90(std::vector<Vertex>& verts, GDObject const& object, SpriteProperties const& spriteProperties) const;
+
 public:
 	Game* m_owner = nullptr;
 	LevelProperties* m_levelProperties = nullptr;

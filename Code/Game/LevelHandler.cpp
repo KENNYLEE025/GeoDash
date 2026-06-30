@@ -39,7 +39,7 @@ void LevelHandler::Update(float deltaSeconds)
 void LevelHandler::Render() const
 {
 	RenderObjects();
-	if (m_owner->m_player->m_canToggleTextures)	RenderObjects_DebugHitboxes();
+	if (m_owner->m_player->m_canToggleHitboxes)	RenderObjects_DebugHitboxes();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -55,10 +55,10 @@ void LevelHandler::RenderObjects() const
 
 		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
 		if (!spriteProperties)	continue;
-		AABB2 cosmeticBox = GetWorldCosmeticBox(*object, *spriteProperties);
- 		texture = spriteProperties->m_texture;
 
-		AddVertsForAABB2D(verts, cosmeticBox, Rgba8::WHITE);
+		texture = spriteProperties->m_texture;
+		AddVertsForRotatedTextureBox90(verts, *object, *spriteProperties);
+
 		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 		g_engine->m_renderer->BindTexture(texture);
 		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
@@ -101,29 +101,14 @@ AABB2 LevelHandler::GetObjectTextureCoords(Vec2 const& worldCenter, SpriteProper
 //-----------------------------------------------------------------------------------------------
 AABB2 LevelHandler::GetWorldHitbox(GDObject const& object, SpriteProperties const& spriteProperties) const
 {
-	Vec2 worldCenter = object.m_gdPosition;
-
-	Vec2 localMins = spriteProperties.m_spriteLocalHitbox.m_mins;
-	Vec2 localMaxs = spriteProperties.m_spriteLocalHitbox.m_maxs;
-
-	Vec2 worldMins = worldCenter + Vec2((localMins.x - 0.5f) * GD_UNITS_PER_TILE, (localMins.y - 0.5f) * GD_UNITS_PER_TILE);
-	Vec2 worldMaxs = worldCenter + Vec2((localMaxs.x - 0.5f) * GD_UNITS_PER_TILE, (localMaxs.y - 0.5f) * GD_UNITS_PER_TILE);
-
-	return AABB2(worldMins, worldMaxs);
+	return GetRotatedWorldAABBFromLocalBox(object.m_gdPosition, spriteProperties.m_spriteLocalHitbox, object.m_rotation);
 }
 
 //-----------------------------------------------------------------------------------------------
 AABB2 LevelHandler::GetWorldCosmeticBox(GDObject const& object, SpriteProperties const& spriteProperties) const
 {
-	Vec2 worldCenter = object.m_gdPosition;
+	return GetRotatedWorldAABBFromLocalBox(object.m_gdPosition, spriteProperties.m_textureCosmeticBox, object.m_rotation);
 
-	Vec2 localMins = spriteProperties.m_textureCosmeticBox.m_mins;
-	Vec2 localMaxs = spriteProperties.m_textureCosmeticBox.m_maxs;
-
-	Vec2 worldMins = worldCenter + Vec2((localMins.x - 0.5f) * GD_UNITS_PER_TILE, (localMins.y - 0.5f) * GD_UNITS_PER_TILE);
-	Vec2 worldMaxs = worldCenter + Vec2((localMaxs.x - 0.5f) * GD_UNITS_PER_TILE, (localMaxs.y - 0.5f) * GD_UNITS_PER_TILE);
-
-	return AABB2(worldMins, worldMaxs);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -196,4 +181,41 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 			continue;
 		}
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 LevelHandler::ConvertLocalPointToWorld(Vec2 const& worldCenter, Vec2 const& localPoint) const
+{
+	return worldCenter + Vec2((localPoint.x - 0.5f) * GD_UNITS_PER_TILE, (localPoint.y - 0.5f) * GD_UNITS_PER_TILE);
+}
+
+//-----------------------------------------------------------------------------------------------
+void LevelHandler::AddVertsForRotatedTextureBox90(std::vector<Vertex>& verts, GDObject const& object, SpriteProperties const& spriteProperties) const
+{
+	AABB2 localBox = spriteProperties.m_textureCosmeticBox;
+
+	Vec2 localBottomLeft = Vec2(localBox.m_mins.x, localBox.m_mins.y);
+	Vec2 localBottomRight = Vec2(localBox.m_maxs.x, localBox.m_mins.y);
+	Vec2 localTopRight = Vec2(localBox.m_maxs.x, localBox.m_maxs.y);
+	Vec2 localTopLeft = Vec2(localBox.m_mins.x, localBox.m_maxs.y);
+
+	localBottomLeft = RotateLocalPointAroundCenter90(localBottomLeft, object.m_rotation);
+	localBottomRight = RotateLocalPointAroundCenter90(localBottomRight, object.m_rotation);
+	localTopRight = RotateLocalPointAroundCenter90(localTopRight, object.m_rotation);
+	localTopLeft = RotateLocalPointAroundCenter90(localTopLeft, object.m_rotation);
+
+	Vec2 worldBottomLeft = ConvertLocalPointToWorld(object.m_gdPosition, localBottomLeft);
+	Vec2 worldBottomRight = ConvertLocalPointToWorld(object.m_gdPosition, localBottomRight);
+	Vec2 worldTopRight = ConvertLocalPointToWorld(object.m_gdPosition, localTopRight);
+	Vec2 worldTopLeft = ConvertLocalPointToWorld(object.m_gdPosition, localTopLeft);
+
+	// Triangle 1
+	verts.push_back(Vertex(Vec3(worldBottomLeft.x, worldBottomLeft.y, 0.f), Rgba8::WHITE, Vec2(0.f, 0.f)));
+	verts.push_back(Vertex(Vec3(worldBottomRight.x, worldBottomRight.y, 0.f), Rgba8::WHITE, Vec2(1.f, 0.f)));
+	verts.push_back(Vertex(Vec3(worldTopRight.x, worldTopRight.y, 0.f), Rgba8::WHITE, Vec2(1.f, 1.f)));
+
+	// Triangle 2
+	verts.push_back(Vertex(Vec3(worldBottomLeft.x, worldBottomLeft.y, 0.f), Rgba8::WHITE, Vec2(0.f, 0.f)));
+	verts.push_back(Vertex(Vec3(worldTopRight.x, worldTopRight.y, 0.f), Rgba8::WHITE, Vec2(1.f, 1.f)));
+	verts.push_back(Vertex(Vec3(worldTopLeft.x, worldTopLeft.y, 0.f), Rgba8::WHITE, Vec2(0.f, 1.f)));
 }

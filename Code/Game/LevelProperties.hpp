@@ -24,4 +24,6 @@ public:
 public:
 	std::string m_source;
 	std::vector<GDObject*> m_gdObjects;
+	float m_finishedPositionX = 0.f;
+	int m_defaultStartSpeed = 1;
 };

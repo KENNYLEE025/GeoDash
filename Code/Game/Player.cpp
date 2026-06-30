@@ -55,6 +55,12 @@ void Player::ResetPlayerPosition()
 void Player::Update(float deltaSeconds)
 {
 	m_playerTimer += deltaSeconds;
+	LevelProperties* levelProperty = m_owner->m_levelHandler->m_levelProperties;
+
+	if (m_cubeCurrentPosition.x > levelProperty->m_finishedPositionX)
+	{
+		m_isLevelComplete = true;
+	}
 
 	if (m_isAlive)
 	{
@@ -67,6 +73,7 @@ void Player::Update(float deltaSeconds)
 		Update_OnEventCrashed(deltaSeconds);
 	}
 	Update_PlayerVisuals();
+	Update_LevelProgression();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -231,13 +238,21 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 
 }
 
-//-----------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------
+void Player::Update_LevelProgression()
+{
+	LevelProperties* levelProperty = m_owner->m_levelHandler->m_levelProperties;
+	m_playerProgressPercentage = (m_cubeCurrentPosition.x / levelProperty->m_finishedPositionX) * 100.f;
+	m_playerProgressPercentage = GetClamped(m_playerProgressPercentage, 0.f, 100.f);
+}
+
+//------------------------------------------------------------------------------------------------
 void Player::Update_OnEventCrashed(float deltaSeconds)
 {
 	m_crashTimerElapsedSeconds += deltaSeconds;
 }
 
-//-------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------
 void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbox)
 {
 	AABB2 previousPlayerHitbox = GetPlayerRegularBoundsFromPosition(m_cubePreviousPosition);
@@ -323,11 +338,13 @@ void Player::OnEvent_PadOverlap(GDObject* pad)
 	if (pad->m_objectID == 35)
 	{
 		m_cubeVelocity.y = m_isGravityReversed ? -YELLOW_PAD_JUMP_FORCE : YELLOW_PAD_JUMP_FORCE;
+		m_isGrounded = false;
 	}
 	if (pad->m_objectID == 67)
 	{
 		m_cubeVelocity.y = m_isGravityReversed ? -BLUE_PAD_JUMP_FORCE : BLUE_PAD_JUMP_FORCE;
 		m_isGravityReversed = !m_isGravityReversed;
+		m_isGrounded = false;
 	}
 	pad->m_canNoLongerActivate = true;
 }
@@ -343,7 +360,7 @@ void Player::Render() const
 //-----------------------------------------------------------------------------------------------
 void Player::RenderUI() const
 {
-
+	
 }
 
 //-----------------------------------------------------------------------------------------------

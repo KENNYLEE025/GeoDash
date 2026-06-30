@@ -10,6 +10,8 @@ std::vector<LevelProperties*> LevelProperties::s_definitions;
 LevelProperties::LevelProperties(XmlElement const& element)
 {
 	m_source = ParseXmlAttribute(element, "source", "");
+	m_finishedPositionX = ParseXmlAttribute(element, "finishPositionX", 0.f);	
+	m_defaultStartSpeed = ParseXmlAttribute(element, "defaultStartSpeed", 1);
 	ParseObjects(element);
 }
 
@@ -33,8 +35,10 @@ void LevelProperties::ParseObjects(XmlElement const& element)
 		int objectID = ParseXmlAttribute(*objectElement, "id", 0);
 		float objectGDLocationX = ParseXmlAttribute(*objectElement, "positionX", -30.f);
 		float objectGDLocationY = ParseXmlAttribute(*objectElement, "positionY", -30.f);
-		m_gdObjects.push_back(new GDObject(objectID, Vec2(objectGDLocationX, objectGDLocationY)));
+		float rotation = ParseXmlAttribute(*objectElement, "rotation", 0.f);
+		m_gdObjects.push_back(new GDObject(objectID, Vec2(objectGDLocationX, objectGDLocationY), rotation));
 		objectElement = objectElement->NextSiblingElement("Object");
+		
 	}
 }
 

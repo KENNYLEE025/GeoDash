@@ -37,6 +37,8 @@ public:
 
 	void RenderGDCoordsUI() const;
 
+	void Render_PlayerProgression() const;
+
 	UIScreen& GetUIElementID(UIGameHandlerID screenID);
 	UIScreen const& GetUIElementID(UIGameHandlerID screenID) const;
 

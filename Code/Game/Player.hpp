@@ -27,7 +27,7 @@ public:
 	void Update_PlayerVisuals();
 	void UpdateMovement_Camera();
 	void UpdateMovement_Physics(float deltaSeconds);
-
+	void Update_LevelProgression();
 	void Update_OnEventCrashed(float deltaSeconds);
 
 	void OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbox);
@@ -72,10 +72,12 @@ public:
 	float m_crashTimerElapsedSeconds = 0.f;
 	float m_playerTimer = 0.f;
 
+	float m_playerProgressPercentage = 0.f;
+
 public:	// DEBUG
 	bool m_canToggleTextures = true;
 	bool m_canToggleHitboxes = false;
 
-	bool m_canAutoScroll = false;
+	bool m_canAutoScroll = true;
 
 };

@@ -220,6 +220,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\readme.md" />
+    <None Include="..\..\Run\Data\Converter\index.html" />
   </ItemGroup>
   <ItemGroup>
     <Xml Include="..\..\Run\Data\Definitions\LevelProperties.xml">

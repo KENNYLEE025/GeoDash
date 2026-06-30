@@ -112,7 +112,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_COMPLETE)
 	{
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[LEVEL COMPLETE!]: Press ESC to go back to go back to the Level Selection Menu", Vec2(350.f, 450.f), plainTextFontSize, Rgba8::WHITE);
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[LEVEL COMPLETE!]: Press ESC to go back to go back to the Level Selection Menu", Vec2(250.f, 450.f), plainTextFontSize, Rgba8::WHITE);
 
 		float screenCenterOffset = 40.f;
 		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
@@ -179,13 +179,30 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 
 	if (currentState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
-		RenderGDCoordsUI();
+		if (m_owner->m_canRenderDebugInfo)
+		{
+			RenderGDCoordsUI();
 
+			std::vector<Vertex> verts;
+			Vec2 basisNormal = g_app->m_game->m_player->m_orientedHitbox.m_iBasisNormal;
+			m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis: %.2f, %.2f", basisNormal.x, basisNormal.y), Vec2(10.f, 200.f), 15.f, Rgba8::WHITE);
+			m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis Degrees : %.1f", Atan2Degrees(basisNormal.y, basisNormal.x)), Vec2(10.f, 220.f), 15.f, Rgba8::WHITE);
+
+			g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+			g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+			g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+		}
+
+		Render_PlayerProgression();
+	}
+
+	if (currentState == UIGameHandlerID::LEVEL_CRASH)
+	{
+		Player*& player = m_owner->m_player;
+		if (!player) return;
+		
 		std::vector<Vertex> verts;
-		Vec2 basisNormal = g_app->m_game->m_player->m_orientedHitbox.m_iBasisNormal;
-		m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis: %.2f, %.2f", basisNormal.x, basisNormal.y), Vec2(10.f, 200.f), 15.f, Rgba8::WHITE);
-		m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis Degrees : %.1f", Atan2Degrees(basisNormal.y, basisNormal.x)), Vec2(10.f, 220.f), 15.f, Rgba8::WHITE);
-
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Progress Percentage: %.2f", player->m_playerProgressPercentage), Vec2(350.f, 420.f), 16.f, Rgba8::WHITE);
 		g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
@@ -199,10 +216,10 @@ void UIHandler::RenderGDCoordsUI() const
 	float screenPadding = 10.f;
 	float fontSize = 16.f;
 
-	if (!g_app->m_game->m_player)	return;
+	Player*& player = m_owner->m_player;
+	if (!player)	return;
 
 	std::vector<Vertex> verts; 
-	Player*& player = g_app->m_game->m_player;
 	Vec2 cubeCurrentGDCoords = Vec2(player->m_cubeCurrentPosition.x, player->m_cubeCurrentPosition.y);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("FPS: %.2f", 1.f / g_app->m_game->m_gameClock.GetDeltaSeconds()), Vec2(screenPadding, 190.f), fontSize);
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cube position: (%.0f, %.0f)]", cubeCurrentGDCoords.x, cubeCurrentGDCoords.y), Vec2(screenPadding, 130.f), fontSize);
@@ -213,14 +230,25 @@ void UIHandler::RenderGDCoordsUI() const
 	
 	AABB2 screenBox = AABB2(Vec2::ZERO, m_screenCamera->GetOrthoTopRight());
 	Vec2 mouseCursorPos = g_engine->m_window->GetNormalizedMouseUV();
-	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cursor Screen Position Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 770.f), fontSize);
-	m_bitmapFont->AddVertsForText2D(verts, Stringf("[WIP Cursor Player GD Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x + player->m_cubeCurrentPosition.x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 750.f), fontSize);
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cursor Player GD Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x + player->m_cubeCurrentPosition.x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 750.f), fontSize);
 
+	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+}
 
-
+//-----------------------------------------------------------------------------------------------
+void UIHandler::Render_PlayerProgression() const
+{
+	Player*& player = m_owner->m_player;
+	if (!player)	return;
 	
+	std::vector<Vertex> verts;
+	float fontSize = 10.f;
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("Progress: %.2f", player->m_playerProgressPercentage), Vec2(740.f, 790.f), fontSize);
+	
+	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -80,9 +80,11 @@ public:
 	LevelHandler*			m_levelHandler = nullptr;
 
 	std::vector<Vertex>		m_gridVerts;
+
 	bool					m_canRenderGrid = false;
+	bool					m_canRenderDebugInfo = false;
 
 private:
-	const float m_playerCrashBufferSeconds = 10.5f;	// How many seconds should elapse until LEVEL_CRASH activates
+	const float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
 
 };

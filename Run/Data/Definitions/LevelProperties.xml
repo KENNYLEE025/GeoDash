@@ -1,5 +1,5 @@
 <GeometryDashLevel>
-	<Level source="Fire Aura.gmd" objectCount="1648" gdUnitsPerTile="30">
+	<Level source="Fire Aura.gmd" objectCount="1648" gdUnitsPerTile="30" musicID="0" defaultStartSpeed="1" finishPositionX="27645">
 		<Object id="1007" positionX="15" positionY="225" positionX_GDTiles="0.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
 		<Object id="216" positionX="885" positionY="15" positionX_GDTiles="29.5" positionY_GDTiles="0.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
 		<Object id="216" positionX="1305" positionY="15" positionX_GDTiles="43.5" positionY_GDTiles="0.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1" />
@@ -2751,7 +2751,7 @@
 		<Object id="3" positionX="9945" positionY="315" positionX_GDTiles="331.5" positionY_GDTiles="10.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
 		<Object id="472" positionX="9945" positionY="315" positionX_GDTiles="331.5" positionY_GDTiles="10.5" rotation="-90" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
 	</Level>
-	<Level source="FeatureTest.gmd">
+	<Level source="FeatureTest.gmd" finishPositionX="27645">
 		<Object id="1" positionX="15" positionY="195" positionX_GDTiles="0.5" positionY_GDTiles="6.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
 		<Object id="36" positionX="45" positionY="105" positionX_GDTiles="1.5" positionY_GDTiles="3.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
 		<Object id="1" positionX="45" positionY="195" positionX_GDTiles="1.5" positionY_GDTiles="6.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
@@ -2789,5 +2789,122 @@
 		<Object id="1" positionX="705" positionY="195" positionX_GDTiles="23.5" positionY_GDTiles="6.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
 		<Object id="1" positionX="735" positionY="195" positionX_GDTiles="24.5" positionY_GDTiles="6.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
 		<Object id="1" positionX="765" positionY="195" positionX_GDTiles="25.5" positionY_GDTiles="6.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+	</Level>
+	<Level source="Alpha.gmd" objectCount="115" gdUnitsPerTile="30" musicID="0" defaultStartSpeed="1" finishPositionX="1725">
+		<Object id="1" positionX="255" positionY="15" positionX_GDTiles="8.5" positionY_GDTiles="0.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="255" positionY="45" positionX_GDTiles="8.5" positionY_GDTiles="1.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="375" positionY="75" positionX_GDTiles="12.5" positionY_GDTiles="2.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="465" positionY="15" positionX_GDTiles="15.5" positionY_GDTiles="0.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="465" positionY="45" positionX_GDTiles="15.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="465" positionY="165" positionX_GDTiles="15.5" positionY_GDTiles="5.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="495" positionY="45" positionX_GDTiles="16.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="495" positionY="165" positionX_GDTiles="16.5" positionY_GDTiles="5.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="525" positionY="45" positionX_GDTiles="17.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="525" positionY="165" positionX_GDTiles="17.5" positionY_GDTiles="5.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="555" positionY="45" positionX_GDTiles="18.5" positionY_GDTiles="1.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="555" positionY="165" positionX_GDTiles="18.5" positionY_GDTiles="5.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="555" positionY="195" positionX_GDTiles="18.5" positionY_GDTiles="6.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="555" positionY="225" positionX_GDTiles="18.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="585" positionY="45" positionX_GDTiles="19.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="585" positionY="225" positionX_GDTiles="19.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="615" positionY="45" positionX_GDTiles="20.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="615" positionY="225" positionX_GDTiles="20.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="645" positionY="45" positionX_GDTiles="21.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="645" positionY="225" positionX_GDTiles="21.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="675" positionY="45" positionX_GDTiles="22.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="675" positionY="225" positionX_GDTiles="22.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="705" positionY="45" positionX_GDTiles="23.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="705" positionY="225" positionX_GDTiles="23.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="735" positionY="45" positionX_GDTiles="24.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="735" positionY="225" positionX_GDTiles="24.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="765" positionY="45" positionX_GDTiles="25.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="765" positionY="225" positionX_GDTiles="25.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="795" positionY="45" positionX_GDTiles="26.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="795" positionY="225" positionX_GDTiles="26.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="825" positionY="45" positionX_GDTiles="27.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="825" positionY="225" positionX_GDTiles="27.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="855" positionY="45" positionX_GDTiles="28.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="855" positionY="225" positionX_GDTiles="28.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="885" positionY="45" positionX_GDTiles="29.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="885" positionY="225" positionX_GDTiles="29.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="915" positionY="45" positionX_GDTiles="30.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="915" positionY="225" positionX_GDTiles="30.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="945" positionY="45" positionX_GDTiles="31.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="945" positionY="225" positionX_GDTiles="31.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="975" positionY="45" positionX_GDTiles="32.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="975" positionY="225" positionX_GDTiles="32.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1005" positionY="45" positionX_GDTiles="33.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1005" positionY="225" positionX_GDTiles="33.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1035" positionY="45" positionX_GDTiles="34.5" positionY_GDTiles="1.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1035" positionY="75" positionX_GDTiles="34.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1035" positionY="105" positionX_GDTiles="34.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1035" positionY="225" positionX_GDTiles="34.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1065" positionY="105" positionX_GDTiles="35.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1065" positionY="225" positionX_GDTiles="35.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1095" positionY="105" positionX_GDTiles="36.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1095" positionY="225" positionX_GDTiles="36.5" positionY_GDTiles="7.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1125" positionY="105" positionX_GDTiles="37.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1125" positionY="225" positionX_GDTiles="37.5" positionY_GDTiles="7.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1155" positionY="105" positionX_GDTiles="38.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1185" positionY="105" positionX_GDTiles="39.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1215" positionY="105" positionX_GDTiles="40.5" positionY_GDTiles="3.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1245" positionY="105" positionX_GDTiles="41.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1275" positionY="105" positionX_GDTiles="42.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1305" positionY="105" positionX_GDTiles="43.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1335" positionY="105" positionX_GDTiles="44.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1365" positionY="105" positionX_GDTiles="45.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1395" positionY="105" positionX_GDTiles="46.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1425" positionY="105" positionX_GDTiles="47.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1455" positionY="105" positionX_GDTiles="48.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1485" positionY="105" positionX_GDTiles="49.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1515" positionY="105" positionX_GDTiles="50.5" positionY_GDTiles="3.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1545" positionY="105" positionX_GDTiles="51.5" positionY_GDTiles="3.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1575" positionY="105" positionX_GDTiles="52.5" positionY_GDTiles="3.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1575" positionY="135" positionX_GDTiles="52.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1605" positionY="135" positionX_GDTiles="53.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1635" positionY="135" positionX_GDTiles="54.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1665" positionY="135" positionX_GDTiles="55.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="1" positionX="1695" positionY="135" positionX_GDTiles="56.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="285" positionY="15" positionX_GDTiles="9.5" positionY_GDTiles="0.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="315" positionY="15" positionX_GDTiles="10.5" positionY_GDTiles="0.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="345" positionY="15" positionX_GDTiles="11.5" positionY_GDTiles="0.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="375" positionY="15" positionX_GDTiles="12.5" positionY_GDTiles="0.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="405" positionY="15" positionX_GDTiles="13.5" positionY_GDTiles="0.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="435" positionY="15" positionX_GDTiles="14.5" positionY_GDTiles="0.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="465" positionY="135" positionX_GDTiles="15.5" positionY_GDTiles="4.5" rotation="-180" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="525" positionY="75" positionX_GDTiles="17.5" positionY_GDTiles="2.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="555" positionY="75" positionX_GDTiles="18.5" positionY_GDTiles="2.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="645" positionY="75" positionX_GDTiles="21.5" positionY_GDTiles="2.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="675" positionY="75" positionX_GDTiles="22.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="705" positionY="75" positionX_GDTiles="23.5" positionY_GDTiles="2.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="735" positionY="75" positionX_GDTiles="24.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="765" positionY="75" positionX_GDTiles="25.5" positionY_GDTiles="2.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="795" positionY="75" positionX_GDTiles="26.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="795" positionY="195" positionX_GDTiles="26.5" positionY_GDTiles="6.5" rotation="-180" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="825" positionY="75" positionX_GDTiles="27.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="825" positionY="195" positionX_GDTiles="27.5" positionY_GDTiles="6.5" rotation="-180" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="855" positionY="75" positionX_GDTiles="28.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="855" positionY="195" positionX_GDTiles="28.5" positionY_GDTiles="6.5" rotation="-180" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="885" positionY="75" positionX_GDTiles="29.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="915" positionY="75" positionX_GDTiles="30.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="945" positionY="75" positionX_GDTiles="31.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="945" positionY="195" positionX_GDTiles="31.5" positionY_GDTiles="6.5" rotation="-180" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="975" positionY="75" positionX_GDTiles="32.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="975" positionY="195" positionX_GDTiles="32.5" positionY_GDTiles="6.5" rotation="-180" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1005" positionY="75" positionX_GDTiles="33.5" positionY_GDTiles="2.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1065" positionY="165" positionX_GDTiles="35.5" positionY_GDTiles="5.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1215" positionY="135" positionX_GDTiles="40.5" positionY_GDTiles="4.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1245" positionY="135" positionX_GDTiles="41.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1275" positionY="135" positionX_GDTiles="42.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1305" positionY="135" positionX_GDTiles="43.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1455" positionY="135" positionX_GDTiles="48.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1485" positionY="135" positionX_GDTiles="49.5" positionY_GDTiles="4.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1515" positionY="135" positionX_GDTiles="50.5" positionY_GDTiles="4.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1545" positionY="135" positionX_GDTiles="51.5" positionY_GDTiles="4.5" rotation="0" mainColor="1004" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="8" positionX="1575" positionY="165" positionX_GDTiles="52.5" positionY_GDTiles="5.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="35" positionX="1185" positionY="122" positionX_GDTiles="39.5" positionY_GDTiles="4.066667" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="36" positionX="1515" positionY="165" positionX_GDTiles="50.5" positionY_GDTiles="5.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="67" positionX="1125" positionY="207" positionX_GDTiles="37.5" positionY_GDTiles="6.9" rotation="-180" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
+		<Object id="84" positionX="705" positionY="105" positionX_GDTiles="23.5" positionY_GDTiles="3.5" rotation="0" mainColor="" groups="" scale="" scaleX="" scaleY="" resolvedScaleX="1" resolvedScaleY="1"/>
 	</Level>
 </GeometryDashLevel>

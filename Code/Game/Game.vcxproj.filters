@@ -119,6 +119,7 @@
     <None Include="..\..\readme.md">
       <Filter>Gameplay</Filter>
     </None>
+    <None Include="..\..\Run\Data\Converter\index.html" />
   </ItemGroup>
   <ItemGroup>
     <Xml Include="..\..\Run\Data\Definitions\LevelProperties.xml">
