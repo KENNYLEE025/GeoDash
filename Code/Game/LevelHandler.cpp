@@ -53,15 +53,12 @@ void LevelHandler::RenderObjects() const
 		Texture* texture = nullptr;
 		if (!object) continue;
 
-		SpriteProperties const* spriteDefinition = SpriteProperties::GetByID(object->m_objectID);
+		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
+		if (!spriteProperties)	continue;
+		AABB2 cosmeticBox = GetWorldCosmeticBox(*object, *spriteProperties);
+ 		texture = spriteProperties->m_texture;
 
-		if (!spriteDefinition)	continue;
-		
-		Vec2 worldCenter = object->m_gdPosition;
-		AABB2 bounds = GetObjectTextureCoords(worldCenter, spriteDefinition);
- 		texture = spriteDefinition->m_texture;
-
-		AddVertsForAABB2D(verts, bounds, Rgba8::WHITE);
+		AddVertsForAABB2D(verts, cosmeticBox, Rgba8::WHITE);
 		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 		g_engine->m_renderer->BindTexture(texture);
 		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
@@ -108,6 +105,20 @@ AABB2 LevelHandler::GetWorldHitbox(GDObject const& object, SpriteProperties cons
 
 	Vec2 localMins = spriteProperties.m_spriteLocalHitbox.m_mins;
 	Vec2 localMaxs = spriteProperties.m_spriteLocalHitbox.m_maxs;
+
+	Vec2 worldMins = worldCenter + Vec2((localMins.x - 0.5f) * GD_UNITS_PER_TILE, (localMins.y - 0.5f) * GD_UNITS_PER_TILE);
+	Vec2 worldMaxs = worldCenter + Vec2((localMaxs.x - 0.5f) * GD_UNITS_PER_TILE, (localMaxs.y - 0.5f) * GD_UNITS_PER_TILE);
+
+	return AABB2(worldMins, worldMaxs);
+}
+
+//-----------------------------------------------------------------------------------------------
+AABB2 LevelHandler::GetWorldCosmeticBox(GDObject const& object, SpriteProperties const& spriteProperties) const
+{
+	Vec2 worldCenter = object.m_gdPosition;
+
+	Vec2 localMins = spriteProperties.m_textureCosmeticBox.m_mins;
+	Vec2 localMaxs = spriteProperties.m_textureCosmeticBox.m_maxs;
 
 	Vec2 worldMins = worldCenter + Vec2((localMins.x - 0.5f) * GD_UNITS_PER_TILE, (localMins.y - 0.5f) * GD_UNITS_PER_TILE);
 	Vec2 worldMaxs = worldCenter + Vec2((localMaxs.x - 0.5f) * GD_UNITS_PER_TILE, (localMaxs.y - 0.5f) * GD_UNITS_PER_TILE);

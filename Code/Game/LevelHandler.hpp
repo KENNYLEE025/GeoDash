@@ -28,6 +28,7 @@ public:
 
 	AABB2 GetObjectTextureCoords(Vec2 const& worldCenter, SpriteProperties const* spriteDefinition) const;
 	AABB2 GetWorldHitbox(GDObject const& object, SpriteProperties const& spriteProperties) const;
+	AABB2 GetWorldCosmeticBox(GDObject const& object, SpriteProperties const& spriteProperties) const;
 	
 	void CheckPlayerCollision(Player* player);
 
