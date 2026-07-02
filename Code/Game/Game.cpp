@@ -73,12 +73,20 @@ void Game::DeletePlayer()
 }
 
 //-------------------------------------------------------------------------
+void Game::CreateCustomModelsInBackground()
+{
+	m_objUtils = OBJUtils();
+	m_objUtils.LoadOBJMeshFile("Data/Models/Box.obj", m_modelVerts, m_modelIndexes);
+}
+
+//-------------------------------------------------------------------------
 void Game::CreateObjects()
 {
 	DeleteObjects();
-	std::string levelName = "Alpha.gmd";
+
+	std::string levelName = "Fire Aura.gmd";		// "Fire Aura.gmd"
 	LevelProperties* levelProperties = LevelProperties::GetByLevelName(levelName);
-	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source %s", levelName.c_str()));
+	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
 
 	m_levelHandler = new LevelHandler(this, 0, levelProperties);
 }
@@ -176,7 +184,7 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
-		if (!m_player)	CreatePlayer();
+		if (!m_player)			CreatePlayer();
 		if (!m_levelHandler)	CreateObjects();
 
 		m_player->Update(deltaSeconds);

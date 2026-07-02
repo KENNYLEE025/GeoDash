@@ -6,6 +6,7 @@
 #include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Math/FloatRange.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 
@@ -47,8 +48,12 @@ void LevelHandler::RenderObjects() const
 {
 	if (!m_levelProperties)	return;
 
+	FloatRange floatRange = GetPlayerUpdateBounds(m_owner->m_player);
+
 	for (GDObject const* object : m_levelProperties->m_gdObjects)
 	{
+		if (!floatRange.IsOnRange(object->m_gdPosition.x)) continue;
+
 		std::vector<Vertex> verts;
 		Texture* texture = nullptr;
 		if (!object) continue;
@@ -118,6 +123,10 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 	if (!m_levelProperties) return;
 	if (!player->m_isAlive) return;
 
+	
+	FloatRange floatRange = GetPlayerUpdateBounds(player);
+	
+
 	AABB2 playerHitbox = GetPlayerRegularBoundsFromPosition(player->m_cubeCurrentPosition);
 	bool didActivateJumpObjectThisFrame = false;
 
@@ -125,6 +134,7 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 	{
 		if (!object) continue;
 		if (object->m_canNoLongerActivate) continue;
+		if (!floatRange.IsOnRange(object->m_gdPosition.x)) continue;
 
 		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
 		if (!spriteProperties) continue;
@@ -218,4 +228,11 @@ void LevelHandler::AddVertsForRotatedTextureBox90(std::vector<Vertex>& verts, GD
 	verts.push_back(Vertex(Vec3(worldBottomLeft.x, worldBottomLeft.y, 0.f), Rgba8::WHITE, Vec2(0.f, 0.f)));
 	verts.push_back(Vertex(Vec3(worldTopRight.x, worldTopRight.y, 0.f), Rgba8::WHITE, Vec2(1.f, 1.f)));
 	verts.push_back(Vertex(Vec3(worldTopLeft.x, worldTopLeft.y, 0.f), Rgba8::WHITE, Vec2(0.f, 1.f)));
+}
+
+//-----------------------------------------------------------------------------------------------
+FloatRange LevelHandler::GetPlayerUpdateBounds(Player* player) const
+{
+	float xOffset = 500.f;
+	return FloatRange(player->m_cubeCurrentPosition.x - xOffset, player->m_cubeCurrentPosition.x + xOffset);
 }

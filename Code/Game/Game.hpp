@@ -9,6 +9,7 @@
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Core/Clock.hpp"
+#include "Engine/Core/OBJUtils.hpp"
 
 class Player;
 class LevelHandler;
@@ -28,6 +29,8 @@ public:
 
 	void			CreatePlayer();
 	void			DeletePlayer();
+
+	void			CreateCustomModelsInBackground();
 
 	void			CreateObjects();
 	void			DeleteObjects();
@@ -82,9 +85,15 @@ public:
 	std::vector<Vertex>		m_gridVerts;
 
 	bool					m_canRenderGrid = false;
-	bool					m_canRenderDebugInfo = false;
+	bool					m_canRenderDebugInfo = true;
+
+
+	OBJUtils					m_objUtils;
+	std::vector<VertexPCUTBN>	m_modelVerts;
+	std::vector<unsigned int>	m_modelIndexes;
+
 
 private:
-	const float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
+	float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
 
 };

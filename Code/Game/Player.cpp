@@ -81,17 +81,17 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 {
 	if (m_canAutoScroll)
 	{
-		m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+		m_cameraPosition.x += SPEED_1X * deltaSeconds;
 	}
 	else
 	{
 		if (g_engine->m_input->isKeyDown('A'))
 		{
-			m_cameraPosition.x -= CUBE_DEFAULT_SPEED * deltaSeconds;
+			m_cameraPosition.x -= SPEED_1X * deltaSeconds;
 		}
 		if (g_engine->m_input->isKeyDown('D'))
 		{
-			m_cameraPosition.x += CUBE_DEFAULT_SPEED * deltaSeconds;
+			m_cameraPosition.x += SPEED_1X * deltaSeconds;
 		}
 	}
 	

@@ -21,6 +21,9 @@ public:
 	void ResetObjectStates();
 
 	void Update(float deltaSeconds);
+
+	void UpdateObjectsInRange(float deltaSeconds);
+
 	void Render() const;
 
 	void RenderObjects() const;
@@ -34,6 +37,8 @@ public:
 
 	Vec2 ConvertLocalPointToWorld(Vec2 const& worldCenter, Vec2 const& localPoint) const;
 	void AddVertsForRotatedTextureBox90(std::vector<Vertex>& verts, GDObject const& object, SpriteProperties const& spriteProperties) const;
+
+	FloatRange GetPlayerUpdateBounds(Player* player) const;
 
 public:
 	Game* m_owner = nullptr;

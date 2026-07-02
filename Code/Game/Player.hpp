@@ -78,6 +78,6 @@ public:	// DEBUG
 	bool m_canToggleTextures = true;
 	bool m_canToggleHitboxes = false;
 
-	bool m_canAutoScroll = true;
+	bool m_canAutoScroll = false;
 
 };
