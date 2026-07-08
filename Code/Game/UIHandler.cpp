@@ -44,8 +44,8 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	std::vector<Vertex>& plainTextVerts = GetUIElementID(uiID).m_uiPlainTextVerts;
 	plainTextVerts.clear();
 
-	std::vector<ActivatableButton*>& animationButtonVerts = GetUIElementID(uiID).m_uiButtons;
-	for (ActivatableButton* activatableButton : animationButtonVerts)
+	std::vector<ActivatableButton*>& activatableButtonVerts = GetUIElementID(uiID).m_uiButtons;
+	for (ActivatableButton* activatableButton : activatableButtonVerts)
 	{
 		delete activatableButton;
 		activatableButton = nullptr;
@@ -62,30 +62,41 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	{
 		float creditsFont = 12.f;
 
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Attract screen for GeoDash", Vec2(504.f, 596.f), plainTextFontSize, Rgba8(127, 127, 0, 255));
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Attract screen for GeoDash", Vec2(500.f, 600.f), plainTextFontSize, Rgba8(255, 255, 0, 255));
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), plainTextFontSize, Rgba8::GRAY);
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), plainTextFontSize, Rgba8::WHITE);
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to close game state", Vec2(352.f, 98.f),  plainTextFontSize, Rgba8::GRAY);
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to close game state", Vec2(350.f, 100.f), plainTextFontSize, Rgba8::WHITE);
+		// Text
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Attract screen for GeoDash", Vec2(504.f, 596.f), plainTextFontSize, Rgba8(127, 127, 0, 255));
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Attract screen for GeoDash", Vec2(500.f, 600.f), plainTextFontSize, Rgba8(255, 255, 0, 255));
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), plainTextFontSize, Rgba8::GRAY);
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), plainTextFontSize, Rgba8::WHITE);
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to close game state", Vec2(352.f, 98.f),  plainTextFontSize, Rgba8::GRAY);
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to close game state", Vec2(350.f, 100.f), plainTextFontSize, Rgba8::WHITE);
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), creditsFont, Rgba8::WHITE);
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), creditsFont, Rgba8::WHITE);
 
-		float screenCenterOffset = 40.f;
-		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Test", defaultBoxColor, defaultTextColor);
-		animationButtonVerts.push_back(buttonToLevelSelect);
+		// Activatable Buttons
+		float playButtonScreenCenterOffset = 80.f;
+		AABB2 playBox = AABB2(screenCenter.x - playButtonScreenCenterOffset, screenCenter.y - playButtonScreenCenterOffset, screenCenter.x + playButtonScreenCenterOffset, screenCenter.y + playButtonScreenCenterOffset);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, playBox, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Play", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(buttonToLevelSelect);
+
+		float playButtonScreenXCenter = screenCenter.x;
+		float playButtonScreenYCenter = screenCenter.y + 200.f;
+		float playButtonXOffset = 600.f;
+		float playButtonYOffset = 60.f;
+
+		AABB2 titleBox = AABB2(playButtonScreenXCenter - playButtonXOffset, playButtonScreenYCenter - playButtonYOffset, playButtonScreenXCenter + playButtonXOffset, playButtonScreenYCenter + playButtonYOffset);
+		ActivatableButton* titleButton = new ActivatableButton(m_screenCamera, titleBox, UIAction::NOTHING, m_bitmapFont, "Title", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(titleButton);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_SELECT)
 	{
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, Stringf("[Current Level]: Whitebox"), Vec2(500.f, 700.f), plainTextFontSize, Rgba8(255, 255, 255, 128));
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to go to attract state", Vec2(452.f, 98.f), plainTextFontSize, Rgba8(127, 127, 127, 255));
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to go to attract state", Vec2(450.f, 100.f), plainTextFontSize, Rgba8(255, 255, 255, 255));
-
-		float screenCenterOffset = 80.f;
-		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - (screenCenterOffset * 0.5f), screenCenter.x + screenCenterOffset, screenCenter.y + (screenCenterOffset * 0.5f));
-		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(m_screenCamera, boxLocation, UIAction::PLAY_WHITEBOX_LEVEL, m_bitmapFont, "Whitebox", defaultBoxColor, defaultTextColor);
-		animationButtonVerts.push_back(buttonToWhiteboxLevel);
+		
+		float playButtonScreenCenterOffset = 80.f;
+		AABB2 playBox = AABB2(screenCenter.x - playButtonScreenCenterOffset, screenCenter.y - playButtonScreenCenterOffset, screenCenter.x + playButtonScreenCenterOffset, screenCenter.y + playButtonScreenCenterOffset);
+		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(m_screenCamera, playBox, UIAction::PLAY_WHITEBOX_LEVEL, m_bitmapFont, "Play", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(buttonToWhiteboxLevel);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
@@ -104,11 +115,11 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		float screenCenterOffset = 40.f;
 		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
 		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
-		animationButtonVerts.push_back(buttonToLevelSelect);
+		activatableButtonVerts.push_back(buttonToLevelSelect);
 
 		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
 		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
-		animationButtonVerts.push_back(buttonToRetry);
+		activatableButtonVerts.push_back(buttonToRetry);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_COMPLETE)
 	{
@@ -117,7 +128,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		float screenCenterOffset = 40.f;
 		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
 		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
-		animationButtonVerts.push_back(buttonToLevelSelect);
+		activatableButtonVerts.push_back(buttonToLevelSelect);
 	}
 }
 

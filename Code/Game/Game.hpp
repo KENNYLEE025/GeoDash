@@ -2,6 +2,7 @@
 
 #include "Game/GameCommon.hpp"
 #include "Game/GDObject.hpp"
+#include "Game/AudioHandler.hpp"
 #include "Game/LevelHandler.hpp"
 #include "Game/Player.hpp"
 #include "Game/UIGameHandlerID.hpp"
@@ -13,6 +14,7 @@
 
 class Player;
 class LevelHandler;
+class AudioHandler;
 
 constexpr float PLAYER_CAMERA_X = 475.f;
 constexpr float PLAYER_CAMERA_Y = 475.f * 0.5f;
@@ -35,6 +37,7 @@ public:
 	void			CreateObjects();
 	void			DeleteObjects();
 
+	void			InitializeAudio();
 	void			InitializeSounds();
 	void			InitializeCameras();
 	void			InitializeUIHandler();
@@ -81,6 +84,7 @@ public:
 	Player*					m_player = nullptr;
 	UIHandler*				m_uiHandler = nullptr;
 	LevelHandler*			m_levelHandler = nullptr;
+	AudioHandler*			m_audioHandler = nullptr;
 
 	std::vector<Vertex>		m_gridVerts;
 

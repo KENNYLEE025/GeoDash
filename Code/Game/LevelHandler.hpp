@@ -22,8 +22,6 @@ public:
 
 	void Update(float deltaSeconds);
 
-	void UpdateObjectsInRange(float deltaSeconds);
-
 	void Render() const;
 
 	void RenderObjects() const;

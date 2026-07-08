@@ -2,6 +2,8 @@
 
 #include "Game/App.hpp"
 #include "Game/SpriteProperties.hpp"
+#include "Game/AudioProperties.hpp"
+#include "Game/ButtonImageProperties.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/EngineCommon.hpp"
@@ -32,9 +34,12 @@ void Game::Startup()
 	InitializeFonts();
 	InitializeSounds();
 	InitializeCameras();
+	InitializeAudio();
 
 	SpriteProperties::InitializeSpriteProperties("Data/Definitions/SpriteProperties.xml");
 	LevelProperties::InitializeLevelProperties("Data/Definitions/LevelProperties.xml");
+	ButtonImageProperties::InitializeButtonImageProperties("Data/Definitions/MenuTextures.xml");
+	AudioProperties::InitializeAudioProperties("Data/Definitions/AudioProperties.xml");
 
 	InitializeUIHandler();
 	InitializeLevelGrid();
@@ -142,6 +147,12 @@ void Game::InitializeLevelGrid()
 void Game::InitializeFonts()
 {
 	m_bitmapFont = g_engine->m_renderer->CreateOrGetBitmapFont("Data/Fonts/SquirrelFixedFont");
+}
+
+//-------------------------------------------------------------------------
+void Game::InitializeAudio()
+{
+	m_audioHandler = new AudioHandler(this, )
 }
 
 //-------------------------------------------------------------------------
@@ -372,6 +383,9 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 
 		case UIAction::COMPLETE_LEVEL:
 			ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
+			break;
+
+		case UIAction::NOTHING:
 			break;
 
 		default:

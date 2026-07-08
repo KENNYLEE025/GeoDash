@@ -38,7 +38,6 @@ void LevelProperties::ParseObjects(XmlElement const& element)
 		float rotation = ParseXmlAttribute(*objectElement, "rotation", 0.f);
 		m_gdObjects.push_back(new GDObject(objectID, Vec2(objectGDLocationX, objectGDLocationY), rotation));
 		objectElement = objectElement->NextSiblingElement("Object");
-		
 	}
 }
 
