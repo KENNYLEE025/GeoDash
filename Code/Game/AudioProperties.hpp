@@ -46,7 +46,7 @@ public:
 
 public:
 	static void InitializeAudioProperties(char const* xmlFilePath);
-	static AudioProperties* GetByAudioName(std::)
+	// static AudioProperties* GetByAudioName(std::)
 
 
 public:

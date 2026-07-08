@@ -152,7 +152,7 @@ void Game::InitializeFonts()
 //-------------------------------------------------------------------------
 void Game::InitializeAudio()
 {
-	m_audioHandler = new AudioHandler(this, )
+	// m_audioHandler = new AudioHandler(this, )
 }
 
 //-------------------------------------------------------------------------
