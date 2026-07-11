@@ -8,6 +8,7 @@
 	<Property id="5"	hitboxMins="0.0,0.0"	hitboxMaxs="0.0,0.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_05_001.png"/>
 	<Property id="6"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_06_001.png"/>
 	<Property id="7"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_07_001.png"/>
+	<Property id="83"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_08_001.png"/>
 	<Property id="40"	hitboxMins="0.0,0.267"	hitboxMaxs="1.0,0.733"	textureMins="0.0,0.267"	textureMaxs="1.0,0.733"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
 	
 	<!-- SPIKES -->

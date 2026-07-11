@@ -57,6 +57,7 @@ SpriteMetaData SpriteProperties::ParseMetadata(int objectID)
 		case 6:
 		case 7:
 		case 40:
+		case 83:
 		case 90:
 
 		// Debug
