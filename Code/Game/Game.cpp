@@ -32,15 +32,14 @@ Game::~Game()
 void Game::Startup()
 {
 	InitializeFonts();
-	InitializeSounds();
 	InitializeCameras();
-	InitializeAudio();
 
 	SpriteProperties::InitializeSpriteProperties("Data/Definitions/SpriteProperties.xml");
 	LevelProperties::InitializeLevelProperties("Data/Definitions/LevelProperties.xml");
 	ButtonImageProperties::InitializeButtonImageProperties("Data/Definitions/MenuTextures.xml");
 	AudioProperties::InitializeAudioProperties("Data/Definitions/AudioProperties.xml");
 
+	InitializeAudio();
 	InitializeUIHandler();
 	InitializeLevelGrid();
 }
@@ -89,7 +88,7 @@ void Game::CreateObjects()
 {
 	DeleteObjects();
 
-	std::string levelName = "Fire Aura.gmd";		// "Fire Aura.gmd"
+	std::string levelName = "BaseAfterBase.gmd";		// "Level3.gmd"
 	LevelProperties* levelProperties = LevelProperties::GetByLevelName(levelName);
 	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
 
@@ -152,13 +151,10 @@ void Game::InitializeFonts()
 //-------------------------------------------------------------------------
 void Game::InitializeAudio()
 {
-	// m_audioHandler = new AudioHandler(this, )
-}
+	// GUARANTEE_OR_DIE(m_audioHandler == nullptr, "Game audio handler was initialized more than once");
 
-//-------------------------------------------------------------------------
-void Game::InitializeSounds()
-{
-	
+	// m_audioHandler = new AudioHandler(this);
+	// m_audioHandler->StartDefaultAudio();
 }
 
 //-------------------------------------------------------------------------
@@ -203,7 +199,6 @@ void Game::Update()
 		if (m_levelHandler)
 		{
 			m_levelHandler->Update(deltaSeconds);
-			m_levelHandler->CheckPlayerCollision(m_player);
 		}
 
 		if (!m_player->m_isAlive && m_player->m_crashTimerElapsedSeconds > m_playerCrashBufferSeconds)
@@ -232,6 +227,8 @@ void Game::ChangeGameState(UIGameHandlerID gameStateID)
 {
 	m_gameState = gameStateID;
 	m_uiHandler->SetUI(gameStateID);
+	if (m_audioHandler)		m_audioHandler->ChangeAudioState(gameStateID);
+	
 }
 
 //-------------------------------------------------------------------------
