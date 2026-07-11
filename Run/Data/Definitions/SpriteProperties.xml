@@ -5,7 +5,7 @@
 	<Property id="2"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_02_001.png"/>
 	<Property id="3"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_03_001.png"/>
 	<Property id="4"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_04_001.png"/>
-	<Property id="5"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_05_001.png"/>
+	<Property id="5"	hitboxMins="0.0,0.0"	hitboxMaxs="0.0,0.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_05_001.png"/>
 	<Property id="6"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_06_001.png"/>
 	<Property id="7"	hitboxMins="0.0,0.0"	hitboxMaxs="1.0,1.0"	textureMins="0.0,0.0"	textureMaxs="1.0,1.0"		debugColor="0,0,127,255"	image="Data/Textures/square_07_001.png"/>
 	<Property id="40"	hitboxMins="0.0,0.267"	hitboxMaxs="1.0,0.733"	textureMins="0.0,0.267"	textureMaxs="1.0,0.733"		debugColor="0,0,127,255"	image="Data/Textures/square_01_001.png"/>
@@ -23,6 +23,9 @@
 	<!-- JUMP PADS -->																														
 	<Property id="35"	hitboxMins="0.1,0.43"	hitboxMaxs="0.9,0.57"	textureMins="0.1,0.43"	textureMaxs="0.9,0.57"		debugColor="0,255,0,255"	image="Data/Textures/bump_01_001.png"/>
 	<Property id="67"	hitboxMins="0.1,0.43"	hitboxMaxs="0.9,0.57"	textureMins="0.1,0.43"	textureMaxs="0.9,0.57"		debugColor="0,255,0,255"	image="Data/Textures/gravbump_01_001.png"/>
+	
+	<!-- SPEED PORTAL -->																														
+	<Property id="203"	hitboxMins="-1.6,-1.4"	hitboxMaxs="1.6,1.4"	textureMins="-1.6,-1.4"	textureMaxs="1.6,1.4"		debugColor="0,255,0,255"	image="Data/Textures/gravbump_01_001.png"/>
 	
 	<!-- WIP (Solid platforms)-->																														
 	

@@ -26,9 +26,8 @@ constexpr float CUBE_ANGULAR_VELOCITY		= 360.f;
 
 // ------------------------------------------------------------------------------------------------------
 // Player Interactables
-//
-// Initially preserve your existing ratios relative to the regular jump.
-// These should later be measured independently.
+constexpr float PINK_RING_JUMP_FORCE	= PLAYER_DEFAULT_JUMP_FORCE * (1.37f / 1.95f);
+constexpr float PINK_PAD_JUMP_FORCE		= PLAYER_DEFAULT_JUMP_FORCE * (1.79f / 1.95f);
 constexpr float YELLOW_RING_JUMP_FORCE	= PLAYER_DEFAULT_JUMP_FORCE * (1.91f / 1.95f);
 constexpr float YELLOW_PAD_JUMP_FORCE	= PLAYER_DEFAULT_JUMP_FORCE * (2.77f / 1.95f);
 constexpr float BLUE_RING_JUMP_FORCE	= PLAYER_DEFAULT_JUMP_FORCE * (1.37f / 1.95f);

@@ -63,6 +63,8 @@ void Game::CreatePlayer()
 	if (!m_player)
 	{
 		m_player = new Player(this);
+		m_hasHandledPlayerCrashAudio = false;
+		m_hasHandledLevelCompleteAudio = false;
 	}
 }
 
@@ -77,18 +79,11 @@ void Game::DeletePlayer()
 }
 
 //-------------------------------------------------------------------------
-void Game::CreateCustomModelsInBackground()
-{
-	m_objUtils = OBJUtils();
-	m_objUtils.LoadOBJMeshFile("Data/Models/Box.obj", m_modelVerts, m_modelIndexes);
-}
-
-//-------------------------------------------------------------------------
 void Game::CreateObjects()
 {
 	DeleteObjects();
 
-	std::string levelName = "CantLetGo.gmd";		// "Level3.gmd"
+	std::string levelName = "BaseAfterBase.gmd";		// "Level3.gmd"
 	LevelProperties* levelProperties = LevelProperties::GetByLevelName(levelName);
 	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
 
@@ -151,19 +146,22 @@ void Game::InitializeFonts()
 //-------------------------------------------------------------------------
 void Game::InitializeAudio()
 {
-	// GUARANTEE_OR_DIE(m_audioHandler == nullptr, "Game audio handler was initialized more than once");
-
-	// m_audioHandler = new AudioHandler(this);
-	// m_audioHandler->StartDefaultAudio();
+	GUARANTEE_OR_DIE(m_audioHandler == nullptr, "Game audio handler was initialized more than once");
+	
+	m_audioHandler = new AudioHandler(this);
+	m_audioHandler->StartDefaultAudio();
 }
 
 //-------------------------------------------------------------------------
 void Game::ShutdownAudio()
 {
-	if (m_musicChannel != MISSING_SOUND_ID)
+	if (m_audioHandler)
 	{
-		g_engine->m_audio->StopSound(m_musicChannel);
+		delete m_audioHandler;
+		m_audioHandler = nullptr;
 	}
+
+	AudioProperties::ShutdownAudioProperties();
 }
 
 //-------------------------------------------------------------------------
@@ -196,10 +194,9 @@ void Game::Update()
 
 		m_player->Update(deltaSeconds);
 
-		if (m_levelHandler)
-		{
-			m_levelHandler->Update(deltaSeconds);
-		}
+		if (!m_player->m_isAlive)			HandlePlayerCrashAudio();
+		if (m_player->m_isLevelComplete)	HandleLevelCompleteAudio();
+		if (m_levelHandler)					m_levelHandler->Update(deltaSeconds);
 
 		if (!m_player->m_isAlive && m_player->m_crashTimerElapsedSeconds > m_playerCrashBufferSeconds)
 		{
@@ -229,6 +226,30 @@ void Game::ChangeGameState(UIGameHandlerID gameStateID)
 	m_uiHandler->SetUI(gameStateID);
 	if (m_audioHandler)		m_audioHandler->ChangeAudioState(gameStateID);
 	
+}
+
+//-------------------------------------------------------------------------
+void Game::HandlePlayerCrashAudio()
+{
+	if (m_hasHandledPlayerCrashAudio)	return;
+
+	m_hasHandledPlayerCrashAudio = true;
+	if (m_audioHandler)
+	{
+		m_audioHandler->OnEvent_PlayerCrash();
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::HandleLevelCompleteAudio()
+{
+	if (m_hasHandledLevelCompleteAudio)	return;
+
+	m_hasHandledLevelCompleteAudio = true;
+	if (m_audioHandler)
+	{
+		m_audioHandler->OnEvent_PlayerComplete();
+	}
 }
 
 //-------------------------------------------------------------------------

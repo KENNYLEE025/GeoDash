@@ -20,7 +20,7 @@ AudioHandler::~AudioHandler()
 //-----------------------------------------------------------------------------------------------
 void AudioHandler::StartDefaultAudio()
 {
-	PlayMusic(MAIN_MENU);
+	PlayMusic(MAIN_MENU_MUSIC);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -38,11 +38,7 @@ void AudioHandler::PlayMusic(MusicID musicID, bool restartMusic)
 	}
 
 	AudioProperties const* musicDefinition = AudioProperties::GetMusicDefinition(musicID);
-
-	if (!musicDefinition)
-	{
-		return;
-	}
+	if (!musicDefinition)	return;
 
 	if (musicDefinition->m_soundID == MISSING_SOUND_ID)
 	{
@@ -58,14 +54,27 @@ void AudioHandler::PlayMusic(MusicID musicID, bool restartMusic)
 }
 
 //-----------------------------------------------------------------------------------------------
+void AudioHandler::PlayLevelMusic(LevelProperties const* levelProperties, bool restartMusic)
+{
+	if (!levelProperties)
+	{
+		ERROR_RECOVERABLE("PlayLevelMusic() must have a LevelProperties reference. Defaulting to no music");
+		StopMusic();
+		return;
+	}
+
+	MusicID musicID = levelProperties->m_musicID;
+	PlayMusic(musicID, restartMusic);
+}
+
+//-----------------------------------------------------------------------------------------------
 void AudioHandler::StopMusic()
 {
 	if (m_musicPlayback != MISSING_SOUND_ID)
 	{
 		g_engine->m_audio->StopSound(m_musicPlayback);
-		m_musicPlayback = MISSING_SOUND_ID;
 	}
-
+	m_musicPlayback = MISSING_SOUND_ID;
 	m_currentMusicID = NO_MUSIC;
 }
 
@@ -107,37 +116,26 @@ void AudioHandler::ChangeAudioState(UIGameHandlerID gameStateID)
 	switch (gameStateID)
 	{
 		case UIGameHandlerID::MAIN_MENU:
-			PlayMusic(MAIN_MENU);
-			break;
-
 		case UIGameHandlerID::LEVEL_SELECT:
-			PlayMusic(MAIN_MENU);
+			PlayMusic(MAIN_MENU_MUSIC);
 			break;
 
 		case UIGameHandlerID::LEVEL_WHITEBOX:
 			// Replace LEVEL_ONE later with the selected level's music ID.
-			if (m_currentMusicID == LEVEL_ONE)
+			if (m_owner && m_owner->m_levelHandler)
 			{
-				ResumeMusic();
+				PlayLevelMusic(m_owner->m_levelHandler->m_levelProperties);
 			}
 			else
 			{
-				PlayMusic(LEVEL_ONE);
+				StopMusic();
 			}
 			break;
 
-		case UIGameHandlerID::PAUSED_MENU:
-			PauseMusic();
-			break;
-
+		case UIGameHandlerID::PAUSED_MENU:		// PauseMusic();		break;
 		case UIGameHandlerID::LEVEL_COMPLETE:
-			StopMusic();
-			PlaySoundEffect(COMPLETE);
-			break;
-
 		case UIGameHandlerID::LEVEL_CRASH:
 			StopMusic();
-			PlaySoundEffect(CRASH);
 			break;
 
 		default:
@@ -177,4 +175,18 @@ void AudioHandler::ChangeSoundEffectVolume(float volumeAmount)
 	{
 		g_engine->m_audio->SetSoundPlaybackVolume(m_soundEffectPlayback, m_soundEffectVolume);
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AudioHandler::OnEvent_PlayerCrash()
+{
+	StopMusic();
+	PlaySoundEffect(CRASH);
+}
+
+//-----------------------------------------------------------------------------------------------
+void AudioHandler::OnEvent_PlayerComplete()
+{
+	StopMusic();
+	PlaySoundEffect(COMPLETE);
 }

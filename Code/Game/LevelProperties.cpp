@@ -12,6 +12,7 @@ LevelProperties::LevelProperties(XmlElement const& element)
 	m_source = ParseXmlAttribute(element, "source", "");
 	m_finishedPositionX = ParseXmlAttribute(element, "finishPositionX", 0.f);	
 	m_defaultStartSpeed = ParseXmlAttribute(element, "defaultStartSpeed", 1);
+	m_musicID = (MusicID)ParseXmlAttribute(element, "musicID", NO_MUSIC);
 	ParseObjects(element);
 }
 

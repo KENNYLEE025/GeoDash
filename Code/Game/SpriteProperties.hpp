@@ -15,6 +15,8 @@ enum SpriteMetaData
 	HAZARD,
 	PAD,
 	RING,
+	DECO,
+	SPEED,
 	LEVEL_COMPLETE
 };
 

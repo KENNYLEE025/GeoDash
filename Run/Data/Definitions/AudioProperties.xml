@@ -1,14 +1,17 @@
 <AudioProperties>
 	<!-- IN-GAME MUSIC -->
 	<MusicBGM>
-		<Music name="Menu" audioLocation="Data/Audio/menuLoop.mp3"/>		
+		<Music name="Menu"							audioLocation="Data/Audio/menuLoop.mp3"/>
+		<Music name="LevelMusic0"	musicID="0"		audioLocation="Data/Audio/0.mp3"/>
+		<Music name="LevelMusic1"	musicID="1"		audioLocation="Data/Audio/1.mp3"/>
+		<Music name="LevelMusic2"	musicID="2"		audioLocation="Data/Audio/2.mp3"/>
 	</MusicBGM>
 
 	<SoundFX>
 		<SFX name="Play"	audioLocation="Data/Audio/playSound_01.ogg"/>
 		<SFX name="Quit"	audioLocation="Data/Audio/quitSound_01.ogg"/>
 		<SFX name="Explode"	audioLocation="Data/Audio/explode_11.ogg"/>
-		
+
 		<!-- Due to not having animations for level complete state, just use the coin complete sfx -->
 		<SFX name="Win"		audioLocation="Data/Audio/highscoreGet02.ogg"/>
 	</SoundFX>

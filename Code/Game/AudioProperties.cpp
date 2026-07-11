@@ -21,31 +21,26 @@ AudioProperties::AudioProperties(XmlElement const& element, AudioType audioType)
 
 	if (audioType == MUSIC)
 	{
-		m_musicID = GetMusicIDByName(audioName);
+		if (audioName == "Menu")
+		{
+			m_musicID = MAIN_MENU_MUSIC;
+		}
+		else
+		{
+			m_musicID = (MusicID)ParseXmlAttribute(element, "musicID", NO_MUSIC);
+		}
 		GUARANTEE_OR_DIE(m_musicID != NO_MUSIC, Stringf("Unknown music name [%s]", audioName.c_str()));
 	}
 	else
 	{
 		m_sfxID = GetSFXIDByName(audioName);
-		GUARANTEE_OR_DIE(m_sfxID!= NO_MUSIC, Stringf("Unknown sound effect name [%s]", audioName.c_str()));
+		GUARANTEE_OR_DIE(m_sfxID!= NO_SFX, Stringf("Unknown sound effect name [%s]", audioName.c_str()));
 	}
 }
 
 //-----------------------------------------------------------------------------------------------
 AudioProperties::~AudioProperties()
 {
-}
-
-
-//-----------------------------------------------------------------------------------------------
-MusicID AudioProperties::GetMusicIDByName(std::string const& name)
-{
-	if (name == "Menu")		return MAIN_MENU;
-	if (name == "LevelOne")	return LEVEL_ONE;
-	if (name == "LevelTwo")	return LEVEL_TWO;
-	if (name == "LevelThree")	return LEVEL_THREE;
-
-	return NO_MUSIC;
 }
 
 //-----------------------------------------------------------------------------------------------

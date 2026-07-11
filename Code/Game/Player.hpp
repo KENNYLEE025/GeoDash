@@ -45,6 +45,7 @@ public:
 	void OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbox);
 	void OnEvent_RingOverlap(GDObject* ring);
 	void OnEvent_PadOverlap(GDObject* pad);
+	void OnEvent_SpeedPortalOverlap(GDObject* speedObject);
 
 	void Render() const;
 	void Render_CubeHitboxes() const;
@@ -92,8 +93,10 @@ public:
 	bool m_isRingInputBuffered			= false;
 
 	float m_physicsAccumulator = 0.f;
-	float m_currentHorizontalSpeed = SPEED_1X;
 	bool m_wasGroundedAtStartOfPhysicsStep = true;
+
+	float m_currentHorizontalSpeed = SPEED_1X;
+	float m_horizontalSpeedFactor = SPEED_1X;
 
 public:	// DEBUG
 	bool m_canToggleTextures = true;

@@ -2,6 +2,7 @@
 
 #include "Game/AudioProperties.hpp"
 #include "Game/Game.hpp"
+#include "Game/LevelProperties.hpp"
 #include "Game/UIGameHandlerID.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 
@@ -18,6 +19,7 @@ public:
 	void StartDefaultAudio();
 
 	void PlayMusic(MusicID musicID, bool restartMusic = false);
+	void PlayLevelMusic(LevelProperties const* levelProperties, bool restartMusic = false);
 	void StopMusic();
 
 	void PlaySoundEffect(SFX_ID soundEffectID);
@@ -30,6 +32,9 @@ public:
 
 	void ChangeMusicVolume(float volumeAmount = 1.f);
 	void ChangeSoundEffectVolume(float volumeAmount = 1.f);
+
+	void OnEvent_PlayerCrash();
+	void OnEvent_PlayerComplete();
 
 private:
 	Game* m_owner = nullptr;

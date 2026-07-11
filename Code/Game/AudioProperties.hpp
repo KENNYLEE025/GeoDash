@@ -5,15 +5,11 @@
 
 #include <map>
 
-//-----------------------------------------------------------------------------------------------
-enum MusicID
-{
-	NO_MUSIC = -1,
-	MAIN_MENU,
-	LEVEL_ONE,
-	LEVEL_TWO,
-	LEVEL_THREE
-};
+using MusicID = int;
+
+constexpr MusicID NO_MUSIC = -1;
+constexpr MusicID MAIN_MENU_MUSIC = -2;
+constexpr MusicID FIRST_LEVEL_MUSIC_ID = 0;
 
 //-----------------------------------------------------------------------------------------------
 enum SFX_ID
@@ -47,7 +43,6 @@ public:
 	static AudioProperties const* GetMusicDefinition(MusicID musicID);
 	static AudioProperties const* GetSoundEffectDefinition(SFX_ID soundEffectID);
 
-	static MusicID GetMusicIDByName(std::string const& name);
 	static SFX_ID GetSFXIDByName(std::string const& name);
 
 public:

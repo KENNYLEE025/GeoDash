@@ -54,7 +54,6 @@ SpriteMetaData SpriteProperties::ParseMetadata(int objectID)
 		case 2:
 		case 3:
 		case 4:
-		case 5:
 		case 6:
 		case 7:
 		case 40:
@@ -79,6 +78,9 @@ SpriteMetaData SpriteProperties::ParseMetadata(int objectID)
 		case 35:
 		case 67:
 			return PAD;
+
+		case 5:
+			return DECO;
 
 		default:
 			return NORMAL;

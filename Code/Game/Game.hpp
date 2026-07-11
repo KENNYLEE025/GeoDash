@@ -32,8 +32,6 @@ public:
 	void			CreatePlayer();
 	void			DeletePlayer();
 
-	void			CreateCustomModelsInBackground();
-
 	void			CreateObjects();
 	void			DeleteObjects();
 
@@ -57,6 +55,9 @@ public:
 	void			Update_LevelCrashState();
 	void			Update_OnEventGoToUIAction(UIAction action);
 	void			ChangeGameState(UIGameHandlerID gameStateID);
+	void			HandlePlayerCrashAudio();
+	void			HandleLevelCompleteAudio();
+
 
 	void			Render() const;
 	void			RenderUI() const;
@@ -90,7 +91,6 @@ public:
 	bool					m_canRenderGrid = false;
 	bool					m_canRenderDebugInfo = true;
 
-
 	OBJUtils					m_objUtils;
 	std::vector<VertexPCUTBN>	m_modelVerts;
 	std::vector<unsigned int>	m_modelIndexes;
@@ -98,5 +98,6 @@ public:
 
 private:
 	float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
-
+	bool m_hasHandledPlayerCrashAudio = false;
+	bool m_hasHandledLevelCompleteAudio = false;
 };

@@ -212,6 +212,12 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 			return;
 		}
 
+		if (spriteProperties->m_metaData == SPEED)
+		{
+			player->OnEvent_SpeedPortalOverlap(object);
+			didActivateJumpObjectThisStep = true;
+			continue;
+		}
 		if (spriteProperties->m_metaData == RING)
 		{
 			player->OnEvent_RingOverlap(object);
@@ -233,7 +239,6 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 				continue;
 			}
 			
-
 			player->OnEvent_CubePlatformCollision(playerHitbox, objectHitbox);
 			continue;
 		}

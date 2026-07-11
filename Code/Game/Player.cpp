@@ -87,7 +87,7 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 
 	if (m_canAutoScroll)
 	{
-		m_currentHorizontalSpeed = SPEED_1X;
+		m_currentHorizontalSpeed = m_horizontalSpeedFactor;
 	}
 	else
 	{
@@ -95,12 +95,12 @@ void Player::UpdateMovement_Input(float deltaSeconds)
 
 		if (g_engine->m_input->isKeyDown('A'))
 		{
-			m_currentHorizontalSpeed -= SPEED_1X;
+			m_currentHorizontalSpeed -= m_horizontalSpeedFactor;
 		}
 
 		if (g_engine->m_input->isKeyDown('D'))
 		{
-			m_currentHorizontalSpeed += SPEED_1X;
+			m_currentHorizontalSpeed += m_horizontalSpeedFactor;
 		}
 	}
 }
@@ -417,11 +417,36 @@ void Player::OnEvent_PadOverlap(GDObject* pad)
 }
 
 //-----------------------------------------------------------------------------------------------
+void Player::OnEvent_SpeedPortalOverlap(GDObject* speedObject)
+{
+	if (speedObject->m_objectID == 200)
+	{
+		m_horizontalSpeedFactor = SPEED_0_5X;
+	}
+	else if (speedObject->m_objectID == 201)
+	{
+		m_horizontalSpeedFactor = SPEED_1X;
+	}
+	else if (speedObject->m_objectID == 202)
+	{
+		m_horizontalSpeedFactor = SPEED_2X;
+	}
+	else if (speedObject->m_objectID == 203)
+	{
+		m_horizontalSpeedFactor = SPEED_3X;
+	}
+	else if (speedObject->m_objectID == 1334) 
+	{
+		m_horizontalSpeedFactor = SPEED_4X;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void Player::Render() const
 {
 	if (m_canToggleTextures)	Render_CubeTexture();
 	if (m_canToggleHitboxes)	Render_CubeHitboxes();
-	Render_CubeUpdateBoxes();
+	// Render_CubeUpdateBoxes();
 	RenderUI();
 }
 
