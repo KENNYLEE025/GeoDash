@@ -31,31 +31,6 @@ AABB2 GetWorldHitboxCoordsFromSprite(AABB2 spriteHitbox, Vec2 position)
 	return AABB2(adjustedMins, adjustedMaxs);
 }
 
-//-----------------------------------------------------------------------------------------------
-AABB2 GetRotatedWorldAABBFromLocalBox(Vec2 const& worldCenter, AABB2 const& localBox, float rotationDegrees)
-{
-	Vec2 localBottomLeft = Vec2(localBox.m_mins.x, localBox.m_mins.y);
-	Vec2 localBottomRight = Vec2(localBox.m_maxs.x, localBox.m_mins.y);
-	Vec2 localTopRight = Vec2(localBox.m_maxs.x, localBox.m_maxs.y);
-	Vec2 localTopLeft = Vec2(localBox.m_mins.x, localBox.m_maxs.y);
-
-	localBottomLeft = RotateLocalPointAroundCenter90(localBottomLeft, rotationDegrees);
-	localBottomRight = RotateLocalPointAroundCenter90(localBottomRight, rotationDegrees);
-	localTopRight = RotateLocalPointAroundCenter90(localTopRight, rotationDegrees);
-	localTopLeft = RotateLocalPointAroundCenter90(localTopLeft, rotationDegrees);
-
-	Vec2 worldBottomLeft = worldCenter + Vec2((localBottomLeft.x - 0.5f) * GD_UNITS_PER_TILE, (localBottomLeft.y - 0.5f) * GD_UNITS_PER_TILE);
-	Vec2 worldBottomRight = worldCenter + Vec2((localBottomRight.x - 0.5f) * GD_UNITS_PER_TILE, (localBottomRight.y - 0.5f) * GD_UNITS_PER_TILE);
-	Vec2 worldTopRight = worldCenter + Vec2((localTopRight.x - 0.5f) * GD_UNITS_PER_TILE, (localTopRight.y - 0.5f) * GD_UNITS_PER_TILE);
-	Vec2 worldTopLeft = worldCenter + Vec2((localTopLeft.x - 0.5f) * GD_UNITS_PER_TILE, (localTopLeft.y - 0.5f) * GD_UNITS_PER_TILE);
-
-	float minsX = GetMin(GetMin(worldBottomLeft.x, worldBottomRight.x), GetMin(worldTopRight.x, worldTopLeft.x));
-	float minsY = GetMin(GetMin(worldBottomLeft.y, worldBottomRight.y), GetMin(worldTopRight.y, worldTopLeft.y));
-	float maxsX = GetMax(GetMax(worldBottomLeft.x, worldBottomRight.x), GetMax(worldTopRight.x, worldTopLeft.x));
-	float maxsY = GetMax(GetMax(worldBottomLeft.y, worldBottomRight.y), GetMax(worldTopRight.y, worldTopLeft.y));
-
-	return AABB2(Vec2(minsX, minsY), Vec2(maxsX, maxsY));
-}
 
 //-----------------------------------------------------------------------------------------------
 float GetNormalizedRotation90(float rotationDegrees)
@@ -84,26 +59,77 @@ Vec2 RotateLocalPointAroundCenter90(Vec2 const& localPoint, float rotationDegree
 {
 	float rotation = GetNormalizedRotation90(rotationDegrees);
 
-	// Sprite XML local space is 0..1, where 0.5,0.5 is the center.
 	Vec2 localCenter = Vec2(0.5f, 0.5f);
-	Vec2 displacement = localPoint - localCenter;
+	Vec2 offset = localPoint - localCenter;
 
-	if (rotation == 0.f)
+	if (AbsValue(rotation - 0.f) <= EPSILON)
 	{
-		return localCenter + displacement;
+		return localCenter + offset;
 	}
-	if (rotation == 90.f)
+
+	if (AbsValue(rotation - 90.f) <= EPSILON)
 	{
-		return localCenter + Vec2(-displacement.y, displacement.x);
+		return localCenter + Vec2(offset.y, -offset.x);
 	}
-	if (rotation == 180.f)
+
+	if (AbsValue(rotation - 180.f) <= EPSILON)
 	{
-		return localCenter + Vec2(-displacement.x, -displacement.y);
+		return localCenter + Vec2(-offset.x, -offset.y);
 	}
-	if (rotation == 270.f)
+
+	if (AbsValue(rotation - 270.f) <= EPSILON)
 	{
-		return localCenter + Vec2(displacement.y, -displacement.x);
+		return localCenter + Vec2(-offset.y, offset.x);
 	}
 
 	return localPoint;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 FlipLocalPointAroundCenter(Vec2 const& localPoint, bool flipX, bool flipY)
+{
+	Vec2 flippedPoint = localPoint;
+
+	if (flipX)
+	{
+		flippedPoint.x = 1.f - flippedPoint.x;
+	}
+
+	if (flipY)
+	{
+		flippedPoint.y = 1.f - flippedPoint.y;
+	}
+
+	return flippedPoint;
+}
+
+//-----------------------------------------------------------------------------------------------
+AABB2 GetTransformedWorldAABBFromLocalBox(Vec2 const& worldCenter, AABB2 const& localBox, float rotationDegrees, bool flipX, bool flipY)
+{
+	Vec2 localBottomLeft = Vec2(localBox.m_mins.x, localBox.m_mins.y);
+	Vec2 localBottomRight = Vec2(localBox.m_maxs.x, localBox.m_mins.y);
+	Vec2 localTopRight = Vec2(localBox.m_maxs.x, localBox.m_maxs.y);
+	Vec2 localTopLeft = Vec2(localBox.m_mins.x, localBox.m_maxs.y);
+
+	localBottomLeft = FlipLocalPointAroundCenter(localBottomLeft, flipX, flipY);
+	localBottomRight = FlipLocalPointAroundCenter(localBottomRight, flipX, flipY);
+	localTopRight = FlipLocalPointAroundCenter(localTopRight, flipX, flipY);
+	localTopLeft = FlipLocalPointAroundCenter(localTopLeft, flipX, flipY);
+
+	localBottomLeft = RotateLocalPointAroundCenter90(localBottomLeft, rotationDegrees);
+	localBottomRight = RotateLocalPointAroundCenter90(localBottomRight, rotationDegrees);
+	localTopRight = RotateLocalPointAroundCenter90(localTopRight, rotationDegrees);
+	localTopLeft = RotateLocalPointAroundCenter90(localTopLeft, rotationDegrees);
+
+	Vec2 worldBottomLeft = worldCenter + Vec2((localBottomLeft.x - 0.5f) * GD_UNITS_PER_TILE, (localBottomLeft.y - 0.5f) * GD_UNITS_PER_TILE);
+	Vec2 worldBottomRight = worldCenter + Vec2((localBottomRight.x - 0.5f) * GD_UNITS_PER_TILE, (localBottomRight.y - 0.5f) * GD_UNITS_PER_TILE);
+	Vec2 worldTopRight = worldCenter + Vec2((localTopRight.x - 0.5f) * GD_UNITS_PER_TILE, (localTopRight.y - 0.5f) * GD_UNITS_PER_TILE);
+	Vec2 worldTopLeft = worldCenter + Vec2((localTopLeft.x - 0.5f) * GD_UNITS_PER_TILE, (localTopLeft.y - 0.5f) * GD_UNITS_PER_TILE);
+
+	float minsX = GetMin(GetMin(worldBottomLeft.x, worldBottomRight.x), GetMin(worldTopRight.x, worldTopLeft.x));
+	float minsY = GetMin(GetMin(worldBottomLeft.y, worldBottomRight.y), GetMin(worldTopRight.y, worldTopLeft.y));
+	float maxsX = GetMax(GetMax(worldBottomLeft.x, worldBottomRight.x), GetMax(worldTopRight.x, worldTopLeft.x));
+	float maxsY = GetMax(GetMax(worldBottomLeft.y, worldBottomRight.y), GetMax(worldTopRight.y, worldTopLeft.y));
+
+	return AABB2(Vec2(minsX, minsY), Vec2(maxsX, maxsY));
 }

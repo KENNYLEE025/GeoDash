@@ -88,7 +88,7 @@ void Game::CreateObjects()
 {
 	DeleteObjects();
 
-	std::string levelName = "BaseAfterBase.gmd";		// "Level3.gmd"
+	std::string levelName = "CantLetGo.gmd";		// "Level3.gmd"
 	LevelProperties* levelProperties = LevelProperties::GetByLevelName(levelName);
 	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
 

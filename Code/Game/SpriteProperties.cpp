@@ -66,6 +66,7 @@ SpriteMetaData SpriteProperties::ParseMetadata(int objectID)
 
 		// HAZARD
 		case 8:
+		case 39:
 		case 216:
 			return HAZARD;
 

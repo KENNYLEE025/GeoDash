@@ -3,6 +3,7 @@
 #include "Game/GameUtils.hpp"
 #include "Game/PlayerProperties.hpp"
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/SimpleTriangleFont.hpp"
@@ -55,6 +56,9 @@ void Player::ResetPlayerPosition()
 void Player::Update(float deltaSeconds)
 {
 	m_playerTimer += deltaSeconds;
+
+	UpdateJumpInput();
+
 	LevelProperties* levelProperty = m_owner->m_levelHandler->m_levelProperties;
 
 	if (m_cubeCurrentPosition.x > levelProperty->m_finishedPositionX)
@@ -79,34 +83,27 @@ void Player::Update(float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void Player::UpdateMovement_Input(float deltaSeconds)
 {
+	UNUSED(deltaSeconds);
+
 	if (m_canAutoScroll)
 	{
-		m_cameraPosition.x += SPEED_1X * deltaSeconds;
+		m_currentHorizontalSpeed = SPEED_1X;
 	}
 	else
 	{
+		m_currentHorizontalSpeed = 0.f;
+
 		if (g_engine->m_input->isKeyDown('A'))
 		{
-			m_cameraPosition.x -= SPEED_1X * deltaSeconds;
+			m_currentHorizontalSpeed -= SPEED_1X;
 		}
+
 		if (g_engine->m_input->isKeyDown('D'))
 		{
-			m_cameraPosition.x += SPEED_1X * deltaSeconds;
+			m_currentHorizontalSpeed += SPEED_1X;
 		}
 	}
-	
-	if ((g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON) || g_engine->m_input->isKeyDown(KEYCODE_UPARROW)) && m_isGrounded)
-	{
-		m_cubeVelocity.y = m_isGravityReversed ? -PLAYER_DEFAULT_JUMP_FORCE : PLAYER_DEFAULT_JUMP_FORCE;
- 		m_isGrounded = false;
-	}
-
-	m_cubePreviousPosition = m_cubeCurrentPosition;
-	m_cubeCurrentPosition = Vec2(m_cameraPosition.x, m_cubeCurrentPosition.y);
-
-	m_orientedHitbox.m_center = m_cubeCurrentPosition;
 }
-
 //-----------------------------------------------------------------------------------------------
 void Player::Update_PlayerVisuals()
 {
@@ -155,61 +152,113 @@ void Player::UpdateMovement_Camera()
 }
 
 //-----------------------------------------------------------------------------------------------
-void Player::UpdateMovement_Physics(float deltaSeconds)
+void Player::UpdateMovement_PhysicsFixedTimestep(float fixedDeltaSeconds)
 {
-	Vec2 normalizedGravityAcceleration = Vec2::ZERO; 
-	if (!m_isGravityReversed) 
-	{ 
-		normalizedGravityAcceleration.y = -1.f; 
-	} 
-	else
-	{
-		normalizedGravityAcceleration.y = 1.f; 
-	}
-	
+	m_physicsStepIndex++;
+	m_wasGroundedAtStartOfPhysicsStep = m_isGrounded;
+	m_cubePreviousPosition = m_cubeCurrentPosition;
+	m_cameraPosition.x += m_currentHorizontalSpeed * fixedDeltaSeconds;
+	m_cubeCurrentPosition.x = m_cameraPosition.x;
+
+	TryStartGroundJump();
+
+	float gravityDirection = m_isGravityReversed ? 1.f : -1.f;
+
 	Vec2 iBasis = m_orientedHitbox.m_iBasisNormal;
 	float iBasisAngle = Atan2Degrees(iBasis.y, iBasis.x);
-	
-	if (!m_isGrounded) 
-	{ 
-		// Red hitbox
-		m_cubeVelocity += normalizedGravityAcceleration * PLAYER_GRAVITY_ACCELERATION * deltaSeconds;
-		
-		if (m_cubeVelocity.y < MAX_PLAYER_Y_SPEED && m_isGravityReversed)
-		{
-			m_cubeVelocity.y = MAX_PLAYER_Y_SPEED;
-		}
-		
-		m_cubeCurrentPosition += m_cubeVelocity * deltaSeconds; 
 
-		// Yellow + Cosmetic Hitbox
+	if (!m_isGrounded)
+	{
+		m_cubeVelocity.y += gravityDirection * PLAYER_GRAVITY_ACCELERATION * fixedDeltaSeconds;
+		float maxFallSpeedMagnitude = -MAX_PLAYER_Y_SPEED;
+
 		if (!m_isGravityReversed)
 		{
-			iBasisAngle -= CUBE_ANGULAR_VELOCITY * deltaSeconds;
+			if (m_cubeVelocity.y < -maxFallSpeedMagnitude)
+			{
+				m_cubeVelocity.y = -maxFallSpeedMagnitude;
+			}
 		}
 		else
 		{
-			iBasisAngle += CUBE_ANGULAR_VELOCITY * deltaSeconds;
+			if (m_cubeVelocity.y > maxFallSpeedMagnitude)
+			{
+				m_cubeVelocity.y = maxFallSpeedMagnitude;
+			}
 		}
-		m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(iBasisAngle, 1.f);
-	} 
+
+		m_cubeCurrentPosition.y += m_cubeVelocity.y * fixedDeltaSeconds;
+
+		UpdateMovement_PlayerAirborneRotation(iBasisAngle, fixedDeltaSeconds);
+	}
 	else
 	{
-		float targetAngle = CalculateNearestQuadrantDegrees(iBasisAngle);
-		float angleDiff = GetShortestAngularDispDegrees(iBasisAngle, targetAngle);
-		float maxTurnThisFrame = CUBE_ANGULAR_VELOCITY * deltaSeconds;
-		float turnThisFrame = GetClamped(angleDiff, -maxTurnThisFrame, maxTurnThisFrame);
-		float newAngle = iBasisAngle + turnThisFrame;
-
-		if (AbsValue(angleDiff) <= maxTurnThisFrame)
-		{
-			newAngle = targetAngle;
-		}
-
-		m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(newAngle, 1.f);
+		UpdateMovement_PlayerGroundedRotation(iBasisAngle, fixedDeltaSeconds);
 	}
-	
-	// Ground check to only ground the player when they are falling into the ground (nonzero velocity resets to zero)
+
+	ResolveGroundCollision();
+
+	m_orientedHitbox.m_center = m_cubeCurrentPosition;
+}
+
+void Player::UpdateMovement_Physics(float deltaSeconds)
+{
+	int maxPhysicsStepsPerFrame = 16;
+	float maxAccumulatedTime = FIXED_PHYSICS_TIMESTEP * maxPhysicsStepsPerFrame;
+
+	m_physicsAccumulator += deltaSeconds;
+	m_physicsAccumulator = GetClamped(m_physicsAccumulator, 0.f, maxAccumulatedTime);
+
+	int numPhysicsSteps = 0;
+
+	while (m_physicsAccumulator >= FIXED_PHYSICS_TIMESTEP && numPhysicsSteps < maxPhysicsStepsPerFrame)
+	{
+		UpdateMovement_PhysicsFixedTimestep(FIXED_PHYSICS_TIMESTEP);
+
+		// Check platforms, pads, rings, and hazards after this exact movement step.
+		m_owner->m_levelHandler->CheckPlayerCollision(this);
+		m_physicsAccumulator -= FIXED_PHYSICS_TIMESTEP;
+		numPhysicsSteps++;
+
+		if (!m_isAlive || m_isLevelComplete)		break;
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+void Player::UpdateMovement_PlayerAirborneRotation(float iBasisAngle, float deltaSeconds)
+{
+	if (!m_isGravityReversed)
+	{
+		iBasisAngle -= CUBE_ANGULAR_VELOCITY * deltaSeconds;
+	}
+	else
+	{
+		iBasisAngle += CUBE_ANGULAR_VELOCITY * deltaSeconds;
+	}
+
+	m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(iBasisAngle, 1.f);
+}
+
+//------------------------------------------------------------------------------------------------
+void Player::UpdateMovement_PlayerGroundedRotation(float iBasisAngle, float deltaSeconds)
+{
+	float targetAngle = CalculateNearestQuadrantDegrees(iBasisAngle);
+	float angleDiff = GetShortestAngularDispDegrees(iBasisAngle, targetAngle);
+	float maxTurnThisFrame = CUBE_ANGULAR_VELOCITY * deltaSeconds;
+	float turnThisFrame = GetClamped(angleDiff, -maxTurnThisFrame, maxTurnThisFrame);
+	float newAngle = iBasisAngle + turnThisFrame;
+
+	if (AbsValue(angleDiff) <= maxTurnThisFrame)
+	{
+		newAngle = targetAngle;
+	}
+
+	m_orientedHitbox.m_iBasisNormal = Vec2::MakeFromPolarDegrees(newAngle, 1.f);
+}
+
+//------------------------------------------------------------------------------------------------
+void Player::ResolveGroundCollision()
+{
 	if (!m_isGravityReversed)
 	{
 		if (m_cubeCurrentPosition.y <= 15.f)
@@ -220,6 +269,7 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 			{
 				m_cubeVelocity.y = 0.f;
 				m_isGrounded = true;
+				TryStartGroundJump();
 			}
 			else
 			{
@@ -235,7 +285,6 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 	{
 		m_isGrounded = false;
 	}
-
 }
 
 //------------------------------------------------------------------------------------------------
@@ -256,8 +305,6 @@ void Player::Update_OnEventCrashed(float deltaSeconds)
 void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbox)
 {
 	AABB2 previousPlayerHitbox = GetPlayerRegularBoundsFromPosition(m_cubePreviousPosition);
-	AABB2 previousPlatformCollisionHitbox = GetPlayerPlatformBoundsFromPosition(m_cubePreviousPosition);
-
 	AABB2 currentPlatformCollisionHitbox = GetPlayerPlatformBoundsFromPosition(m_cubeCurrentPosition);
 	
 	float currentPlayerTop = playerHitbox.m_maxs.y;
@@ -271,21 +318,26 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 
 	float playerHalfHitboxY = (playerHitbox.m_maxs.y - playerHitbox.m_mins.y) * 0.5f;
 
-	float playerToGroundTolerance = 1.0f;
+	float playerToGroundTolerance = 0.25f;
 
 	if (!m_isGravityReversed)
 	{
-		bool didCrossPlatformTop = previousPlayerBottom >= platformTop && currentPlayerBottom <= platformTop;
+		bool didCrossPlatformTop = previousPlayerBottom >= platformTop
+								&& currentPlayerBottom <= platformTop
+								&& m_cubeVelocity.y <= 0.f;
 		
-		//Is the player’s top side close enough to the underside of the platform, and is the player moving upward into it or staying still?
-		bool isRestingOnPlatformTop = AbsValue(currentPlayerBottom - platformTop) <= playerToGroundTolerance && m_cubeVelocity.y <= 0.f;
+		bool isMaintainingPlatformSupport = m_wasGroundedAtStartOfPhysicsStep
+										 && AbsValue(currentPlayerBottom - platformTop)
+										 <= playerToGroundTolerance
+										 && m_cubeVelocity.y <= 0.f;
 
-		if (didCrossPlatformTop || isRestingOnPlatformTop)
+		if (didCrossPlatformTop || isMaintainingPlatformSupport)
 		{
 			m_cubeCurrentPosition.y = platformTop + playerHalfHitboxY;
 			m_orientedHitbox.m_center = m_cubeCurrentPosition;
 			m_cubeVelocity.y = 0.f;
 			m_isGrounded = true;
+			TryStartGroundJump();
 			return;
 		}
 	}
@@ -293,17 +345,22 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 	// --- Landing on the ceiling/platform bottom (gravity: up)
 	if (m_isGravityReversed)
 	{
-		bool didCrossPlatformBottom = previousPlayerTop <= platformBottom && currentPlayerTop >= platformBottom;
+		bool didCrossPlatformBottom = previousPlayerTop <= platformBottom 
+									&& currentPlayerTop >= platformBottom 
+									&& m_cubeVelocity.y >= 0.f;
 		
-		//Is the player’s bottom side close enough to the top side of the platform, and is the player moving downward into it or staying still?
-		bool isRestingOnPlatformBottom = AbsValue(currentPlayerTop - platformBottom) <= playerToGroundTolerance && m_cubeVelocity.y >= 0.f;
+		bool isMaintainingCeilingSupport = m_wasGroundedAtStartOfPhysicsStep
+										&& AbsValue(currentPlayerTop - platformBottom)
+										<= playerToGroundTolerance
+										&& m_cubeVelocity.y >= 0.f;
 
-		if (didCrossPlatformBottom || isRestingOnPlatformBottom)
+		if (didCrossPlatformBottom || isMaintainingCeilingSupport)
 		{
 			m_cubeCurrentPosition.y = platformBottom - playerHalfHitboxY;
 			m_orientedHitbox.m_center = m_cubeCurrentPosition;
 			m_cubeVelocity.y = 0.f;
 			m_isGrounded = true;
+			TryStartGroundJump();
 			return;
 		}
 	}
@@ -318,17 +375,27 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 //-----------------------------------------------------------------------------------------------
 void Player::OnEvent_RingOverlap(GDObject* ring)
 {
-	if (!g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))	return;
+	if (!ring)							return;
+	if (ring->m_canNoLongerActivate)	return;
+	if (!TryConsumeBufferedRingInput())	return;
 
-	if (ring->m_objectID == 36)
+	if (ring->m_objectID == 36)		// Yellow ring
 	{
 		m_cubeVelocity.y = m_isGravityReversed ? -YELLOW_RING_JUMP_FORCE : YELLOW_RING_JUMP_FORCE;
+		m_isGrounded = false;
 	}
-	if (ring->m_objectID == 84)
+	else if (ring->m_objectID == 84)	// Blue ring
 	{
+		
 		m_cubeVelocity.y = m_isGravityReversed ? -BLUE_RING_JUMP_FORCE : BLUE_RING_JUMP_FORCE;
 		m_isGravityReversed = !m_isGravityReversed;
-	}	
+		m_isGrounded = false;
+	}
+	else		// Unknown ring type; do not consume the object.
+	{
+		return;
+	}
+
 	ring->m_canNoLongerActivate = true;
 }
 
@@ -354,6 +421,7 @@ void Player::Render() const
 {
 	if (m_canToggleTextures)	Render_CubeTexture();
 	if (m_canToggleHitboxes)	Render_CubeHitboxes();
+	Render_CubeUpdateBoxes();
 	RenderUI();
 }
 
@@ -393,6 +461,24 @@ void Player::Render_CubeHitboxes() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void Player::Render_CubeUpdateBoxes() const
+{
+	float updateMinX = m_cubeCurrentPosition.x - 50.f;
+	float updateMaxX = m_cubeCurrentPosition.x + 50.f;
+	float updateMinY = m_cubeCurrentPosition.y - 50.f;
+	float updateMaxY = m_cubeCurrentPosition.y + 50.f;
+	AABB2 updateHitbox = AABB2(updateMinX, updateMinY, updateMaxX, updateMaxY);
+	std::vector<Vertex> verts;
+
+	AddVertsForAABB2D(verts, updateHitbox, Rgba8::LIME); 
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
+	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+	
+}
+
+//-----------------------------------------------------------------------------------------------
 float Player::CalculateNearestQuadrantDegrees(float degrees)
 {
 	float normalizedDegrees = degrees;
@@ -419,4 +505,60 @@ float Player::CalculateNearestQuadrantDegrees(float degrees)
 		return 180.f;
 	}
 	return 270.f;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Player::IsJumpInputDown() const
+{
+	return g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON) || g_engine->m_input->isKeyDown(KEYCODE_UPARROW);
+}
+
+//-----------------------------------------------------------------------------------------------
+void Player::UpdateJumpInput()
+{
+	m_wasJumpInputDownLastFrame = m_isJumpInputDown;
+	m_isJumpInputDown = IsJumpInputDown();
+
+	bool wasJumpInputJustPressed = m_isJumpInputDown && !m_wasJumpInputDownLastFrame;
+	bool wasJumpInputJustReleased = !m_isJumpInputDown && m_wasJumpInputDownLastFrame;
+
+	if (wasJumpInputJustPressed)
+	{
+		m_isRingInputBuffered = true;
+	}
+
+	if (wasJumpInputJustReleased)
+	{
+		m_isRingInputBuffered = false;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Player::TryStartGroundJump()
+{
+	if (!m_isGrounded)	return false;
+	if (!m_isJumpInputDown)	return false;
+
+	int airborneSteps = m_physicsStepIndex - m_lastJumpPhysicsStep;
+	float tilePhase = fmodf(m_cubeCurrentPosition.x, TILE_TO_GD_UNITS);
+
+	m_cubeVelocity.y = m_isGravityReversed ? -PLAYER_DEFAULT_JUMP_FORCE : PLAYER_DEFAULT_JUMP_FORCE;
+	m_isGrounded = false;
+	m_isRingInputBuffered = false;
+
+	m_lastJumpPhysicsStep = m_physicsStepIndex;
+
+	g_engine->m_console->AddLine(Stringf("JUMP step=%d x=%.3f phase=%.3f previousAirSteps=%d", m_physicsStepIndex, m_cubeCurrentPosition.x, tilePhase, airborneSteps), Rgba8::CYAN);
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Player::TryConsumeBufferedRingInput()
+{
+	if (!m_isJumpInputDown)	return false;
+	if (!m_isRingInputBuffered)	return false;
+
+	m_isRingInputBuffered = false;
+	return true;
 }

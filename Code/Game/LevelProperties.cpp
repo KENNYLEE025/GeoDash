@@ -36,7 +36,13 @@ void LevelProperties::ParseObjects(XmlElement const& element)
 		float objectGDLocationX = ParseXmlAttribute(*objectElement, "positionX", -30.f);
 		float objectGDLocationY = ParseXmlAttribute(*objectElement, "positionY", -30.f);
 		float rotation = ParseXmlAttribute(*objectElement, "rotation", 0.f);
-		m_gdObjects.push_back(new GDObject(objectID, Vec2(objectGDLocationX, objectGDLocationY), rotation));
+		int flipXValue = ParseXmlAttribute(*objectElement, "flipX", 0);
+		int flipYValue = ParseXmlAttribute(*objectElement, "flipY", 0);
+
+		bool flipX = flipXValue == 1 ? true : false;
+		bool flipY = flipYValue == 1 ? true : false;
+
+		m_gdObjects.push_back(new GDObject(objectID, Vec2(objectGDLocationX, objectGDLocationY), rotation, flipX, flipY));
 		objectElement = objectElement->NextSiblingElement("Object");
 	}
 }

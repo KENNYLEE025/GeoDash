@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Game.hpp"
+#include "Game/PlayerProperties.hpp"
 #include "Game/SpriteProperties.hpp"
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Vec2.hpp"
@@ -26,9 +27,20 @@ public:
 	void UpdateMovement_Input(float deltaSeconds);
 	void Update_PlayerVisuals();
 	void UpdateMovement_Camera();
+	void UpdateMovement_PhysicsFixedTimestep(float deltaSeconds);
 	void UpdateMovement_Physics(float deltaSeconds);
+	void UpdateMovement_PlayerAirborneRotation(float iBasisAngle, float deltaSeconds);
+	void UpdateMovement_PlayerGroundedRotation(float iBasisAngle, float deltaSeconds);
+
+	void ResolveGroundCollision();
+
 	void Update_LevelProgression();
 	void Update_OnEventCrashed(float deltaSeconds);
+
+	bool TryStartGroundJump();
+	bool TryConsumeBufferedRingInput();
+	bool IsJumpInputDown() const;
+	void UpdateJumpInput();
 
 	void OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbox);
 	void OnEvent_RingOverlap(GDObject* ring);
@@ -36,6 +48,7 @@ public:
 
 	void Render() const;
 	void Render_CubeHitboxes() const;
+	void Render_CubeUpdateBoxes() const;
 	void RenderUI() const;
 
 	void Render_CubeTexture() const;
@@ -74,10 +87,20 @@ public:
 
 	float m_playerProgressPercentage = 0.f;
 
+	bool m_isJumpInputDown				= false;
+	bool m_wasJumpInputDownLastFrame	= false;
+	bool m_isRingInputBuffered			= false;
+
+	float m_physicsAccumulator = 0.f;
+	float m_currentHorizontalSpeed = SPEED_1X;
+	bool m_wasGroundedAtStartOfPhysicsStep = true;
+
 public:	// DEBUG
 	bool m_canToggleTextures = true;
 	bool m_canToggleHitboxes = false;
 
 	bool m_canAutoScroll = true;
 
+	int m_physicsStepIndex = 0;
+	int m_lastJumpPhysicsStep = 0;
 };

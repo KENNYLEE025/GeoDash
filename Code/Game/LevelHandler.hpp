@@ -34,9 +34,11 @@ public:
 	void CheckPlayerCollision(Player* player);
 
 	Vec2 ConvertLocalPointToWorld(Vec2 const& worldCenter, Vec2 const& localPoint) const;
-	void AddVertsForRotatedTextureBox90(std::vector<Vertex>& verts, GDObject const& object, SpriteProperties const& spriteProperties) const;
+	void AddVertsForTransformedTextureBox90(std::vector<Vertex>& verts, GDObject const& object, SpriteProperties const& spriteProperties) const;
 
-	FloatRange GetPlayerUpdateBounds(Player* player) const;
+	FloatRange GetPlayerUpdateBoundsX(Player* player) const;
+	FloatRange GetPlayerUpdateBoundsY(Player* player) const;
+	FloatRange GetPlayerRenderBounds(Player* player) const;
 
 public:
 	Game* m_owner = nullptr;

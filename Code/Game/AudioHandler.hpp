@@ -7,29 +7,37 @@
 
 class Game;
 
+//-----------------------------------------------------------------------------------------------
 class AudioHandler
 {
 public:
 	AudioHandler() = default;
-	AudioHandler(Game* owner, AudioProperties* audioProperties);
+	AudioHandler(Game* owner);
 	~AudioHandler();
 
 	void StartDefaultAudio();
 
+	void PlayMusic(MusicID musicID, bool restartMusic = false);
+	void StopMusic();
+
+	void PlaySoundEffect(SFX_ID soundEffectID);
+
 	void PauseMusic();
 	void ResumeMusic();
 
-	void ChangeAudioState(UIGameHandlerID id);
-	
+	void ChangeAudioState(UIGameHandlerID gameStateID);
 	void ResetAllAudio();
+
 	void ChangeMusicVolume(float volumeAmount = 1.f);
 	void ChangeSoundEffectVolume(float volumeAmount = 1.f);
 
 private:
 	Game* m_owner = nullptr;
-	AudioProperties* m_audioProperties = nullptr;
 	
-	float m_soundVolume = 1.f;
+	float m_musicVolume = 1.f;
+	float m_soundEffectVolume = 1.f;
+
+	MusicID m_currentMusicID = NO_MUSIC;
 
 	SoundPlaybackID m_musicPlayback = MISSING_SOUND_ID;
 	SoundPlaybackID m_soundEffectPlayback = MISSING_SOUND_ID;

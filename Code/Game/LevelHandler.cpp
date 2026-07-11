@@ -47,12 +47,29 @@ void LevelHandler::Render() const
 void LevelHandler::RenderObjects() const
 {
 	if (!m_levelProperties)	return;
+	Player const* player = m_owner->m_player;
+	if (!player)	return;
+	
+	FloatRange floatRange = GetPlayerRenderBounds(m_owner->m_player);
 
-	FloatRange floatRange = GetPlayerUpdateBounds(m_owner->m_player);
+	float renderMinX = player->m_cubeCurrentPosition.x - 500.f;
+	float renderMaxX = player->m_cubeCurrentPosition.x + 500.f;
 
 	for (GDObject const* object : m_levelProperties->m_gdObjects)
 	{
-		if (!floatRange.IsOnRange(object->m_gdPosition.x)) continue;
+		if (!object)	continue;
+		float objectX = object->m_gdPosition.x;
+
+		if (objectX < renderMinX)
+		{
+			continue;
+		}
+
+		// Only valid when m_gdObjects is sorted by X.
+		if (objectX > renderMaxX)
+		{
+			continue;
+		}
 
 		std::vector<Vertex> verts;
 		Texture* texture = nullptr;
@@ -62,7 +79,7 @@ void LevelHandler::RenderObjects() const
 		if (!spriteProperties)	continue;
 
 		texture = spriteProperties->m_texture;
-		AddVertsForRotatedTextureBox90(verts, *object, *spriteProperties);
+		AddVertsForTransformedTextureBox90(verts, *object, *spriteProperties);
 
 		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 		g_engine->m_renderer->BindTexture(texture);
@@ -74,12 +91,23 @@ void LevelHandler::RenderObjects() const
 void LevelHandler::RenderObjects_DebugHitboxes() const
 {
 	if (!m_levelProperties)	return;
+	
+	Player const* player = m_owner->m_player;
+	if (!player)	return;
+
+	float renderMinX = player->m_cubeCurrentPosition.x - 500.f;
+	float renderMaxX = player->m_cubeCurrentPosition.x + 500.f;
 
 	std::vector<Vertex> verts;
+	verts.reserve(512);
 
 	for (GDObject const* object : m_levelProperties->m_gdObjects)
 	{
 		if (!object)	continue;
+		float objectX = object->m_gdPosition.x;
+
+		if (objectX < renderMinX)	continue;
+		if (objectX > renderMaxX)	continue;
 
 		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
 		if (!spriteProperties)	continue;
@@ -106,13 +134,13 @@ AABB2 LevelHandler::GetObjectTextureCoords(Vec2 const& worldCenter, SpriteProper
 //-----------------------------------------------------------------------------------------------
 AABB2 LevelHandler::GetWorldHitbox(GDObject const& object, SpriteProperties const& spriteProperties) const
 {
-	return GetRotatedWorldAABBFromLocalBox(object.m_gdPosition, spriteProperties.m_spriteLocalHitbox, object.m_rotation);
+	return GetTransformedWorldAABBFromLocalBox(object.m_gdPosition, spriteProperties.m_spriteLocalHitbox, object.m_rotation, object.m_flipX, object.m_flipY);
 }
 
 //-----------------------------------------------------------------------------------------------
 AABB2 LevelHandler::GetWorldCosmeticBox(GDObject const& object, SpriteProperties const& spriteProperties) const
 {
-	return GetRotatedWorldAABBFromLocalBox(object.m_gdPosition, spriteProperties.m_textureCosmeticBox, object.m_rotation);
+	return GetTransformedWorldAABBFromLocalBox(object.m_gdPosition, spriteProperties.m_textureCosmeticBox, object.m_rotation, object.m_flipX, object.m_flipY);
 
 }
 
@@ -123,18 +151,43 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 	if (!m_levelProperties) return;
 	if (!player->m_isAlive) return;
 
-	
-	FloatRange floatRange = GetPlayerUpdateBounds(player);
-	
+	float playerMinX = GetMin(player->m_cubePreviousPosition.x, player->m_cubeCurrentPosition.x);
+	float playerMaxX = GetMax(player->m_cubePreviousPosition.x, player->m_cubeCurrentPosition.x);
+	float playerMinY = GetMin(player->m_cubePreviousPosition.y, player->m_cubeCurrentPosition.y);
+	float playerMaxY = GetMax(player->m_cubePreviousPosition.y, player->m_cubeCurrentPosition.y);
+
+	float updatePadding = 50.f;
+
+	float updateMinX = playerMinX - updatePadding;
+	float updateMaxX = playerMaxX + updatePadding;
+	float updateMinY = playerMinY - updatePadding;
+	float updateMaxY = playerMaxY + updatePadding;
 
 	AABB2 playerHitbox = GetPlayerRegularBoundsFromPosition(player->m_cubeCurrentPosition);
-	bool didActivateJumpObjectThisFrame = false;
-
+	bool didActivateJumpObjectThisStep = false;
 	for (GDObject* object : m_levelProperties->m_gdObjects)
 	{
 		if (!object) continue;
 		if (object->m_canNoLongerActivate) continue;
-		if (!floatRange.IsOnRange(object->m_gdPosition.x)) continue;
+		float objectX = object->m_gdPosition.x;
+
+		if (objectX < updateMinX)
+		{
+			continue;
+		}
+
+		// Objects are sorted by X, so nothing after this can be relevant.
+		if (objectX > updateMaxX)
+		{
+			continue;
+		}
+
+		float objectY = object->m_gdPosition.y;
+
+		if (objectY < updateMinY || objectY > updateMaxY)
+		{
+			continue;
+		}
 
 		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
 		if (!spriteProperties) continue;
@@ -161,27 +214,21 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 
 		if (spriteProperties->m_metaData == RING)
 		{
-			if (DoAABBsOverlap2D(playerHitbox, objectHitbox))
-			{
-				player->OnEvent_RingOverlap(object);
-				didActivateJumpObjectThisFrame = true;
-				continue;
-			}
+			player->OnEvent_RingOverlap(object);
+			didActivateJumpObjectThisStep = true;
+			continue;
 		}
 
 		if (spriteProperties->m_metaData == PAD)
 		{
-			if (DoAABBsOverlap2D(playerHitbox, objectHitbox))
-			{
-				player->OnEvent_PadOverlap(object);
-				didActivateJumpObjectThisFrame = true;
-				continue;
-			}
+			player->OnEvent_PadOverlap(object);
+			didActivateJumpObjectThisStep = true;
+			continue;
 		}
 
 		if (spriteProperties->m_metaData == PLATFORM)
 		{
-			if (didActivateJumpObjectThisFrame)
+			if (didActivateJumpObjectThisStep)
 			{
 				continue;
 			}
@@ -200,20 +247,29 @@ Vec2 LevelHandler::ConvertLocalPointToWorld(Vec2 const& worldCenter, Vec2 const&
 }
 
 //-----------------------------------------------------------------------------------------------
-void LevelHandler::AddVertsForRotatedTextureBox90(std::vector<Vertex>& verts, GDObject const& object, SpriteProperties const& spriteProperties) const
+void LevelHandler::AddVertsForTransformedTextureBox90(std::vector<Vertex>& verts, GDObject const& object, SpriteProperties const& spriteProperties) const
 {
 	AABB2 localBox = spriteProperties.m_textureCosmeticBox;
 
+	// Get Local Hitboxes
 	Vec2 localBottomLeft = Vec2(localBox.m_mins.x, localBox.m_mins.y);
 	Vec2 localBottomRight = Vec2(localBox.m_maxs.x, localBox.m_mins.y);
 	Vec2 localTopRight = Vec2(localBox.m_maxs.x, localBox.m_maxs.y);
 	Vec2 localTopLeft = Vec2(localBox.m_mins.x, localBox.m_maxs.y);
 
+	// Apply Flip Operation
+	localBottomLeft = FlipLocalPointAroundCenter(localBottomLeft, object.m_flipX, object.m_flipY);
+	localBottomRight = FlipLocalPointAroundCenter(localBottomRight, object.m_flipX, object.m_flipY);
+	localTopRight = FlipLocalPointAroundCenter(localTopRight, object.m_flipX, object.m_flipY);
+	localTopLeft = FlipLocalPointAroundCenter(localTopLeft, object.m_flipX, object.m_flipY);
+
+	// Apply Rotation Operation
 	localBottomLeft = RotateLocalPointAroundCenter90(localBottomLeft, object.m_rotation);
 	localBottomRight = RotateLocalPointAroundCenter90(localBottomRight, object.m_rotation);
 	localTopRight = RotateLocalPointAroundCenter90(localTopRight, object.m_rotation);
 	localTopLeft = RotateLocalPointAroundCenter90(localTopLeft, object.m_rotation);
 
+	// Convert Local Point to World
 	Vec2 worldBottomLeft = ConvertLocalPointToWorld(object.m_gdPosition, localBottomLeft);
 	Vec2 worldBottomRight = ConvertLocalPointToWorld(object.m_gdPosition, localBottomRight);
 	Vec2 worldTopRight = ConvertLocalPointToWorld(object.m_gdPosition, localTopRight);
@@ -231,7 +287,21 @@ void LevelHandler::AddVertsForRotatedTextureBox90(std::vector<Vertex>& verts, GD
 }
 
 //-----------------------------------------------------------------------------------------------
-FloatRange LevelHandler::GetPlayerUpdateBounds(Player* player) const
+FloatRange LevelHandler::GetPlayerUpdateBoundsX(Player* player) const
+{
+	float xOffset = 50.f;
+	return FloatRange(player->m_cubeCurrentPosition.x - xOffset, player->m_cubeCurrentPosition.x + xOffset);
+}
+
+//-----------------------------------------------------------------------------------------------
+FloatRange LevelHandler::GetPlayerUpdateBoundsY(Player* player) const
+{
+	float yOffset = 50.f;
+	return FloatRange(player->m_cubeCurrentPosition.y - yOffset, player->m_cubeCurrentPosition.y + yOffset);
+}
+
+//-----------------------------------------------------------------------------------------------
+FloatRange LevelHandler::GetPlayerRenderBounds(Player* player) const
 {
 	float xOffset = 500.f;
 	return FloatRange(player->m_cubeCurrentPosition.x - xOffset, player->m_cubeCurrentPosition.x + xOffset);

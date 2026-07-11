@@ -40,24 +40,24 @@ public:
 	AudioProperties(XmlElement const& element, AudioType audioType);
 	~AudioProperties();
 
-	MusicID GetMusicIDByName(std::string const& name);
-	SFX_ID GetSFXIDByName(std::string const& name);
-	void ParseMusicID(std::string const& musicName);	// TODO: Maybe add newgrounds ID support
-
 public:
 	static void InitializeAudioProperties(char const* xmlFilePath);
-	// static AudioProperties* GetByAudioName(std::)
+	static void ShutdownAudioProperties();
+	
+	static AudioProperties const* GetMusicDefinition(MusicID musicID);
+	static AudioProperties const* GetSoundEffectDefinition(SFX_ID soundEffectID);
 
+	static MusicID GetMusicIDByName(std::string const& name);
+	static SFX_ID GetSFXIDByName(std::string const& name);
 
 public:
 	MusicID m_musicID;
 	SFX_ID m_sfxID;
 
-	SoundID m_soundID;	// Universal ID for sound ID
-
+	SoundID m_soundID = MISSING_SOUND_ID;	// Universal ID for sound ID
 	std::string m_audioFilePath;
 
-public:
+private:
 	static std::map<MusicID, AudioProperties*>	s_musicDefinitions;
 	static std::map<SFX_ID, AudioProperties*>	s_soundEffectDefinitions;
 };

@@ -38,7 +38,6 @@ public:
 	void			DeleteObjects();
 
 	void			InitializeAudio();
-	void			InitializeSounds();
 	void			InitializeCameras();
 	void			InitializeUIHandler();
 	void			InitializeLevelGrid();
