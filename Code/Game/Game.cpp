@@ -43,7 +43,7 @@ void Game::Startup()
 	InitializeUIHandler();
 	InitializeLevelGrid();
 
-	m_levelSelection = LevelSelection::FIRE_AURA;
+	m_levelSelection = LevelSelection::FIRST_LEVEL;
 }
 
 //-------------------------------------------------------------------------
@@ -85,8 +85,13 @@ void Game::CreateLevelsAndObjects()
 {
 	DeleteLevelsAndObjects();
 
-	std::string levelName = "Fire Aura.gmd";
+	std::string levelName = "Tutorial.gmd";
 	LevelProperties* levelProperties = LevelProperties::GetByLevelName(levelName);
+	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
+	m_levelHandler.push_back(new LevelHandler(this, (int)LevelSelection::TUTORIAL, levelProperties));
+
+	levelName = "Fire Aura.gmd";
+	levelProperties = LevelProperties::GetByLevelName(levelName);
 	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
 	m_levelHandler.push_back(new LevelHandler(this, (int)LevelSelection::FIRE_AURA, levelProperties));
 
@@ -99,6 +104,11 @@ void Game::CreateLevelsAndObjects()
 	levelProperties = LevelProperties::GetByLevelName(levelName);
 	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
 	m_levelHandler.push_back(new LevelHandler(this, (int)LevelSelection::CANT_LET_GO, levelProperties));
+
+	levelName = "Test.gmd";
+	levelProperties = LevelProperties::GetByLevelName(levelName);
+	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
+	m_levelHandler.push_back(new LevelHandler(this, (int)LevelSelection::TEST_LEVEL, levelProperties));
 }
 
 //-------------------------------------------------------------------------

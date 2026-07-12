@@ -59,6 +59,7 @@ SpriteMetaData SpriteProperties::ParseMetadata(int objectID)
 		case 40:
 		case 83:
 		case 90:
+		case 662:
 
 		// Debug
 		case 41:
@@ -82,6 +83,13 @@ SpriteMetaData SpriteProperties::ParseMetadata(int objectID)
 
 		case 5:
 			return DECO;
+			
+		case 200:
+		case 201:
+		case 202:
+		case 203:
+		case 1334:
+			return SPEED;
 
 		default:
 			return NORMAL;

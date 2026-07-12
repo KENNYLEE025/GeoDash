@@ -95,7 +95,7 @@ public:
 	std::vector<VertexPCUTBN>	m_modelVerts;
 	std::vector<unsigned int>	m_modelIndexes;
 
-	LevelSelection m_levelSelection = LevelSelection::FIRE_AURA;
+	LevelSelection m_levelSelection = LevelSelection::FIRST_LEVEL;
 
 private:
 	float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates

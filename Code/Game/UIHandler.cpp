@@ -204,7 +204,7 @@ void UIHandler::Update_LevelSelectionUI(ActivatableButton* button)
 	{
 		levelSelectionIndex++;
 		button->m_isClicked = false;
-		if (levelSelectionIndex == lastLevelSelection + 1)
+		if (levelSelectionIndex > lastLevelSelection + 1)
 		{
 			levelSelectionIndex = firstLevelSelection;
 		}
@@ -235,6 +235,9 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 		std::string levelSelectonName = "-=- Level -=-\n";
 		switch (levelSelectionIndex)
 		{
+			case LevelSelection::TUTORIAL:
+				levelSelectonName += "Tutorial";
+				break;
 			case LevelSelection::FIRE_AURA:
 				levelSelectonName += "Fire Aura";
 				break;

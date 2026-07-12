@@ -3,10 +3,11 @@
 	<MusicBGM>
 		<Music name="Menu"							audioLocation="Data/Audio/menuLoop.mp3"/>
 		<Music name="LevelMusic0"	musicID="0"		audioLocation="Data/Audio/0.mp3"/>
-		<Music name="LevelMusic1"	musicID="1"		audioLocation="Data/Audio/1.mp3"/>
+		<Music name="LevelMusic1"	musicID="1"		audioLocation="Data/Audio/1.ogg"/>
 		<Music name="LevelMusic2"	musicID="2"		audioLocation="Data/Audio/2.mp3"/>
 		<Music name="LevelMusic2"	musicID="3"		audioLocation="Data/Audio/3.mp3"/>
 		<Music name="LevelMusic2"	musicID="4"		audioLocation="Data/Audio/4.mp3"/>
+		<Music name="LevelMusic2"	musicID="5"		audioLocation="Data/Audio/5.mp3"/>
 	</MusicBGM>
 
 	<SoundFX>
