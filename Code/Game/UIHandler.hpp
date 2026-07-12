@@ -27,16 +27,15 @@ public:
 
 	void CreateAllUIElements();
 	void CreateEachUIElementForID(UIGameHandlerID uiID);
-
 	void StartupCameraUI();
-
 	void SetUI(UIGameHandlerID gameHandlerID);
 
 	UIAction Update(UIGameHandlerID& gameState, float deltaSeconds);
+	void Update_LevelSelectionUI(ActivatableButton* button);
+
 	void Render(UIGameHandlerID currentState) const;
 
-	void RenderGDCoordsUI() const;
-
+	void Render_GDCoordsUI() const;
 	void Render_PlayerProgression() const;
 
 	UIScreen& GetUIElementID(UIGameHandlerID screenID);

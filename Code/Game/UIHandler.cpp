@@ -43,6 +43,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 {
 	std::vector<Vertex>& plainTextVerts = GetUIElementID(uiID).m_uiPlainTextVerts;
 	plainTextVerts.clear();
+	AABB2 cameraBox = AABB2(Vec2::ZERO, Vec2(m_screenCamera->GetOrthoTopRight()));
 
 	std::vector<ActivatableButton*>& activatableButtonVerts = GetUIElementID(uiID).m_uiButtons;
 	for (ActivatableButton* activatableButton : activatableButtonVerts)
@@ -62,13 +63,6 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	{
 		float creditsFont = 12.f;
 
-		// Text
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Attract screen for GeoDash", Vec2(504.f, 596.f), plainTextFontSize, Rgba8(127, 127, 0, 255));
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Attract screen for GeoDash", Vec2(500.f, 600.f), plainTextFontSize, Rgba8(255, 255, 0, 255));
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press START or SPACEBAR to enter game state", Vec2(352.f, 198.f), plainTextFontSize, Rgba8::GRAY);
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press START or SPACEBAR to enter game state", Vec2(350.f, 200.f), plainTextFontSize, Rgba8::WHITE);
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to close game state", Vec2(352.f, 98.f),  plainTextFontSize, Rgba8::GRAY);
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to close game state", Vec2(350.f, 100.f), plainTextFontSize, Rgba8::WHITE);
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), creditsFont, Rgba8::WHITE);
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), creditsFont, Rgba8::WHITE);
 
@@ -89,14 +83,28 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_SELECT)
 	{
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, Stringf("[Current Level]: Whitebox"), Vec2(500.f, 700.f), plainTextFontSize, Rgba8(255, 255, 255, 128));
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to go to attract state", Vec2(452.f, 98.f), plainTextFontSize, Rgba8(127, 127, 127, 255));
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to go to attract state", Vec2(450.f, 100.f), plainTextFontSize, Rgba8(255, 255, 255, 255));
 		
 		float playButtonScreenCenterOffset = 80.f;
-		AABB2 playBox = AABB2(screenCenter.x - playButtonScreenCenterOffset, screenCenter.y - playButtonScreenCenterOffset, screenCenter.x + playButtonScreenCenterOffset, screenCenter.y + playButtonScreenCenterOffset);
-		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(m_screenCamera, playBox, UIAction::PLAY_WHITEBOX_LEVEL, m_bitmapFont, "Play", defaultBoxColor, defaultTextColor);
+		float centerOffsetY = screenCenter.y - 200.f;
+		AABB2 playBox = AABB2(screenCenter.x - playButtonScreenCenterOffset, centerOffsetY - playButtonScreenCenterOffset, screenCenter.x + playButtonScreenCenterOffset, centerOffsetY + playButtonScreenCenterOffset);
+		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(m_screenCamera, playBox, UIAction::PLAY_LEVEL, m_bitmapFont, "PlayLevel", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToWhiteboxLevel);
+		
+		// ------------------------------------------------------------------------------------------------------------------------
+		// The following UI:Action::NOTHING's for these cases arejust saying we are not going to MAJORLY change the game state. 
+		// It will ONLY switch the level selection that the user provides using LevelSelection enum class from UIGameHandlerID
+		float boxHalfDimensions = 30.f;
+		Vec2 leftBoxCenterPosition = Vec2(70.f, screenCenter.y);
+		AABB2 leftBox = AABB2(leftBoxCenterPosition.x - boxHalfDimensions, screenCenter.y - boxHalfDimensions, leftBoxCenterPosition.x + boxHalfDimensions, screenCenter.y + boxHalfDimensions);
+		ActivatableButton* navLeftButton = new ActivatableButton(m_screenCamera, leftBox, UIAction::NOTHING, m_bitmapFont, "NavigateLeft", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(navLeftButton);
+	
+		Vec2 rightBoxCenterPosition = Vec2(m_screenCamera->GetOrthoTopRight().x - 70.f, screenCenter.y);
+		AABB2 rightBox = AABB2(rightBoxCenterPosition.x - boxHalfDimensions, screenCenter.y - boxHalfDimensions, rightBoxCenterPosition.x + boxHalfDimensions, screenCenter.y + boxHalfDimensions);
+		ActivatableButton* navRightButton = new ActivatableButton(m_screenCamera, rightBox, UIAction::NOTHING, m_bitmapFont, "NavigateRight", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(navRightButton);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
@@ -161,6 +169,12 @@ UIAction UIHandler::Update(UIGameHandlerID& gameState, float deltaSeconds)
 	for (ActivatableButton* button : m_uiElements.at((size_t)gameState).m_uiButtons)
 	{
 		UIAction action = button->Update();
+		
+		bool isNavigatingLevelSelection = m_owner->m_gameState == UIGameHandlerID::LEVEL_SELECT && action == UIAction::NONE;
+		if (isNavigatingLevelSelection)
+		{
+			Update_LevelSelectionUI(button);
+		}
 
 		if (action != UIAction::NONE)
 		{
@@ -169,6 +183,33 @@ UIAction UIHandler::Update(UIGameHandlerID& gameState, float deltaSeconds)
 	}
 
 	return UIAction::NONE;
+}
+
+//-----------------------------------------------------------------------------------------------
+void UIHandler::Update_LevelSelectionUI(ActivatableButton* button)
+{
+	int levelSelectionIndex = (int)m_owner->m_levelSelection;
+	int firstLevelSelection = (int)LevelSelection::FIRST_LEVEL;
+	int lastLevelSelection = (int)LevelSelection::LAST_LEVEL;
+	
+	std::string buttonName = button->m_buttonTextureName;
+	if (buttonName == "NavigateLeft")
+	{
+		levelSelectionIndex--;
+		if (levelSelectionIndex == -1)
+		{
+			levelSelectionIndex = lastLevelSelection;
+		}
+	}
+	else if (buttonName == "NavigateRight")
+	{
+		levelSelectionIndex++;
+		if (levelSelectionIndex == lastLevelSelection + 1)
+		{
+			levelSelectionIndex = firstLevelSelection;
+		}
+	}
+	m_owner->m_levelSelection = (LevelSelection)levelSelectionIndex;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -188,11 +229,42 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 		button->Render();
 	}
 
+	if (currentState == UIGameHandlerID::LEVEL_SELECT)
+	{
+		LevelSelection levelSelectionIndex = m_owner->m_levelSelection;
+		std::string levelSelectonName = "-=- Level -=-\n";
+		switch (levelSelectionIndex)
+		{
+			case LevelSelection::FIRE_AURA:
+				levelSelectonName += "Fire Aura";
+				break;
+			case LevelSelection::BASE_AFTER_BASE:
+				levelSelectonName += "Base After Base";
+				break;
+			case LevelSelection::CANT_LET_GO:
+				levelSelectonName += "Can't Let Go";
+				break;
+			default:
+				break;
+		}
+
+		std::vector<Vertex> verts;
+		float xBoxOffset = 400.f;
+		float yBoxOffset = 50.f;
+		Vec2 boxLocation = Vec2(m_screenCamera->GetOrthoTopRight().x * 0.5f, m_screenCamera->GetOrthoTopRight().y * 0.5f + 150.f);
+		AABB2 levelNameBox = AABB2(boxLocation.x - xBoxOffset, boxLocation.y - yBoxOffset, boxLocation.x + xBoxOffset, boxLocation.y + yBoxOffset);
+		m_bitmapFont->AddVertsForTextInBox2D(verts, levelSelectonName, levelNameBox, 50.f);
+		
+		g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+	}
+		
 	if (currentState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
 		if (m_owner->m_canRenderDebugInfo)
 		{
-			RenderGDCoordsUI();
+			Render_GDCoordsUI();
 
 			std::vector<Vertex> verts;
 			Vec2 basisNormal = g_app->m_game->m_player->m_orientedHitbox.m_iBasisNormal;
@@ -222,7 +294,7 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 }
 
 //-----------------------------------------------------------------------------------------------
-void UIHandler::RenderGDCoordsUI() const
+void UIHandler::Render_GDCoordsUI() const
 {
 	float screenPadding = 10.f;
 	float fontSize = 16.f;

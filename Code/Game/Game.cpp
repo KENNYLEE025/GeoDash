@@ -83,7 +83,7 @@ void Game::CreateObjects()
 {
 	DeleteObjects();
 
-	std::string levelName = "CantLetGo.gmd";		// "Level3.gmd"
+	std::string levelName = "BaseAfterBase.gmd";		// "Level3.gmd"
 	LevelProperties* levelProperties = LevelProperties::GetByLevelName(levelName);
 	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
 
@@ -203,7 +203,7 @@ void Game::Update()
 			Update_OnEventGoToUIAction(UIAction::CRASH_PLAYER);
 		}
 
-		Update_LevelWhiteboxState(deltaSeconds);
+		Update_InGameState(deltaSeconds);
 	}
 	else if (m_gameState == UIGameHandlerID::PAUSED_MENU)
 	{
@@ -272,7 +272,7 @@ void Game::Update_LevelSelectState()
 	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
-		Update_OnEventGoToUIAction(UIAction::PLAY_WHITEBOX_LEVEL);
+		Update_OnEventGoToUIAction(UIAction::PLAY_LEVEL);
 	}
 	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
@@ -282,7 +282,7 @@ void Game::Update_LevelSelectState()
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_LevelWhiteboxState(float deltaSeconds)
+void Game::Update_InGameState(float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
 
@@ -373,7 +373,7 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 			ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
 			break;
 
-		case UIAction::PLAY_WHITEBOX_LEVEL:
+		case UIAction::PLAY_LEVEL:
 			CreateObjects();
 			CreatePlayer();
 			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);

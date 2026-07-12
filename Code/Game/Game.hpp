@@ -49,7 +49,7 @@ public:
 	void			Update();
 	void			Update_MenuState();
 	void			Update_LevelSelectState();
-	void			Update_LevelWhiteboxState(float deltaSeconds);
+	void			Update_InGameState(float deltaSeconds);
 	void			Update_PausedGameState();
 	void			Update_LevelCompleteState();
 	void			Update_LevelCrashState();
@@ -95,6 +95,7 @@ public:
 	std::vector<VertexPCUTBN>	m_modelVerts;
 	std::vector<unsigned int>	m_modelIndexes;
 
+	LevelSelection m_levelSelection = LevelSelection::FIRE_AURA;
 
 private:
 	float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates

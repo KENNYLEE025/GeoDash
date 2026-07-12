@@ -3,11 +3,14 @@
 	<Texture name="Title"	image="Data/Textures/GJ_logo_001.png" />
 	
 	<!-- MENU ICONS -->
-	<Texture name="Play"	image="Data/Textures/GJ_playBtn2_001.png" />
-	<Texture name="Back"	image="Data/Textures/GJ_backBtn_001.png" />
-	<Texture name="Exit"	image="Data/Textures/GJ_closeBtn_001.png" />
-	<Texture name="Pause"	image="Data/Textures/GJ_pauseBtn_001.png" />
-	<Texture name="Retry"	image="Data/Textures/GJ_replayBtn_001.png" />
+	<Texture name="Play"			image="Data/Textures/GJ_playBtn2_001.png" />
+	<Texture name="Back"			image="Data/Textures/GJ_backBtn_001.png" />
+	<Texture name="Exit"			image="Data/Textures/GJ_closeBtn_001.png" />
+	<Texture name="Pause"			image="Data/Textures/GJ_pauseBtn_001.png" />
+	<Texture name="Retry"			image="Data/Textures/GJ_replayBtn_001.png" />
+	<Texture name="PlayLevel"		image="Data/Textures/GJ_playEditorBtn_001.png" />
+	<Texture name="NavigateLeft"	image="Data/Textures/edit_leftBtn_001.png" />
+	<Texture name="NavigateRight"	image="Data/Textures/edit_rightBtn_001.png" />
 	
 	<!-- DIFFICULTY ICONS -->
 	<Texture name="Easy"			image="Data/Textures/diffIcon_01_btn_001.png" />
