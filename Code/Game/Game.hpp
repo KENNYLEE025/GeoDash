@@ -32,8 +32,8 @@ public:
 	void			CreatePlayer();
 	void			DeletePlayer();
 
-	void			CreateObjects();
-	void			DeleteObjects();
+	void			CreateLevelsAndObjects();
+	void			DeleteLevelsAndObjects();
 
 	void			InitializeAudio();
 	void			InitializeCameras();
@@ -69,27 +69,27 @@ public:
 	void			StartMusicLoop();
 
 public:
-	Camera*					m_screenCamera										= nullptr;
+	Camera*						m_screenCamera										= nullptr;
 
-	Clock					m_gameClock;
+	Clock						m_gameClock;
 
-	UIGameHandlerID			m_gameState											= UIGameHandlerID::MAIN_MENU;
+	UIGameHandlerID				m_gameState											= UIGameHandlerID::MAIN_MENU;
 
-	SoundID					m_menuMusicLoop										= MISSING_SOUND_ID;
-	SoundID					m_gameMusicLoop										= MISSING_SOUND_ID;
+	SoundID						m_menuMusicLoop										= MISSING_SOUND_ID;
+	SoundID						m_gameMusicLoop										= MISSING_SOUND_ID;
 
-	SoundPlaybackID			m_musicChannel										= MISSING_SOUND_ID;
+	SoundPlaybackID				m_musicChannel										= MISSING_SOUND_ID;
 
-	BitmapFont*				m_bitmapFont = nullptr;
-	Player*					m_player = nullptr;
-	UIHandler*				m_uiHandler = nullptr;
-	LevelHandler*			m_levelHandler = nullptr;
-	AudioHandler*			m_audioHandler = nullptr;
+	BitmapFont*					m_bitmapFont = nullptr;
+	Player*						m_player = nullptr;
+	UIHandler*					m_uiHandler = nullptr;
+	std::vector<LevelHandler*>	m_levelHandler;
+	AudioHandler*				m_audioHandler = nullptr;
 
-	std::vector<Vertex>		m_gridVerts;
+	std::vector<Vertex>			m_gridVerts;
 
-	bool					m_canRenderGrid = false;
-	bool					m_canRenderDebugInfo = true;
+	bool						m_canRenderGrid = false;
+	bool						m_canRenderDebugInfo = true;
 
 	OBJUtils					m_objUtils;
 	std::vector<VertexPCUTBN>	m_modelVerts;

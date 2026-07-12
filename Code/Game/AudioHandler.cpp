@@ -113,6 +113,7 @@ void AudioHandler::ResumeMusic()
 //-----------------------------------------------------------------------------------------------
 void AudioHandler::ChangeAudioState(UIGameHandlerID gameStateID)
 {
+	int activeLevelIndex = (int)m_owner->m_levelSelection;
 	switch (gameStateID)
 	{
 		case UIGameHandlerID::MAIN_MENU:
@@ -122,9 +123,9 @@ void AudioHandler::ChangeAudioState(UIGameHandlerID gameStateID)
 
 		case UIGameHandlerID::LEVEL_WHITEBOX:
 			// Replace LEVEL_ONE later with the selected level's music ID.
-			if (m_owner && m_owner->m_levelHandler)
+			if (m_owner && m_owner->m_levelHandler[activeLevelIndex])
 			{
-				PlayLevelMusic(m_owner->m_levelHandler->m_levelProperties);
+				PlayLevelMusic(m_owner->m_levelHandler[activeLevelIndex]->m_levelProperties);
 			}
 			else
 			{

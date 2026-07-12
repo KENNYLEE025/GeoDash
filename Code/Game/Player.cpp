@@ -59,7 +59,8 @@ void Player::Update(float deltaSeconds)
 
 	UpdateJumpInput();
 
-	LevelProperties* levelProperty = m_owner->m_levelHandler->m_levelProperties;
+	int activeLevelIndex = (int)m_owner->m_levelSelection;
+	LevelProperties* levelProperty = m_owner->m_levelHandler[activeLevelIndex]->m_levelProperties;
 
 	if (m_cubeCurrentPosition.x > levelProperty->m_finishedPositionX)
 	{
@@ -216,7 +217,8 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 		UpdateMovement_PhysicsFixedTimestep(FIXED_PHYSICS_TIMESTEP);
 
 		// Check platforms, pads, rings, and hazards after this exact movement step.
-		m_owner->m_levelHandler->CheckPlayerCollision(this);
+		int activeLevelIndex = (int)m_owner->m_levelSelection;
+		m_owner->m_levelHandler[activeLevelIndex]->CheckPlayerCollision(this);
 		m_physicsAccumulator -= FIXED_PHYSICS_TIMESTEP;
 		numPhysicsSteps++;
 
@@ -290,7 +292,8 @@ void Player::ResolveGroundCollision()
 //------------------------------------------------------------------------------------------------
 void Player::Update_LevelProgression()
 {
-	LevelProperties* levelProperty = m_owner->m_levelHandler->m_levelProperties;
+	int activeLevelIndex = (int)m_owner->m_levelSelection;
+	LevelProperties* levelProperty = m_owner->m_levelHandler[activeLevelIndex]->m_levelProperties;
 	m_playerProgressPercentage = (m_cubeCurrentPosition.x / levelProperty->m_finishedPositionX) * 100.f;
 	m_playerProgressPercentage = GetClamped(m_playerProgressPercentage, 0.f, 100.f);
 }

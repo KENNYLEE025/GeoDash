@@ -42,13 +42,15 @@ void Game::Startup()
 	InitializeAudio();
 	InitializeUIHandler();
 	InitializeLevelGrid();
+
+	m_levelSelection = LevelSelection::FIRE_AURA;
 }
 
 //-------------------------------------------------------------------------
 void Game::Shutdown()
 {
 	DeletePlayer();
-	DeleteObjects();
+	DeleteLevelsAndObjects();
 
 	if (m_uiHandler)
 	{
@@ -79,25 +81,35 @@ void Game::DeletePlayer()
 }
 
 //-------------------------------------------------------------------------
-void Game::CreateObjects()
+void Game::CreateLevelsAndObjects()
 {
-	DeleteObjects();
+	DeleteLevelsAndObjects();
 
-	std::string levelName = "BaseAfterBase.gmd";		// "Level3.gmd"
+	std::string levelName = "Fire Aura.gmd";
 	LevelProperties* levelProperties = LevelProperties::GetByLevelName(levelName);
 	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
+	m_levelHandler.push_back(new LevelHandler(this, (int)LevelSelection::FIRE_AURA, levelProperties));
 
-	m_levelHandler = new LevelHandler(this, 0, levelProperties);
+	levelName = "BaseAfterBase.gmd";
+	levelProperties = LevelProperties::GetByLevelName(levelName);
+	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
+	m_levelHandler.push_back(new LevelHandler(this, (int)LevelSelection::BASE_AFTER_BASE, levelProperties));
+	
+	levelName = "CantLetGo.gmd";
+	levelProperties = LevelProperties::GetByLevelName(levelName);
+	GUARANTEE_OR_DIE(levelProperties != nullptr, Stringf("Could not find level source [%s]", levelName.c_str()));
+	m_levelHandler.push_back(new LevelHandler(this, (int)LevelSelection::CANT_LET_GO, levelProperties));
 }
 
 //-------------------------------------------------------------------------
-void Game::DeleteObjects()
+void Game::DeleteLevelsAndObjects()
 {
-	if (m_levelHandler)
+	for (LevelHandler* levelInHandler : m_levelHandler)
 	{
-		delete m_levelHandler;
-		m_levelHandler = nullptr;
+		delete levelInHandler;
+		levelInHandler = nullptr;
 	}
+	m_levelHandler.clear();
 }
 
 //-------------------------------------------------------------------------
@@ -190,13 +202,13 @@ void Game::Update()
 	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
 	{
 		if (!m_player)			CreatePlayer();
-		if (!m_levelHandler)	CreateObjects();
+		if (!m_levelHandler[(int)m_levelSelection])	CreateLevelsAndObjects();
 
 		m_player->Update(deltaSeconds);
 
-		if (!m_player->m_isAlive)			HandlePlayerCrashAudio();
-		if (m_player->m_isLevelComplete)	HandleLevelCompleteAudio();
-		if (m_levelHandler)					m_levelHandler->Update(deltaSeconds);
+		if (!m_player->m_isAlive)				HandlePlayerCrashAudio();
+		if (m_player->m_isLevelComplete)		HandleLevelCompleteAudio();
+		if (m_levelHandler[(int)m_levelSelection])	m_levelHandler[(int)m_levelSelection]->Update(deltaSeconds);
 
 		if (!m_player->m_isAlive && m_player->m_crashTimerElapsedSeconds > m_playerCrashBufferSeconds)
 		{
@@ -369,12 +381,12 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 
 		case UIAction::GOTO_LEVEL_SELECT:
 			DeletePlayer();
-			DeleteObjects();
+			DeleteLevelsAndObjects();
 			ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
 			break;
 
 		case UIAction::PLAY_LEVEL:
-			CreateObjects();
+			CreateLevelsAndObjects();
 			CreatePlayer();
 			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
 			break;
@@ -393,8 +405,8 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 
 		case UIAction::RESTART_LEVEL:
 			DeletePlayer();
-			DeleteObjects();
-			CreateObjects();
+			DeleteLevelsAndObjects();
+			CreateLevelsAndObjects();
 			CreatePlayer();
 			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
 			break;
@@ -461,9 +473,10 @@ void Game::Render_WhiteboxLevel() const
 		RenderGrid();
 	}
 
-	if (m_levelHandler)
+	int activeLevelSelection = (int)m_levelSelection;
+	if (m_levelHandler[activeLevelSelection])
 	{
-		m_levelHandler->Render();
+		m_levelHandler[activeLevelSelection]->Render();
 	}
 	m_player->Render();
 
