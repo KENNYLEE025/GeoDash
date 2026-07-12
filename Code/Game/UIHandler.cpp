@@ -32,7 +32,7 @@ void UIHandler::CreateAllUIElements()
 
 	CreateEachUIElementForID(UIGameHandlerID::MAIN_MENU);
 	CreateEachUIElementForID(UIGameHandlerID::LEVEL_SELECT);
-	CreateEachUIElementForID(UIGameHandlerID::LEVEL_WHITEBOX);
+	CreateEachUIElementForID(UIGameHandlerID::PLAYING_LEVEL);
 	CreateEachUIElementForID(UIGameHandlerID::PAUSED_MENU);
 	CreateEachUIElementForID(UIGameHandlerID::LEVEL_CRASH);
 	CreateEachUIElementForID(UIGameHandlerID::LEVEL_COMPLETE);
@@ -83,9 +83,6 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_SELECT)
 	{
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to go to attract state", Vec2(452.f, 98.f), plainTextFontSize, Rgba8(127, 127, 127, 255));
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Press ESC to go to attract state", Vec2(450.f, 100.f), plainTextFontSize, Rgba8(255, 255, 255, 255));
-		
 		float playButtonScreenCenterOffset = 80.f;
 		float centerOffsetY = screenCenter.y - 200.f;
 		AABB2 playBox = AABB2(screenCenter.x - playButtonScreenCenterOffset, centerOffsetY - playButtonScreenCenterOffset, screenCenter.x + playButtonScreenCenterOffset, centerOffsetY + playButtonScreenCenterOffset);
@@ -106,7 +103,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		ActivatableButton* navRightButton = new ActivatableButton(m_screenCamera, rightBox, UIAction::NOTHING, m_bitmapFont, "NavigateRight", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(navRightButton);
 	}
-	else if (uiID == UIGameHandlerID::LEVEL_WHITEBOX)
+	else if (uiID == UIGameHandlerID::PLAYING_LEVEL)
 	{
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Whitebox Testing: Pause by Pressing ESC]", Vec2(1200.f, 750.f), plainTextFontSize, Rgba8::WHITE);
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Crash by Pressing F1]", Vec2(1200.f, 720.f), plainTextFontSize, Rgba8::WHITE);
@@ -154,7 +151,7 @@ void UIHandler::SetUI(UIGameHandlerID gameHandlerID)
 	{
 		case		UIGameHandlerID::MAIN_MENU:					m_navigationUI = UIGameHandlerID::MAIN_MENU;			break;
 		case		UIGameHandlerID::LEVEL_SELECT:				m_navigationUI = UIGameHandlerID::LEVEL_SELECT;			break;
-		case		UIGameHandlerID::LEVEL_WHITEBOX:			m_navigationUI = UIGameHandlerID::LEVEL_WHITEBOX;		break;
+		case		UIGameHandlerID::PLAYING_LEVEL:				m_navigationUI = UIGameHandlerID::PLAYING_LEVEL;		break;
 		case		UIGameHandlerID::PAUSED_MENU:				m_navigationUI = UIGameHandlerID::PAUSED_MENU;			break;
 		case		UIGameHandlerID::LEVEL_CRASH:				m_navigationUI = UIGameHandlerID::LEVEL_CRASH;			break;
 		case		UIGameHandlerID::LEVEL_COMPLETE:			m_navigationUI = UIGameHandlerID::LEVEL_COMPLETE;		break;
@@ -169,25 +166,25 @@ UIAction UIHandler::Update(UIGameHandlerID& gameState, float deltaSeconds)
 	for (ActivatableButton* button : m_uiElements.at((size_t)gameState).m_uiButtons)
 	{
 		UIAction action = button->Update();
-		
-		bool isNavigatingLevelSelection = m_owner->m_gameState == UIGameHandlerID::LEVEL_SELECT && action == UIAction::NONE;
+		bool isNavigatingLevelSelection = m_owner->m_gameState == UIGameHandlerID::LEVEL_SELECT && action == UIAction::NOTHING;
 		if (isNavigatingLevelSelection)
 		{
 			Update_LevelSelectionUI(button);
 		}
 
-		if (action != UIAction::NONE)
+		if (action != UIAction::NOTHING)
 		{
 			return action;
 		}
 	}
 
-	return UIAction::NONE;
+	return UIAction::NOTHING;
 }
 
 //-----------------------------------------------------------------------------------------------
 void UIHandler::Update_LevelSelectionUI(ActivatableButton* button)
 {
+	if (!button->m_isClicked) return;
 	int levelSelectionIndex = (int)m_owner->m_levelSelection;
 	int firstLevelSelection = (int)LevelSelection::FIRST_LEVEL;
 	int lastLevelSelection = (int)LevelSelection::LAST_LEVEL;
@@ -196,14 +193,17 @@ void UIHandler::Update_LevelSelectionUI(ActivatableButton* button)
 	if (buttonName == "NavigateLeft")
 	{
 		levelSelectionIndex--;
-		if (levelSelectionIndex == -1)
+		button->m_isClicked = false;
+		if (levelSelectionIndex < 0)
 		{
 			levelSelectionIndex = lastLevelSelection;
+			
 		}
 	}
 	else if (buttonName == "NavigateRight")
 	{
 		levelSelectionIndex++;
+		button->m_isClicked = false;
 		if (levelSelectionIndex == lastLevelSelection + 1)
 		{
 			levelSelectionIndex = firstLevelSelection;
@@ -260,7 +260,7 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
 	}
 		
-	if (currentState == UIGameHandlerID::LEVEL_WHITEBOX)
+	if (currentState == UIGameHandlerID::PLAYING_LEVEL)
 	{
 		if (m_owner->m_canRenderDebugInfo)
 		{

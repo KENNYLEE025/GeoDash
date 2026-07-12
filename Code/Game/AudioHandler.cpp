@@ -121,7 +121,7 @@ void AudioHandler::ChangeAudioState(UIGameHandlerID gameStateID)
 			PlayMusic(MAIN_MENU_MUSIC);
 			break;
 
-		case UIGameHandlerID::LEVEL_WHITEBOX:
+		case UIGameHandlerID::PLAYING_LEVEL:
 			// Replace LEVEL_ONE later with the selected level's music ID.
 			if (m_owner && m_owner->m_levelHandler[activeLevelIndex])
 			{

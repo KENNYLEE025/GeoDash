@@ -199,7 +199,7 @@ void Game::Update()
 	{
 		Update_LevelSelectState();
 	}
-	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
+	else if (m_gameState == UIGameHandlerID::PLAYING_LEVEL)
 	{
 		if (!m_player)			CreatePlayer();
 		if (!m_levelHandler[(int)m_levelSelection])	CreateLevelsAndObjects();
@@ -372,9 +372,6 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 {
 	switch (action)
 	{
-		case UIAction::NONE:		
-			break;
-
 		case UIAction::GOTO_MAIN_MENU:
 			ChangeGameState(UIGameHandlerID::MAIN_MENU);
 			break;
@@ -388,7 +385,7 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 		case UIAction::PLAY_LEVEL:
 			CreateLevelsAndObjects();
 			CreatePlayer();
-			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+			ChangeGameState(UIGameHandlerID::PLAYING_LEVEL);
 			break;
 
 		case UIAction::PAUSE_GAME:
@@ -396,7 +393,7 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 			break;
 
 		case UIAction::RESUME_GAME:
-			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+			ChangeGameState(UIGameHandlerID::PLAYING_LEVEL);
 			break;
 
 		case UIAction::CRASH_PLAYER:
@@ -408,7 +405,7 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 			DeleteLevelsAndObjects();
 			CreateLevelsAndObjects();
 			CreatePlayer();
-			ChangeGameState(UIGameHandlerID::LEVEL_WHITEBOX);
+			ChangeGameState(UIGameHandlerID::PLAYING_LEVEL);
 			break;
 
 		case UIAction::COMPLETE_LEVEL:
@@ -434,7 +431,7 @@ void Game::Render() const
 	{
 
 	}
-	else if (m_gameState == UIGameHandlerID::LEVEL_WHITEBOX)
+	else if (m_gameState == UIGameHandlerID::PLAYING_LEVEL)
 	{
 		Render_WhiteboxLevel();
 	}

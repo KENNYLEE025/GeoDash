@@ -21,12 +21,6 @@ ActivatableButton::ActivatableButton(Camera* referenceCamera, AABB2 const& butto
 	m_textColor = textColor;
 	m_buttonColor = buttonColor;
 
-	/// m_unhighlightedButtonColor = buttonColor;
-	/// unsigned char lightBoxOffset = 30;
-	/// m_highlightedButtonColor.r = (unsigned char)GetClamped(m_buttonColor.r + lightBoxOffset, 0, 255);
-	/// m_highlightedButtonColor.g = (unsigned char)GetClamped(m_buttonColor.g + lightBoxOffset, 0, 255);
-	/// m_highlightedButtonColor.b = (unsigned char)GetClamped(m_buttonColor.b + lightBoxOffset, 0, 255);
-	/// m_highlightedButtonColor.a = (unsigned char)GetClamped(m_buttonColor.a + lightBoxOffset, 0, 255);
 	if (!m_buttonTextureName.empty())
 	{
 		m_texture = ButtonImageProperties::GetMenuTextureByName(m_buttonTextureName);
@@ -50,7 +44,7 @@ UIAction ActivatableButton::Update()
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))
 		{
 			g_engine->m_input->HandleKeyReleased(KEYCODE_LEFT_MOUSE_BUTTON);
-
+			m_isClicked = true;
 			return m_action;
 		}
 	}
@@ -60,7 +54,7 @@ UIAction ActivatableButton::Update()
 		m_isClicked = false;
 	}
 
-	return UIAction::NONE;
+	return UIAction::NOTHING;
 }
 
 //-----------------------------------------------------------------------------------------------

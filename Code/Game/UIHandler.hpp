@@ -31,7 +31,7 @@ public:
 	void SetUI(UIGameHandlerID gameHandlerID);
 
 	UIAction Update(UIGameHandlerID& gameState, float deltaSeconds);
-	void Update_LevelSelectionUI(ActivatableButton* button);
+	void	 Update_LevelSelectionUI(ActivatableButton* button);
 
 	void Render(UIGameHandlerID currentState) const;
 
