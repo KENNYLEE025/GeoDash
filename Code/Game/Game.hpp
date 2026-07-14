@@ -89,7 +89,7 @@ public:
 	std::vector<Vertex>			m_gridVerts;
 
 	bool						m_canRenderGrid = false;
-	bool						m_canRenderDebugInfo = true;
+	bool						m_canRenderDebugInfo = false;
 
 	OBJUtils					m_objUtils;
 	std::vector<VertexPCUTBN>	m_modelVerts;

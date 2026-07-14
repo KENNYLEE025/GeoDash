@@ -102,16 +102,32 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		AABB2 rightBox = AABB2(rightBoxCenterPosition.x - boxHalfDimensions, screenCenter.y - boxHalfDimensions, rightBoxCenterPosition.x + boxHalfDimensions, screenCenter.y + boxHalfDimensions);
 		ActivatableButton* navRightButton = new ActivatableButton(m_screenCamera, rightBox, UIAction::NOTHING, m_bitmapFont, "NavigateRight", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(navRightButton);
+
+
+		Vec2 backBoxPosition = Vec2(70.f, m_screenCamera->GetOrthoTopRight().y - 70.f);
+		AABB2 backBox = AABB2(backBoxPosition.x - boxHalfDimensions, backBoxPosition.y - boxHalfDimensions, backBoxPosition.x + boxHalfDimensions, backBoxPosition.y + boxHalfDimensions);
+		ActivatableButton* backButton = new ActivatableButton(m_screenCamera, backBox, UIAction::GOTO_MAIN_MENU, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(backButton);
 	}
+
 	else if (uiID == UIGameHandlerID::PLAYING_LEVEL)
 	{
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Whitebox Testing: Pause by Pressing ESC]", Vec2(1200.f, 750.f), plainTextFontSize, Rgba8::WHITE);
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Crash by Pressing F1]", Vec2(1200.f, 720.f), plainTextFontSize, Rgba8::WHITE);
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Complete by Pressing F2]", Vec2(1200.f, 690.f), plainTextFontSize, Rgba8::WHITE);
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Whitebox Testing: Pause by Pressing ESC]", Vec2(1200.f, 750.f), plainTextFontSize, Rgba8::WHITE);
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Crash by Pressing F1]", Vec2(1200.f, 720.f), plainTextFontSize, Rgba8::WHITE);
+		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Complete by Pressing F2]", Vec2(1200.f, 690.f), plainTextFontSize, Rgba8::WHITE);
 	}
 	else if (uiID == UIGameHandlerID::PAUSED_MENU)
 	{
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Game Paused: Press ESC to go back to level selection", Vec2(350.f, 450.f), plainTextFontSize, Rgba8::WHITE);
+
+
+		float screenCenterOffset = 40.f;
+		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(buttonToLevelSelect);
+
+		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
+		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(buttonToRetry);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_CRASH)
 	{
@@ -119,7 +135,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 
 		float screenCenterOffset = 40.f;
 		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToLevelSelect);
 
 		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
@@ -128,12 +144,18 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_COMPLETE)
 	{
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "[LEVEL COMPLETE!]: Press ESC to go back to go back to the Level Selection Menu", Vec2(250.f, 450.f), plainTextFontSize, Rgba8::WHITE);
+		AABB2 levelCompleteBox = AABB2(300.f, cameraBox.m_maxs.y * 0.5f + 150.f, 1300.f, cameraBox.m_maxs.y * 0.5f + 250.f);
+		ActivatableButton* levelCompleteButton = new ActivatableButton(m_screenCamera, levelCompleteBox, UIAction::NOTHING, m_bitmapFont, "LevelComplete", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(levelCompleteButton);
 
 		float screenCenterOffset = 40.f;
-		AABB2 boxLocation = AABB2(screenCenter.x - screenCenterOffset, screenCenter.y - screenCenterOffset, screenCenter.x + screenCenterOffset, screenCenter.y + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, boxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToLevelSelect);
+
+		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
+		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(buttonToRetry);
 	}
 }
 

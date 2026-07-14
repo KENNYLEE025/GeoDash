@@ -39,7 +39,7 @@ UIAction ActivatableButton::Update()
 {
 	if (IsHoveringAtBox())
 	{
-		m_buttonColor = Rgba8::BLUE;
+		m_buttonColor = Rgba8(200, 200, 200, 200);
 
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))
 		{

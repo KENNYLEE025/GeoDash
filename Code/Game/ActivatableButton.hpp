@@ -37,5 +37,4 @@ public:
 
 private:
 	Rgba8				m_unhighlightedButtonColor;
-	Rgba8				m_highlightedButtonColor;
 };

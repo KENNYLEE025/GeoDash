@@ -1,6 +1,7 @@
 <MenuTextures>
 	<!-- MENU ICONS -->
-	<Texture name="Title"	image="Data/Textures/GJ_logo_001.png" />
+	<Texture name="Title"			image="Data/Textures/GJ_logo_001.png" />
+	<Texture name="LevelComplete"	image="Data/Textures/GJ_levelComplete_001.png" />
 	
 	<!-- MENU ICONS -->
 	<Texture name="Play"			image="Data/Textures/GJ_playBtn2_001.png" />
@@ -11,6 +12,7 @@
 	<Texture name="PlayLevel"		image="Data/Textures/GJ_playEditorBtn_001.png" />
 	<Texture name="NavigateLeft"	image="Data/Textures/edit_leftBtn_001.png" />
 	<Texture name="NavigateRight"	image="Data/Textures/edit_rightBtn_001.png" />
+	<Texture name="LevelSelect"		image="Data/Textures/GJ_menuBtn_001.png" />
 	
 	<!-- DIFFICULTY ICONS -->
 	<Texture name="Easy"			image="Data/Textures/difficulty_01_btn_001.png" />
