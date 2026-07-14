@@ -38,7 +38,8 @@ public:
 
 	FloatRange GetPlayerUpdateBoundsX(Player* player) const;
 	FloatRange GetPlayerUpdateBoundsY(Player* player) const;
-	FloatRange GetPlayerRenderBounds(Player* player) const;
+	FloatRange GetPlayerRenderBoundsX(Player* player) const;
+	FloatRange GetPlayerRenderBoundsY(Player* player) const;
 
 public:
 	Game* m_owner = nullptr;

@@ -49,7 +49,7 @@ void AudioHandler::PlayMusic(MusicID musicID, bool restartMusic)
 	StopMusic();
 
 	bool isLooped = true;
-	m_musicPlayback = g_engine->m_audio->StartSound(musicDefinition->m_soundID,	isLooped, m_musicVolume);
+	m_musicPlayback = g_engine->m_audio->StartSound(musicDefinition->m_soundID, isLooped, m_musicVolume);
 	m_currentMusicID = musicID;
 }
 
@@ -122,10 +122,19 @@ void AudioHandler::ChangeAudioState(UIGameHandlerID gameStateID)
 			break;
 
 		case UIGameHandlerID::PLAYING_LEVEL:
-			// Replace LEVEL_ONE later with the selected level's music ID.
 			if (m_owner && m_owner->m_levelHandler[activeLevelIndex])
 			{
-				PlayLevelMusic(m_owner->m_levelHandler[activeLevelIndex]->m_levelProperties);
+				LevelProperties const* levelProperties = m_owner->m_levelHandler[activeLevelIndex]->m_levelProperties;
+				MusicID levelMusicID = levelProperties ? levelProperties->m_musicID : NO_MUSIC;
+
+				if (m_currentMusicID == levelMusicID && m_musicPlayback != MISSING_SOUND_ID)
+				{
+					ResumeMusic();
+				}
+				else
+				{
+					PlayLevelMusic(levelProperties);
+				}
 			}
 			else
 			{
@@ -133,7 +142,10 @@ void AudioHandler::ChangeAudioState(UIGameHandlerID gameStateID)
 			}
 			break;
 
-		case UIGameHandlerID::PAUSED_MENU:		// PauseMusic();		break;
+		case UIGameHandlerID::PAUSED_MENU:
+			PauseMusic();
+			break;
+
 		case UIGameHandlerID::LEVEL_COMPLETE:
 		case UIGameHandlerID::LEVEL_CRASH:
 			StopMusic();

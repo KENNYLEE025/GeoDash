@@ -58,7 +58,7 @@ public:
 	void			HandlePlayerCrashAudio();
 	void			HandleLevelCompleteAudio();
 
-
+	// Render Functions
 	void			Render() const;
 	void			RenderUI() const;
 	void			Render_AttractMode() const;

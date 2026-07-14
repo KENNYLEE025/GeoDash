@@ -16,15 +16,19 @@
 	<Property id="8"	hitboxMins="0.4,0.3"		hitboxMaxs="0.6,0.7"	textureMins="0.0,0.0"		textureMaxs="1.0,1.0"		debugColor="127,0,0,255"	image="Data/Textures/spike_01_001.png"/>
 	<Property id="39"	hitboxMins="0.4,0.333"		hitboxMaxs="0.6,0.55"	textureMins="0.0,0.267"		textureMaxs="1.0,0.733"		debugColor="127,0,0,255"	image="Data/Textures/spike_02_001.png"/>
 	<Property id="216"	hitboxMins="0.4,0.3"		hitboxMaxs="0.6,0.7"	textureMins="0.0,0.0"		textureMaxs="1.0,1.0"		debugColor="127,0,0,255"	image="Data/Textures/spike_01_001.png"/>
-	<Property id="217"	hitboxMins="0.0,0.267"		hitboxMaxs="1.0,0.733"	textureMins="0.0,0.267"		textureMaxs="1.0,0.733"		debugColor="127,0,0,255"	image="Data/Textures/spike_01_001.png"/>
+	<Property id="217"	hitboxMins="0.4,0.333"		hitboxMaxs="0.6,0.55"	textureMins="0.0,0.267"		textureMaxs="1.0,0.733"		debugColor="127,0,0,255"	image="Data/Textures/spike_01_001.png"/>
 
 	<!-- ORBS -->
 	<Property id="36"	hitboxMins="-0.1,-0.1"		hitboxMaxs="1.1,1.1"	textureMins="0.0,0.0"		textureMaxs="1.0,1.0"		debugColor="0,255,0,255"	image="Data/Textures/ring_01_001.png"/>
 	<Property id="84"	hitboxMins="-0.1,-0.1"		hitboxMaxs="1.1,1.1"	textureMins="0.0,0.0"		textureMaxs="1.0,1.0"		debugColor="0,255,0,255"	image="Data/Textures/gravring_01_001.png"/>
+	<Property id="141"	hitboxMins="-0.1,-0.1"		hitboxMaxs="1.1,1.1"	textureMins="0.0,0.0"		textureMaxs="1.0,1.0"		debugColor="0,255,0,255"	image="Data/Textures/ring_03_001.png"/>
+	<Property id="1333"	hitboxMins="-0.1,-0.1"		hitboxMaxs="1.1,1.1"	textureMins="0.0,0.0"		textureMaxs="1.0,1.0"		debugColor="0,255,0,255"	image="Data/Textures/ring_02_001.png"/>
 																																					
 	<!-- JUMP PADS -->																																
 	<Property id="35"	hitboxMins="0.1,0.43"		hitboxMaxs="0.9,0.57"	textureMins="0.1,0.43"		textureMaxs="0.9,0.57"		debugColor="0,255,0,255"	image="Data/Textures/bump_01_001.png"/>
 	<Property id="67"	hitboxMins="0.1,0.43"		hitboxMaxs="0.9,0.57"	textureMins="0.1,0.43"		textureMaxs="0.9,0.57"		debugColor="0,255,0,255"	image="Data/Textures/gravbump_01_001.png"/>
+	<Property id="140"	hitboxMins="0.1,0.43"		hitboxMaxs="0.9,0.57"	textureMins="0.1,0.43"		textureMaxs="0.9,0.57"		debugColor="0,255,0,255"	image="Data/Textures/bump_03_001.png"/>
+	<Property id="1332"	hitboxMins="0.1,0.43"		hitboxMaxs="0.9,0.57"	textureMins="0.1,0.43"		textureMaxs="0.9,0.57"		debugColor="0,255,0,255"	image="Data/Textures/bump_02_001.png"/>
 	
 	<!-- SPEED PORTAL -->																																
 	<Property id="1334"	hitboxMins="-0.75,-0.4"		hitboxMaxs="1.75,1.4"	textureMins="-0.75,-0.4"	textureMaxs="1.75,1.4"		debugColor="0,255,0,255"	image="Data/Textures/boost_05_001.png"/>

@@ -69,16 +69,19 @@ SpriteMetaData SpriteProperties::ParseMetadata(int objectID)
 		case 8:
 		case 39:
 		case 216:
+		case 217:
 			return HAZARD;
 
 		// RING
 		case 36:
 		case 84:
+		case 141:
 			return RING;
 
 		// PAD
 		case 35:
 		case 67:
+		case 140:
 			return PAD;
 
 		case 5:

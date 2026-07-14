@@ -125,7 +125,7 @@ void Player::UpdateMovement_Camera()
 
 	float playerViewMinX = m_cameraPosition.x - PLAYER_CAMERA_X * 0.5f + cameraOffsetX;
 	float playerViewMaxX = m_cameraPosition.x + PLAYER_CAMERA_X * 0.5f + cameraOffsetX;
-	
+
 	float playerViewMinY = m_cameraPosition.y - PLAYER_CAMERA_Y * 0.5f;
 	float playerViewMaxY = m_cameraPosition.y + PLAYER_CAMERA_Y * 0.5f;
 
@@ -160,8 +160,6 @@ void Player::UpdateMovement_PhysicsFixedTimestep(float fixedDeltaSeconds)
 	m_cubePreviousPosition = m_cubeCurrentPosition;
 	m_cameraPosition.x += m_currentHorizontalSpeed * fixedDeltaSeconds;
 	m_cubeCurrentPosition.x = m_cameraPosition.x;
-
-	TryStartGroundJump();
 
 	float gravityDirection = m_isGravityReversed ? 1.f : -1.f;
 
@@ -219,6 +217,14 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 		// Check platforms, pads, rings, and hazards after this exact movement step.
 		int activeLevelIndex = (int)m_owner->m_levelSelection;
 		m_owner->m_levelHandler[activeLevelIndex]->CheckPlayerCollision(this);
+
+		// Collision-triggered jump objects get priority over a normal ground jump.
+		// If no ring or pad consumed the click, a held input can still start the ground jump here.
+		if (m_isAlive && !m_isLevelComplete)
+		{
+			TryStartGroundJump();
+		}
+
 		m_physicsAccumulator -= FIXED_PHYSICS_TIMESTEP;
 		numPhysicsSteps++;
 
@@ -271,7 +277,6 @@ void Player::ResolveGroundCollision()
 			{
 				m_cubeVelocity.y = 0.f;
 				m_isGrounded = true;
-				TryStartGroundJump();
 			}
 			else
 			{
@@ -309,7 +314,7 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 {
 	AABB2 previousPlayerHitbox = GetPlayerRegularBoundsFromPosition(m_cubePreviousPosition);
 	AABB2 currentPlatformCollisionHitbox = GetPlayerPlatformBoundsFromPosition(m_cubeCurrentPosition);
-	
+
 	float currentPlayerTop = playerHitbox.m_maxs.y;
 	float currentPlayerBottom = playerHitbox.m_mins.y;
 
@@ -326,13 +331,13 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 	if (!m_isGravityReversed)
 	{
 		bool didCrossPlatformTop = previousPlayerBottom >= platformTop
-								&& currentPlayerBottom <= platformTop
-								&& m_cubeVelocity.y <= 0.f;
-		
+			&& currentPlayerBottom <= platformTop
+			&& m_cubeVelocity.y <= 0.f;
+
 		bool isMaintainingPlatformSupport = m_wasGroundedAtStartOfPhysicsStep
-										 && AbsValue(currentPlayerBottom - platformTop)
-										 <= playerToGroundTolerance
-										 && m_cubeVelocity.y <= 0.f;
+			&& AbsValue(currentPlayerBottom - platformTop)
+			<= playerToGroundTolerance
+			&& m_cubeVelocity.y <= 0.f;
 
 		if (didCrossPlatformTop || isMaintainingPlatformSupport)
 		{
@@ -340,7 +345,6 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 			m_orientedHitbox.m_center = m_cubeCurrentPosition;
 			m_cubeVelocity.y = 0.f;
 			m_isGrounded = true;
-			TryStartGroundJump();
 			return;
 		}
 	}
@@ -348,14 +352,14 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 	// --- Landing on the ceiling/platform bottom (gravity: up)
 	if (m_isGravityReversed)
 	{
-		bool didCrossPlatformBottom = previousPlayerTop <= platformBottom 
-									&& currentPlayerTop >= platformBottom 
-									&& m_cubeVelocity.y >= 0.f;
-		
+		bool didCrossPlatformBottom = previousPlayerTop <= platformBottom
+			&& currentPlayerTop >= platformBottom
+			&& m_cubeVelocity.y >= 0.f;
+
 		bool isMaintainingCeilingSupport = m_wasGroundedAtStartOfPhysicsStep
-										&& AbsValue(currentPlayerTop - platformBottom)
-										<= playerToGroundTolerance
-										&& m_cubeVelocity.y >= 0.f;
+			&& AbsValue(currentPlayerTop - platformBottom)
+			<= playerToGroundTolerance
+			&& m_cubeVelocity.y >= 0.f;
 
 		if (didCrossPlatformBottom || isMaintainingCeilingSupport)
 		{
@@ -363,7 +367,6 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 			m_orientedHitbox.m_center = m_cubeCurrentPosition;
 			m_cubeVelocity.y = 0.f;
 			m_isGrounded = true;
-			TryStartGroundJump();
 			return;
 		}
 	}
@@ -389,9 +392,14 @@ void Player::OnEvent_RingOverlap(GDObject* ring)
 	}
 	else if (ring->m_objectID == 84)	// Blue ring
 	{
-		
+
 		m_cubeVelocity.y = m_isGravityReversed ? -BLUE_RING_JUMP_FORCE : BLUE_RING_JUMP_FORCE;
 		m_isGravityReversed = !m_isGravityReversed;
+		m_isGrounded = false;
+	}
+	else if (ring->m_objectID == 141)
+	{
+		m_cubeVelocity.y = m_isGravityReversed ? -PINK_RING_JUMP_FORCE : PINK_RING_JUMP_FORCE;
 		m_isGrounded = false;
 	}
 	else		// Unknown ring type; do not consume the object.
@@ -416,6 +424,11 @@ void Player::OnEvent_PadOverlap(GDObject* pad)
 		m_isGravityReversed = !m_isGravityReversed;
 		m_isGrounded = false;
 	}
+	if (pad->m_objectID == 140)
+	{
+		m_cubeVelocity.y = m_isGravityReversed ? -PINK_PAD_JUMP_FORCE : PINK_PAD_JUMP_FORCE;
+		m_isGrounded = false;
+	}
 	pad->m_canNoLongerActivate = true;
 }
 
@@ -438,7 +451,7 @@ void Player::OnEvent_SpeedPortalOverlap(GDObject* speedObject)
 	{
 		m_horizontalSpeedFactor = SPEED_3X;
 	}
-	else if (speedObject->m_objectID == 1334) 
+	else if (speedObject->m_objectID == 1334)
 	{
 		m_horizontalSpeedFactor = SPEED_4X;
 	}
@@ -456,7 +469,7 @@ void Player::Render() const
 //-----------------------------------------------------------------------------------------------
 void Player::RenderUI() const
 {
-	
+
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -475,7 +488,7 @@ void Player::Render_CubeHitboxes() const
 	std::vector<Vertex> verts;
 	AABB2 cubeBox = GetPlayerRegularBoundsFromPosition(m_cubeCurrentPosition);
 	AddVertsForAABB2D(verts, cubeBox, Rgba8(255, 0, 0, 128));
-	
+
 	AABB2 collisionBox = GetPlayerPlatformBoundsFromPosition(m_cubeCurrentPosition);
 	AddVertsForAABB2D(verts, collisionBox, Rgba8(0, 0, 255, 128));
 
@@ -498,12 +511,12 @@ void Player::Render_CubeUpdateBoxes() const
 	AABB2 updateHitbox = AABB2(updateMinX, updateMinY, updateMaxX, updateMaxY);
 	std::vector<Vertex> verts;
 
-	AddVertsForAABB2D(verts, updateHitbox, Rgba8::LIME); 
+	AddVertsForAABB2D(verts, updateHitbox, Rgba8::LIME);
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
-	
+
 }
 
 //-----------------------------------------------------------------------------------------------

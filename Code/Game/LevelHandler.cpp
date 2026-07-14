@@ -17,7 +17,7 @@ LevelHandler::LevelHandler(Game* owner, int levelID, LevelProperties* levelPrope
 {
 	m_levelID = levelID;
 	GUARANTEE_OR_DIE(m_levelProperties, "LevelProperties was null")
-	ResetObjectStates();
+		ResetObjectStates();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -49,27 +49,24 @@ void LevelHandler::RenderObjects() const
 	if (!m_levelProperties)	return;
 	Player const* player = m_owner->m_player;
 	if (!player)	return;
-	
-	FloatRange floatRange = GetPlayerRenderBounds(m_owner->m_player);
 
 	float renderMinX = player->m_cubeCurrentPosition.x - 500.f;
 	float renderMaxX = player->m_cubeCurrentPosition.x + 500.f;
 
+	float renderMinY = player->m_cubeCurrentPosition.y - 500.f;
+	float renderMaxY = player->m_cubeCurrentPosition.y + 500.f;
+
 	for (GDObject const* object : m_levelProperties->m_gdObjects)
 	{
 		if (!object)	continue;
+
 		float objectX = object->m_gdPosition.x;
+		if (objectX < renderMinX)	continue;
+		if (objectX > renderMaxX)	continue;
 
-		if (objectX < renderMinX)
-		{
-			continue;
-		}
-
-		// Only valid when m_gdObjects is sorted by X.
-		if (objectX > renderMaxX)
-		{
-			continue;
-		}
+		float objectY = object->m_gdPosition.y;
+		if (objectY < renderMinY)	continue;
+		if (objectY > renderMaxY)	continue;
 
 		std::vector<Vertex> verts;
 		Texture* texture = nullptr;
@@ -91,7 +88,7 @@ void LevelHandler::RenderObjects() const
 void LevelHandler::RenderObjects_DebugHitboxes() const
 {
 	if (!m_levelProperties)	return;
-	
+
 	Player const* player = m_owner->m_player;
 	if (!player)	return;
 
@@ -141,7 +138,6 @@ AABB2 LevelHandler::GetWorldHitbox(GDObject const& object, SpriteProperties cons
 AABB2 LevelHandler::GetWorldCosmeticBox(GDObject const& object, SpriteProperties const& spriteProperties) const
 {
 	return GetTransformedWorldAABBFromLocalBox(object.m_gdPosition, spriteProperties.m_textureCosmeticBox, object.m_rotation, object.m_flipX, object.m_flipY);
-
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -164,58 +160,81 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 	float updateMaxY = playerMaxY + updatePadding;
 
 	AABB2 playerHitbox = GetPlayerRegularBoundsFromPosition(player->m_cubeCurrentPosition);
-	bool didActivateJumpObjectThisStep = false;
+
+	// Select only one overlapping pad for this physics step.
+	// This prevents two blue pads from toggling gravity twice and cancelling each other out.
+	GDObject* padToActivate = nullptr;
+
 	for (GDObject* object : m_levelProperties->m_gdObjects)
 	{
 		if (!object) continue;
 		if (object->m_canNoLongerActivate) continue;
+
 		float objectX = object->m_gdPosition.x;
-
-		if (objectX < updateMinX)
-		{
-			continue;
-		}
-
-		// Objects are sorted by X, so nothing after this can be relevant.
-		if (objectX > updateMaxX)
-		{
-			continue;
-		}
+		if (objectX < updateMinX || objectX > updateMaxX) continue;
 
 		float objectY = object->m_gdPosition.y;
+		if (objectY < updateMinY || objectY > updateMaxY) continue;
 
-		if (objectY < updateMinY || objectY > updateMaxY)
+		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
+		if (!spriteProperties) continue;
+		if (spriteProperties->m_metaData != PAD) continue;
+
+		AABB2 objectHitbox = GetWorldHitbox(*object, *spriteProperties);
+		if (!DoAABBsOverlap2D(playerHitbox, objectHitbox)) continue;
+
+		if (!padToActivate)
 		{
+			padToActivate = object;
 			continue;
 		}
+
+		bool isFartherLeft = object->m_gdPosition.x < padToActivate->m_gdPosition.x;
+		bool hasSameX = object->m_gdPosition.x == padToActivate->m_gdPosition.x;
+		bool isLower = object->m_gdPosition.y < padToActivate->m_gdPosition.y;
+		bool hasSamePosition = hasSameX && object->m_gdPosition.y == padToActivate->m_gdPosition.y;
+		bool hasLowerID = object->m_objectID < padToActivate->m_objectID;
+
+		if (isFartherLeft || (hasSameX && isLower) || (hasSamePosition && hasLowerID))
+		{
+			padToActivate = object;
+		}
+	}
+
+	bool didActivateJumpObjectThisStep = false;
+
+	for (GDObject* object : m_levelProperties->m_gdObjects)
+	{
+		if (!object) continue;
+		if (object->m_canNoLongerActivate) continue;
+
+		float objectX = object->m_gdPosition.x;
+		if (objectX < updateMinX) continue;
+		if (objectX > updateMaxX) continue;
+
+		float objectY = object->m_gdPosition.y;
+		if (objectY < updateMinY || objectY > updateMaxY) continue;
 
 		SpriteProperties const* spriteProperties = SpriteProperties::GetByID(object->m_objectID);
 		if (!spriteProperties) continue;
 
 		AABB2 objectHitbox = GetWorldHitbox(*object, *spriteProperties);
-		AABB2 playerplatformHitbox = GetPlayerPlatformBoundsFromPosition(player->m_cubeCurrentPosition);
 
-		if (!DoAABBsOverlap2D(playerHitbox, objectHitbox))
-		{
-			continue;
-		}
+		if (!DoAABBsOverlap2D(playerHitbox, objectHitbox)) continue;
 
 		if (spriteProperties->m_metaData == LEVEL_COMPLETE)
 		{
 			player->m_isLevelComplete = true;
 			return;
 		}
-
 		if (spriteProperties->m_metaData == HAZARD)
 		{
 			player->m_isAlive = false;
 			return;
 		}
-
 		if (spriteProperties->m_metaData == SPEED)
 		{
 			player->OnEvent_SpeedPortalOverlap(object);
-			didActivateJumpObjectThisStep = true;
 			continue;
 		}
 		if (spriteProperties->m_metaData == RING)
@@ -224,21 +243,17 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 			didActivateJumpObjectThisStep = true;
 			continue;
 		}
-
 		if (spriteProperties->m_metaData == PAD)
 		{
+			if (object != padToActivate) continue;
+
 			player->OnEvent_PadOverlap(object);
 			didActivateJumpObjectThisStep = true;
 			continue;
 		}
-
 		if (spriteProperties->m_metaData == PLATFORM)
 		{
-			if (didActivateJumpObjectThisStep)
-			{
-				continue;
-			}
-			
+			if (didActivateJumpObjectThisStep) continue;
 			player->OnEvent_CubePlatformCollision(playerHitbox, objectHitbox);
 			continue;
 		}
@@ -306,8 +321,15 @@ FloatRange LevelHandler::GetPlayerUpdateBoundsY(Player* player) const
 }
 
 //-----------------------------------------------------------------------------------------------
-FloatRange LevelHandler::GetPlayerRenderBounds(Player* player) const
+FloatRange LevelHandler::GetPlayerRenderBoundsX(Player* player) const
 {
 	float xOffset = 500.f;
 	return FloatRange(player->m_cubeCurrentPosition.x - xOffset, player->m_cubeCurrentPosition.x + xOffset);
+}
+
+//-----------------------------------------------------------------------------------------------
+FloatRange LevelHandler::GetPlayerRenderBoundsY(Player* player) const
+{
+	float yOffset = 500.f;
+	return FloatRange(player->m_cubeCurrentPosition.x - yOffset, player->m_cubeCurrentPosition.x + yOffset);
 }
