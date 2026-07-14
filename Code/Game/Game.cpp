@@ -162,7 +162,7 @@ void Game::InitializeLevelGrid()
 //-------------------------------------------------------------------------
 void Game::InitializeFonts()
 {
-	m_bitmapFont = g_engine->m_renderer->CreateOrGetBitmapFont("Data/Fonts/PusabFixedFont_XL");
+	m_bitmapFont = g_engine->m_renderer->CreateOrGetBitmapFont("Data/Fonts/PusabFixedFont");
 }
 
 //-------------------------------------------------------------------------

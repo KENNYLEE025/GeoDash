@@ -226,7 +226,7 @@ void UIHandler::Update_LevelSelectionUI(ActivatableButton* button)
 	{
 		levelSelectionIndex++;
 		button->m_isClicked = false;
-		if (levelSelectionIndex > lastLevelSelection + 1)
+		if (levelSelectionIndex > lastLevelSelection)
 		{
 			levelSelectionIndex = firstLevelSelection;
 		}
@@ -268,6 +268,9 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 				break;
 			case LevelSelection::CANT_LET_GO:
 				levelSelectonName += "Can't Let Go";
+				break;
+			case LevelSelection::TEST_LEVEL:
+				levelSelectonName += "Test Level - Do not play!";
 				break;
 			default:
 				break;
