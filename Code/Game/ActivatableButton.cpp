@@ -10,7 +10,8 @@
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
-ActivatableButton::ActivatableButton(Camera* referenceCamera, AABB2 const& buttonBox, UIAction action, BitmapFont* font, std::string const& buttonTextureName, Rgba8 const& buttonColor, Rgba8 const& textColor)
+ActivatableButton::ActivatableButton(UIHandler* owner, Camera* referenceCamera, AABB2 const& buttonBox, UIAction action, BitmapFont* font, std::string const& buttonTextureName, Rgba8 const& buttonColor, Rgba8 const& textColor)
+	: m_owner(owner)
 {
 	m_referenceCamera = referenceCamera;
 	m_buttonBox = buttonBox;
@@ -41,13 +42,40 @@ UIAction ActivatableButton::Update()
 	{
 		m_buttonColor = Rgba8(200, 200, 200, 200);
 
+		if (m_buttonTextureName == "SliderButton_SFX" && g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
+		{
+			float minX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 0.75f;
+			float maxX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 1.33f;
+			AABB2 screenBox = AABB2(m_referenceCamera->GetOrthoBottomLeft(), m_referenceCamera->GetOrthoTopRight());
+			Vec2 mousePos = g_engine->m_window->GetNormalizedMouseUV();
+			Vec2 mousePosition = g_engine->m_window->GetNormalizedMouseUV();
+			Vec2 windowPosition = screenBox.GetPointAtUV(mousePos);
+			Vec2 boxCenter = m_buttonBox.GetCenter();
+			windowPosition.x = GetClamped(windowPosition.x, minX, maxX);
+			m_buttonBox = AABB2(windowPosition.x - SLIDER_BUTTON_HALF_SIZE, boxCenter.y - SLIDER_BUTTON_HALF_SIZE, windowPosition.x + SLIDER_BUTTON_HALF_SIZE, boxCenter.y + SLIDER_BUTTON_HALF_SIZE);
+			return UIAction::NOTHING;
+		}
+		if (m_buttonTextureName == "SliderButton_Music" && g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
+		{
+			float minX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 0.75f;
+			float maxX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 1.33f;
+			AABB2 screenBox = AABB2(m_referenceCamera->GetOrthoBottomLeft(), m_referenceCamera->GetOrthoTopRight());
+			Vec2 mousePos = g_engine->m_window->GetNormalizedMouseUV();
+			Vec2 mousePosition = g_engine->m_window->GetNormalizedMouseUV();
+			Vec2 windowPosition = screenBox.GetPointAtUV(mousePos);
+			Vec2 boxCenter = m_buttonBox.GetCenter();
+			windowPosition.x = GetClamped(windowPosition.x, minX, maxX);
+			m_buttonBox = AABB2(windowPosition.x - SLIDER_BUTTON_HALF_SIZE, boxCenter.y - SLIDER_BUTTON_HALF_SIZE, windowPosition.x + SLIDER_BUTTON_HALF_SIZE, boxCenter.y + SLIDER_BUTTON_HALF_SIZE);
+			return UIAction::NOTHING;
+		}
+
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))
 		{
 			g_engine->m_input->HandleKeyReleased(KEYCODE_LEFT_MOUSE_BUTTON);
-			
 			m_isClicked = true;
 			return m_action;
-		}
+		}	
+		
 	}
 	else
 	{

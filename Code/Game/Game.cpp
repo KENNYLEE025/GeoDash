@@ -13,12 +13,15 @@
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Renderer/Camera.hpp"
+#include "ThirdParty/ImGui/imgui.h"
 
 //-------------------------------------------------------------------------
 Game::Game()
 	: m_gameClock(Clock::GetSystemClock())
 {
 	Startup();
+
+	if (g_engine->m_config.m_imguiConfig.m_isEnabled) m_canShowImGUI = false;
 }
 
 //-------------------------------------------------------------------------
@@ -201,9 +204,14 @@ void Game::Update()
 	UIAction action = m_uiHandler->Update(m_gameState, deltaSeconds);
 	Update_OnEventGoToUIAction(action);
 
+	// Update GameState
 	if (m_gameState == UIGameHandlerID::MAIN_MENU)
 	{
 		Update_MenuState();
+	}
+	else if (m_gameState == UIGameHandlerID::MAIN_SETTINGS)
+	{
+		Update_MainMenuSettings();
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_SELECT)
 	{
@@ -236,6 +244,13 @@ void Game::Update()
 	else if (m_gameState == UIGameHandlerID::LEVEL_CRASH)
 	{
 		Update_LevelCrashState();
+	}
+
+	if (m_canShowImGUI)	Update_ImGUI(deltaSeconds);
+
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_TAB))
+	{
+		m_canShowImGUI = !m_canShowImGUI;
 	}
 }
 
@@ -272,6 +287,21 @@ void Game::HandleLevelCompleteAudio()
 }
 
 //-------------------------------------------------------------------------
+void Game::Update_ImGUI(float deltaSeconds)
+{
+	UNUSED(deltaSeconds);
+	ImGui::Begin("Test");
+	ImGui::Text("Hello World");
+	ImGui::End();	
+}
+
+//-------------------------------------------------------------------------
+void Game::Update_ImGUI_LevelDebugInfo()
+{
+
+}
+
+//-------------------------------------------------------------------------
 void Game::Update_MenuState()
 {
 	if (g_engine->m_input->wasKeyJustPressed(' '))
@@ -282,6 +312,16 @@ void Game::Update_MenuState()
 	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))	
 	{
 		g_app->m_isQuitting = true;
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::Update_MainMenuSettings()
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		ChangeGameState(UIGameHandlerID::MAIN_MENU);
 	}
 }
 
@@ -381,6 +421,10 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 	{
 		case UIAction::GOTO_MAIN_MENU:
 			ChangeGameState(UIGameHandlerID::MAIN_MENU);
+			break;
+
+		case UIAction::GOTO_MAIN_SETTINGS:
+			ChangeGameState(UIGameHandlerID::MAIN_SETTINGS);
 			break;
 
 		case UIAction::GOTO_LEVEL_SELECT:
@@ -505,6 +549,7 @@ void Game::RenderGround() const
 	g_engine->m_renderer->DrawVertexArray((int)groundVerts.size(), groundVerts.data());
 }
 
+//-------------------------------------------------------------------------
 void Game::ResetGameplayStatsOnLevel()
 {
 	m_gameplayStatsOnLevel.m_attemptCount = 0;

@@ -12,10 +12,12 @@
 #include "Engine/Core/Clock.hpp"
 #include "Engine/Core/OBJUtils.hpp"
 
+//-----------------------------------------------------------------------------------------------
 class Player;
 class LevelHandler;
 class AudioHandler;
 
+//-----------------------------------------------------------------------------------------------
 constexpr float PLAYER_CAMERA_X = 475.f;
 constexpr float PLAYER_CAMERA_Y = 475.f * 0.5f;
 
@@ -58,6 +60,7 @@ public:
 	// Update Functions
 	void			Update();
 	void			Update_MenuState();
+	void			Update_MainMenuSettings();
 	void			Update_LevelSelectState();
 	void			Update_InGameState(float deltaSeconds);
 	void			Update_PausedGameState();
@@ -67,6 +70,10 @@ public:
 	void			ChangeGameState(UIGameHandlerID gameStateID);
 	void			HandlePlayerCrashAudio();
 	void			HandleLevelCompleteAudio();
+	
+	// ImGUI Info - MegaHack v6 / Eclipse Mod -like Interface
+	void			Update_ImGUI(float deltaSeconds);
+	void			Update_ImGUI_LevelDebugInfo();
 
 	// Render Functions
 	void			Render() const;
@@ -76,19 +83,18 @@ public:
 	void			RenderGrid() const;
 	void			RenderGround() const;
 
+
+	// Helper Functions
 	void			ResetGameplayStatsOnLevel();
 
 public:
 	Camera*						m_screenCamera										= nullptr;
-
+	UIGameHandlerID				m_gameState											= UIGameHandlerID::MAIN_MENU;
 	Clock						m_gameClock;
 
-	UIGameHandlerID				m_gameState											= UIGameHandlerID::MAIN_MENU;
-
+	SoundPlaybackID				m_musicChannel										= MISSING_SOUND_ID;
 	SoundID						m_menuMusicLoop										= MISSING_SOUND_ID;
 	SoundID						m_gameMusicLoop										= MISSING_SOUND_ID;
-
-	SoundPlaybackID				m_musicChannel										= MISSING_SOUND_ID;
 
 	BitmapFont*					m_bitmapFont = nullptr;
 	Player*						m_player = nullptr;
@@ -108,8 +114,14 @@ public:
 	LevelSelection				m_levelSelection = LevelSelection::FIRST_LEVEL;
 	GameplayStatsOnLevel		m_gameplayStatsOnLevel;
 
+	bool						m_isImGUIEnabled = false;
+	bool						m_canShowImGUI = false;
+
+	bool						m_musicVolume = 1.f;
+	bool						m_soundEffectVolume = 1.f;
+
 private:
-	float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
-	bool m_hasHandledPlayerCrashAudio = false;
-	bool m_hasHandledLevelCompleteAudio = false;
+	float						m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates
+	bool						m_hasHandledPlayerCrashAudio = false;
+	bool						m_hasHandledLevelCompleteAudio = false;
 };

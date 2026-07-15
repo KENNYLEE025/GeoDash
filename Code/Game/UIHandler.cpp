@@ -30,6 +30,7 @@ void UIHandler::CreateAllUIElements()
 {
 	m_uiElements.resize((int)UIGameHandlerID::COUNT);
 	CreateEachUIElementForID(UIGameHandlerID::MAIN_MENU);
+	CreateEachUIElementForID(UIGameHandlerID::MAIN_SETTINGS);
 	CreateEachUIElementForID(UIGameHandlerID::LEVEL_SELECT);
 	CreateEachUIElementForID(UIGameHandlerID::PLAYING_LEVEL);
 	CreateEachUIElementForID(UIGameHandlerID::PAUSED_MENU);
@@ -51,6 +52,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		activatableButton = nullptr;
 	}
 
+	// -------------------------------------------------------------------------------------------
 	// Frequently used variables for construction
 	float plainTextFontSize = 16.f;
 	Vec2 screenCenter = Vec2(m_screenCamera->GetOrthoTopRight().x * 0.5f, m_screenCamera->GetOrthoTopRight().y * 0.5f);
@@ -68,7 +70,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		// Activatable Buttons
 		float playButtonScreenCenterOffset = 80.f;
 		AABB2 playBox = AABB2(screenCenter.x - playButtonScreenCenterOffset, screenCenter.y - playButtonScreenCenterOffset, screenCenter.x + playButtonScreenCenterOffset, screenCenter.y + playButtonScreenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, playBox, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Play", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(this, m_screenCamera, playBox, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "Play", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToLevelSelect);
 
 		float playButtonScreenXCenter = screenCenter.x;
@@ -76,16 +78,59 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		float playButtonXOffset = 600.f;
 		float playButtonYOffset = 60.f;
 
+		float settingsButtonPositionX = screenCenter.x * 0.66f;
+		float settingsButtonPositionY = screenCenter.y;
+		float playButtonHalfSize = 45.f;
+
 		AABB2 titleBox = AABB2(playButtonScreenXCenter - playButtonXOffset, playButtonScreenYCenter - playButtonYOffset, playButtonScreenXCenter + playButtonXOffset, playButtonScreenYCenter + playButtonYOffset);
-		ActivatableButton* titleButton = new ActivatableButton(m_screenCamera, titleBox, UIAction::NOTHING, m_bitmapFont, "Title", defaultBoxColor, defaultTextColor);
+		ActivatableButton* titleButton = new ActivatableButton(this, m_screenCamera, titleBox, UIAction::NOTHING, m_bitmapFont, "Title", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(titleButton);
+
+		AABB2 settingsBox = AABB2(settingsButtonPositionX - playButtonHalfSize, settingsButtonPositionY - playButtonHalfSize, settingsButtonPositionX + playButtonHalfSize, settingsButtonPositionY + playButtonHalfSize);
+		ActivatableButton* settingsButton = new ActivatableButton(this, m_screenCamera, settingsBox, UIAction::GOTO_MAIN_SETTINGS, m_bitmapFont, "MainMenuSettings", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(settingsButton);
+	}
+	else if (uiID == UIGameHandlerID::MAIN_SETTINGS)
+	{
+
+		AABB2 musicVolumeSliderBox = AABB2(screenCenter.x * 0.75f, screenCenter.y * 0.6f, screenCenter.x * 1.33f, screenCenter.y * 0.5f);
+		ActivatableButton* musicVolumeSlider = new ActivatableButton(this, m_screenCamera, musicVolumeSliderBox, UIAction::NOTHING, m_bitmapFont, "SliderBar", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(musicVolumeSlider);
+
+		AABB2 soundEffectVolumeSliderBox = AABB2(screenCenter.x * 0.75f, screenCenter.y * 0.3f, screenCenter.x * 1.33f, screenCenter.y * 0.2f);
+		ActivatableButton* soundEffectVolumeSlider = new ActivatableButton(this, m_screenCamera, soundEffectVolumeSliderBox, UIAction::NOTHING, m_bitmapFont, "SliderBar", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(soundEffectVolumeSlider);
+
+		m_minMusicVolumeButton = Vec2(screenCenter.x * 0.75f - SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.55f - SLIDER_BUTTON_HALF_SIZE);
+		m_maxMusicVolumeButton = Vec2(screenCenter.x * 0.75f + SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.55f + SLIDER_BUTTON_HALF_SIZE);
+		AABB2 musicVolumeBox = AABB2(m_minMusicVolumeButton, m_maxMusicVolumeButton);
+		ActivatableButton* musicButton = new ActivatableButton(this, m_screenCamera, musicVolumeBox, UIAction::NOTHING, m_bitmapFont, "SliderButton_Music", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(musicButton);
+		
+		m_minSFXVolumeButton = Vec2(screenCenter.x * 0.75f - SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.25f - SLIDER_BUTTON_HALF_SIZE);
+		m_maxSFXVolumeButton = Vec2(screenCenter.x * 0.75f + SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.25f + SLIDER_BUTTON_HALF_SIZE);
+		AABB2 soundEffectVolumeBox = AABB2(m_minSFXVolumeButton, m_maxSFXVolumeButton);
+		ActivatableButton* soundEffectButton = new ActivatableButton(this, m_screenCamera, soundEffectVolumeBox, UIAction::NOTHING, m_bitmapFont, "SliderButton_SFX", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(soundEffectButton);
+
+		float settingsFontSize = 30.f;
+		Vec2 soundEffectTextPosition = Vec2(screenCenter.x * 0.98f, screenCenter.y * 0.35f);
+		Vec2 musicTextPosition = Vec2(screenCenter.x * 0.95f, screenCenter.y * 0.65f);
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, "SFX", soundEffectTextPosition, settingsFontSize);
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Music", musicTextPosition, settingsFontSize);
+
+		float boxHalfDimensions = 30.f;
+		Vec2 backBoxPosition = Vec2(70.f, m_screenCamera->GetOrthoTopRight().y - 70.f);
+		AABB2 backBox = AABB2(backBoxPosition.x - boxHalfDimensions, backBoxPosition.y - boxHalfDimensions, backBoxPosition.x + boxHalfDimensions, backBoxPosition.y + boxHalfDimensions);
+		ActivatableButton* backButton = new ActivatableButton(this, m_screenCamera, backBox, UIAction::GOTO_MAIN_MENU, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(backButton);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_SELECT)
 	{
 		float playButtonScreenCenterOffset = 80.f;
 		float centerOffsetY = screenCenter.y - 200.f;
 		AABB2 playBox = AABB2(screenCenter.x - playButtonScreenCenterOffset, centerOffsetY - playButtonScreenCenterOffset, screenCenter.x + playButtonScreenCenterOffset, centerOffsetY + playButtonScreenCenterOffset);
-		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(m_screenCamera, playBox, UIAction::PLAY_LEVEL, m_bitmapFont, "PlayLevel", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToWhiteboxLevel = new ActivatableButton(this, m_screenCamera, playBox, UIAction::PLAY_LEVEL, m_bitmapFont, "PlayLevel", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToWhiteboxLevel);
 		
 		// ------------------------------------------------------------------------------------------------------------------------
@@ -94,18 +139,18 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		float boxHalfDimensions = 30.f;
 		Vec2 leftBoxCenterPosition = Vec2(70.f, screenCenter.y);
 		AABB2 leftBox = AABB2(leftBoxCenterPosition.x - boxHalfDimensions, screenCenter.y - boxHalfDimensions, leftBoxCenterPosition.x + boxHalfDimensions, screenCenter.y + boxHalfDimensions);
-		ActivatableButton* navLeftButton = new ActivatableButton(m_screenCamera, leftBox, UIAction::NOTHING, m_bitmapFont, "NavigateLeft", defaultBoxColor, defaultTextColor);
+		ActivatableButton* navLeftButton = new ActivatableButton(this, m_screenCamera, leftBox, UIAction::NOTHING, m_bitmapFont, "NavigateLeft", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(navLeftButton);
 	
 		Vec2 rightBoxCenterPosition = Vec2(m_screenCamera->GetOrthoTopRight().x - 70.f, screenCenter.y);
 		AABB2 rightBox = AABB2(rightBoxCenterPosition.x - boxHalfDimensions, screenCenter.y - boxHalfDimensions, rightBoxCenterPosition.x + boxHalfDimensions, screenCenter.y + boxHalfDimensions);
-		ActivatableButton* navRightButton = new ActivatableButton(m_screenCamera, rightBox, UIAction::NOTHING, m_bitmapFont, "NavigateRight", defaultBoxColor, defaultTextColor);
+		ActivatableButton* navRightButton = new ActivatableButton(this, m_screenCamera, rightBox, UIAction::NOTHING, m_bitmapFont, "NavigateRight", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(navRightButton);
 
 
 		Vec2 backBoxPosition = Vec2(70.f, m_screenCamera->GetOrthoTopRight().y - 70.f);
 		AABB2 backBox = AABB2(backBoxPosition.x - boxHalfDimensions, backBoxPosition.y - boxHalfDimensions, backBoxPosition.x + boxHalfDimensions, backBoxPosition.y + boxHalfDimensions);
-		ActivatableButton* backButton = new ActivatableButton(m_screenCamera, backBox, UIAction::GOTO_MAIN_MENU, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		ActivatableButton* backButton = new ActivatableButton(this, m_screenCamera, backBox, UIAction::GOTO_MAIN_MENU, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(backButton);
 	}
 
@@ -119,11 +164,11 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	{
 		float screenCenterOffset = 40.f;
 		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(this, m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToLevelSelect);
 
 		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToRetry = new ActivatableButton(this, m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToRetry);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_CRASH)
@@ -132,26 +177,26 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 
 		float screenCenterOffset = 40.f;
 		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(this, m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToLevelSelect);
 
 		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToRetry = new ActivatableButton(this, m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToRetry);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_COMPLETE)
 	{
 		AABB2 levelCompleteBox = AABB2(300.f, cameraBox.m_maxs.y * 0.5f + 150.f, 1300.f, cameraBox.m_maxs.y * 0.5f + 250.f);
-		ActivatableButton* levelCompleteButton = new ActivatableButton(m_screenCamera, levelCompleteBox, UIAction::NOTHING, m_bitmapFont, "LevelComplete", defaultBoxColor, defaultTextColor);
+		ActivatableButton* levelCompleteButton = new ActivatableButton(this, m_screenCamera, levelCompleteBox, UIAction::NOTHING, m_bitmapFont, "LevelComplete", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(levelCompleteButton);
 
 		float screenCenterOffset = 40.f;
 		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToLevelSelect = new ActivatableButton(this, m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToLevelSelect);
 
 		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
-		ActivatableButton* buttonToRetry = new ActivatableButton(m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
+		ActivatableButton* buttonToRetry = new ActivatableButton(this, m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToRetry);
 	}
 }
@@ -169,6 +214,7 @@ void UIHandler::SetUI(UIGameHandlerID gameHandlerID)
 	switch (gameHandlerID)
 	{
 		case		UIGameHandlerID::MAIN_MENU:					m_navigationUI = UIGameHandlerID::MAIN_MENU;			break;
+		case		UIGameHandlerID::MAIN_SETTINGS:				m_navigationUI = UIGameHandlerID::MAIN_SETTINGS;		break;
 		case		UIGameHandlerID::LEVEL_SELECT:				m_navigationUI = UIGameHandlerID::LEVEL_SELECT;			break;
 		case		UIGameHandlerID::PLAYING_LEVEL:				m_navigationUI = UIGameHandlerID::PLAYING_LEVEL;		break;
 		case		UIGameHandlerID::PAUSED_MENU:				m_navigationUI = UIGameHandlerID::PAUSED_MENU;			break;
@@ -219,7 +265,6 @@ void UIHandler::Update_LevelSelectionUI(ActivatableButton* button)
 		if (levelSelectionIndex < 0)
 		{
 			levelSelectionIndex = lastLevelSelection;
-			
 		}
 	}
 	else if (buttonName == "NavigateRight")

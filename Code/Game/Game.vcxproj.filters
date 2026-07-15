@@ -26,11 +26,11 @@
     <Filter Include="Gameplay\LevelHandler">
       <UniqueIdentifier>{d99127f5-9318-4470-aa6e-9245cd55d4f9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Properties">
-      <UniqueIdentifier>{496f0e02-398e-4e60-8b29-260bd50afc27}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Gameplay\AudioProperties">
       <UniqueIdentifier>{8897dd42-cf50-4f3f-a9af-0de63667b083}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="XMLProperties">
+      <UniqueIdentifier>{496f0e02-398e-4e60-8b29-260bd50afc27}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -144,16 +144,16 @@
   </ItemGroup>
   <ItemGroup>
     <Xml Include="..\..\Run\Data\Definitions\LevelProperties.xml">
-      <Filter>Properties</Filter>
+      <Filter>XMLProperties</Filter>
     </Xml>
     <Xml Include="..\..\Run\Data\Definitions\SpriteProperties.xml">
-      <Filter>Properties</Filter>
+      <Filter>XMLProperties</Filter>
     </Xml>
     <Xml Include="..\..\Run\Data\Definitions\MenuTextures.xml">
-      <Filter>Properties</Filter>
+      <Filter>XMLProperties</Filter>
     </Xml>
     <Xml Include="..\..\Run\Data\Definitions\AudioProperties.xml">
-      <Filter>Properties</Filter>
+      <Filter>XMLProperties</Filter>
     </Xml>
   </ItemGroup>
 </Project>

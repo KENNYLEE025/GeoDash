@@ -8,7 +8,10 @@
 
 #include <vector>
 
+class ActivatableButton;
 class Game;
+
+constexpr float SLIDER_BUTTON_HALF_SIZE = 30.f;
 
 //-----------------------------------------------------------------------------------------------
 struct UIScreen
@@ -39,14 +42,20 @@ public:
 	void Render_GameplayStats() const;
 	void Render_PlayerProgression() const;
 
-	UIScreen& GetUIElementID(UIGameHandlerID screenID);
+	UIScreen&		GetUIElementID(UIGameHandlerID screenID);
 	UIScreen const& GetUIElementID(UIGameHandlerID screenID) const;
 
 public:
 	Game* m_owner = nullptr;
 	std::vector<UIScreen> m_uiElements;
-	UIGameHandlerID m_navigationUI;
+	UIGameHandlerID m_navigationUI = UIGameHandlerID::MAIN_MENU;
 	Camera* m_screenCamera;
 
 	BitmapFont* m_bitmapFont = nullptr;
+
+	Vec2 m_minSFXVolumeButton = Vec2::ZERO;
+	Vec2 m_maxSFXVolumeButton = Vec2::ZERO;
+
+	Vec2 m_minMusicVolumeButton = Vec2::ZERO;
+	Vec2 m_maxMusicVolumeButton = Vec2::ZERO;
 };

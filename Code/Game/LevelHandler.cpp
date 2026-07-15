@@ -17,7 +17,7 @@ LevelHandler::LevelHandler(Game* owner, int levelID, LevelProperties* levelPrope
 {
 	m_levelID = levelID;
 	GUARANTEE_OR_DIE(m_levelProperties, "LevelProperties was null")
-		ResetObjectStates();
+	ResetObjectStates();
 }
 
 //-----------------------------------------------------------------------------------------------
