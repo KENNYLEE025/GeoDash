@@ -24,7 +24,7 @@ public:
 	void ResetPlayerPosition();
 
 	void Update(float deltaSeconds);
-	void UpdateMovement_Input(float deltaSeconds);
+	void UpdateMovement_HorizontalInput(float deltaSeconds);
 	void Update_PlayerVisuals();
 	void UpdateMovement_Camera();
 	void UpdateMovement_PhysicsFixedTimestep(float deltaSeconds);

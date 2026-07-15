@@ -211,13 +211,11 @@ void Game::Update()
 	}
 	else if (m_gameState == UIGameHandlerID::PLAYING_LEVEL)
 	{
-		if (!m_player)			CreatePlayer();
+		if (!m_player)								CreatePlayer();
 		if (!m_levelHandler[(int)m_levelSelection])	CreateLevelsAndObjects();
-
-		m_player->Update(deltaSeconds);
-
-		if (!m_player->m_isAlive)				HandlePlayerCrashAudio();
-		if (m_player->m_isLevelComplete)		HandleLevelCompleteAudio();
+		if (m_player)								m_player->Update(deltaSeconds);
+		if (!m_player->m_isAlive)					HandlePlayerCrashAudio();
+		if (m_player->m_isLevelComplete)			HandleLevelCompleteAudio();
 		if (m_levelHandler[(int)m_levelSelection])	m_levelHandler[(int)m_levelSelection]->Update(deltaSeconds);
 
 		if (!m_player->m_isAlive && m_player->m_crashTimerElapsedSeconds > m_playerCrashBufferSeconds)
@@ -247,7 +245,6 @@ void Game::ChangeGameState(UIGameHandlerID gameStateID)
 	m_gameState = gameStateID;
 	m_uiHandler->SetUI(gameStateID);
 	if (m_audioHandler)		m_audioHandler->ChangeAudioState(gameStateID);
-	
 }
 
 //-------------------------------------------------------------------------
@@ -387,6 +384,7 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 			break;
 
 		case UIAction::GOTO_LEVEL_SELECT:
+			ResetGameplayStatsOnLevel();
 			DeletePlayer();
 			DeleteLevelsAndObjects();
 			ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
@@ -505,4 +503,11 @@ void Game::RenderGround() const
 	g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)groundVerts.size(), groundVerts.data());
+}
+
+void Game::ResetGameplayStatsOnLevel()
+{
+	m_gameplayStatsOnLevel.m_attemptCount = 0;
+	m_gameplayStatsOnLevel.m_jumpCount = 0;
+	m_gameplayStatsOnLevel.m_levelTimer = 0.f;
 }

@@ -29,7 +29,6 @@ UIHandler::~UIHandler()
 void UIHandler::CreateAllUIElements()
 {
 	m_uiElements.resize((int)UIGameHandlerID::COUNT);
-
 	CreateEachUIElementForID(UIGameHandlerID::MAIN_MENU);
 	CreateEachUIElementForID(UIGameHandlerID::LEVEL_SELECT);
 	CreateEachUIElementForID(UIGameHandlerID::PLAYING_LEVEL);
@@ -118,8 +117,6 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	}
 	else if (uiID == UIGameHandlerID::PAUSED_MENU)
 	{
-
-
 		float screenCenterOffset = 40.f;
 		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
 		ActivatableButton* buttonToLevelSelect = new ActivatableButton(m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
@@ -194,10 +191,13 @@ UIAction UIHandler::Update(UIGameHandlerID& gameState, float deltaSeconds)
 			Update_LevelSelectionUI(button);
 		}
 
-		if (action != UIAction::NOTHING)
+		bool isReplayingAfterCompletion = m_owner->m_gameState == UIGameHandlerID::LEVEL_COMPLETE && action == UIAction::RESTART_LEVEL;
+		if (isReplayingAfterCompletion)
 		{
-			return action;
+			m_owner->ResetGameplayStatsOnLevel();
 		}
+
+		if (action != UIAction::NOTHING)	return action;
 	}
 
 	return UIAction::NOTHING;
@@ -292,8 +292,8 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 	{
 		if (m_owner->m_canRenderDebugInfo)
 		{
-			Render_GDCoordsUI();
-
+			// Render_GDCoordsUI();
+			Render_GameplayStats();
 			std::vector<Vertex> verts;
 			Vec2 basisNormal = g_app->m_game->m_player->m_orientedHitbox.m_iBasisNormal;
 			m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis: %.2f, %.2f", basisNormal.x, basisNormal.y), Vec2(10.f, 200.f), 15.f, Rgba8::WHITE);
@@ -343,6 +343,28 @@ void UIHandler::Render_GDCoordsUI() const
 	Vec2 mouseCursorPos = g_engine->m_window->GetNormalizedMouseUV();
 	m_bitmapFont->AddVertsForText2D(verts, Stringf("[Cursor Player GD Coords: %.0f, %.0f", screenBox.GetPointAtUV(mouseCursorPos).x + player->m_cubeCurrentPosition.x, screenBox.GetPointAtUV(mouseCursorPos).y), Vec2(screenPadding, 750.f), fontSize);
 
+	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+	g_engine->m_renderer->BindShader(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void UIHandler::Render_GameplayStats() const
+{
+	float fontSize = 16.f;
+
+	Player*& player = m_owner->m_player;
+	if (!player)	return;
+	
+	std::vector<Vertex> verts;
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("Attempt: %i", m_owner->m_gameplayStatsOnLevel.m_attemptCount), Vec2(20.f, 60.f), fontSize);
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("Jump Count: %i", m_owner->m_gameplayStatsOnLevel.m_jumpCount), Vec2(20.f, 40.f), fontSize);
+
+	int seconds = (int)m_owner->m_gameplayStatsOnLevel.m_levelTimer % 60;
+	int minutes = (int)m_owner->m_gameplayStatsOnLevel.m_levelTimer / 60;
+	int hours = minutes / 60;
+
+	m_bitmapFont->AddVertsForText2D(verts, Stringf("Playtime: %ih %im %is", hours, minutes, seconds), Vec2(20.f, 20.f), fontSize);
 	g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 	g_engine->m_renderer->BindShader(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());

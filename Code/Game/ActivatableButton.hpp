@@ -15,13 +15,10 @@ public:
 	~ActivatableButton();
 
 	UIAction	Update();
-	
-	bool		IsHoveringAtBox();
-	
 	void		Render() const;
-
+	
+	bool			IsHoveringAtBox();
 	UIGameHandlerID GetActivatedUIButton() const;
-
 
 public:
 	Camera*				m_referenceCamera;

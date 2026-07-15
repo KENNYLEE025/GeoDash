@@ -44,6 +44,7 @@ UIAction ActivatableButton::Update()
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))
 		{
 			g_engine->m_input->HandleKeyReleased(KEYCODE_LEFT_MOUSE_BUTTON);
+			
 			m_isClicked = true;
 			return m_action;
 		}

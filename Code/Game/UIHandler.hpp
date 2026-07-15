@@ -36,6 +36,7 @@ public:
 	void Render(UIGameHandlerID currentState) const;
 
 	void Render_GDCoordsUI() const;
+	void Render_GameplayStats() const;
 	void Render_PlayerProgression() const;
 
 	UIScreen& GetUIElementID(UIGameHandlerID screenID);

@@ -20,6 +20,14 @@ constexpr float PLAYER_CAMERA_X = 475.f;
 constexpr float PLAYER_CAMERA_Y = 475.f * 0.5f;
 
 //-----------------------------------------------------------------------------------------------
+struct GameplayStatsOnLevel
+{
+	int m_attemptCount = 0;
+	int m_jumpCount = 0;
+	float m_levelTimer = 0.f;
+};
+
+//-----------------------------------------------------------------------------------------------
 class Game
 {
 public:
@@ -27,14 +35,15 @@ public:
 	~Game();
 
 	void			Startup();
-	void			Shutdown();
+	void			StartMusicLoop();
 
 	void			CreatePlayer();
-	void			DeletePlayer();
-
 	void			CreateLevelsAndObjects();
-	void			DeleteLevelsAndObjects();
 
+	void			DeletePlayer();
+	void			DeleteLevelsAndObjects();
+	
+	// Initialization Variables
 	void			InitializeAudio();
 	void			InitializeCameras();
 	void			InitializeUIHandler();
@@ -42,6 +51,7 @@ public:
 	void			InitializeFonts();
 
 	// Shutdown Functions
+	void			Shutdown();
 	void			ShutdownAudio();
 	void			ShutdownCameras();
 
@@ -66,7 +76,7 @@ public:
 	void			RenderGrid() const;
 	void			RenderGround() const;
 
-	void			StartMusicLoop();
+	void			ResetGameplayStatsOnLevel();
 
 public:
 	Camera*						m_screenCamera										= nullptr;
@@ -89,13 +99,14 @@ public:
 	std::vector<Vertex>			m_gridVerts;
 
 	bool						m_canRenderGrid = false;
-	bool						m_canRenderDebugInfo = false;
+	bool						m_canRenderDebugInfo = true;
 
 	OBJUtils					m_objUtils;
 	std::vector<VertexPCUTBN>	m_modelVerts;
 	std::vector<unsigned int>	m_modelIndexes;
 
-	LevelSelection m_levelSelection = LevelSelection::FIRST_LEVEL;
+	LevelSelection				m_levelSelection = LevelSelection::FIRST_LEVEL;
+	GameplayStatsOnLevel		m_gameplayStatsOnLevel;
 
 private:
 	float m_playerCrashBufferSeconds = 0.5f;	// How many seconds should elapse until LEVEL_CRASH activates

@@ -15,6 +15,8 @@ Player::Player(Game* owner)
 	InitializePlayerCamera();
 	ResetPlayerPosition();
 	InitializePlayerTexture();
+
+	m_owner->m_gameplayStatsOnLevel.m_attemptCount++;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -69,9 +71,10 @@ void Player::Update(float deltaSeconds)
 
 	if (m_isAlive)
 	{
-		UpdateMovement_Input(deltaSeconds);
+		UpdateMovement_HorizontalInput(deltaSeconds);
 		UpdateMovement_Physics(deltaSeconds);
 		UpdateMovement_Camera();
+		m_owner->m_gameplayStatsOnLevel.m_levelTimer += deltaSeconds;
 	}
 	else
 	{
@@ -82,7 +85,7 @@ void Player::Update(float deltaSeconds)
 }
 
 //-----------------------------------------------------------------------------------------------
-void Player::UpdateMovement_Input(float deltaSeconds)
+void Player::UpdateMovement_HorizontalInput(float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
 
@@ -386,8 +389,9 @@ void Player::OnEvent_RingOverlap(GDObject* ring)
 	if (!TryConsumeBufferedRingInput())	return;
 
 	if (ring->m_objectID == 36)		// Yellow ring
-	{
+	{	
 		m_cubeVelocity.y = m_isGravityReversed ? -YELLOW_RING_JUMP_FORCE : YELLOW_RING_JUMP_FORCE;
+		m_owner->m_gameplayStatsOnLevel.m_jumpCount++;
 		m_isGrounded = false;
 	}
 	else if (ring->m_objectID == 84)	// Blue ring
@@ -395,11 +399,13 @@ void Player::OnEvent_RingOverlap(GDObject* ring)
 
 		m_cubeVelocity.y = m_isGravityReversed ? -BLUE_RING_JUMP_FORCE : BLUE_RING_JUMP_FORCE;
 		m_isGravityReversed = !m_isGravityReversed;
+		m_owner->m_gameplayStatsOnLevel.m_jumpCount++;
 		m_isGrounded = false;
 	}
 	else if (ring->m_objectID == 141)
 	{
 		m_cubeVelocity.y = m_isGravityReversed ? -PINK_RING_JUMP_FORCE : PINK_RING_JUMP_FORCE;
+		m_owner->m_gameplayStatsOnLevel.m_jumpCount++;
 		m_isGrounded = false;
 	}
 	else		// Unknown ring type; do not consume the object.
@@ -584,6 +590,7 @@ bool Player::TryStartGroundJump()
 	float tilePhase = fmodf(m_cubeCurrentPosition.x, TILE_TO_GD_UNITS);
 
 	m_cubeVelocity.y = m_isGravityReversed ? -PLAYER_DEFAULT_JUMP_FORCE : PLAYER_DEFAULT_JUMP_FORCE;
+	m_owner->m_gameplayStatsOnLevel.m_jumpCount++;
 	m_isGrounded = false;
 	m_isRingInputBuffered = false;
 
