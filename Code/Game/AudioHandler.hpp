@@ -36,12 +36,13 @@ public:
 	void OnEvent_PlayerCrash();
 	void OnEvent_PlayerComplete();
 
-private:
+public:
 	Game* m_owner = nullptr;
 	
 	float m_musicVolume = 1.f;
 	float m_soundEffectVolume = 1.f;
 
+private:
 	MusicID m_currentMusicID = NO_MUSIC;
 
 	SoundPlaybackID m_musicPlayback = MISSING_SOUND_ID;

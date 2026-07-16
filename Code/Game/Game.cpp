@@ -293,13 +293,22 @@ void Game::Update_ImGUI(float deltaSeconds)
 	ImGui::Begin("Test");
 	ImGui::Text("Hello World");
 	ImGui::End();	
+
+	Update_ImGUI_LevelDebugInfo();
 }
 
 //-------------------------------------------------------------------------
 void Game::Update_ImGUI_LevelDebugInfo()
 {
-
+	ImGui::Begin("Level Information");
+	ImGui::Text(Stringf("Level Name: + %s", !m_player ? "N/A" : m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_source.c_str()).c_str());
+	ImGui::Text(Stringf("Level Info: %s", !m_player ? "N/A" : std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelID).c_str()).c_str());
+	ImGui::Text(Stringf("Object Count: %s", !m_player ? "N/A" : std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_gdObjects.size()).c_str()).c_str());
+	ImGui::Text(Stringf("Object Count: %.0f", !m_player ? 0.f :m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_finishedPositionX).c_str());
+	ImGui::End();
 }
+
+
 
 //-------------------------------------------------------------------------
 void Game::Update_MenuState()

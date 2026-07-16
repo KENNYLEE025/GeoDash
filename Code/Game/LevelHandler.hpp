@@ -44,7 +44,5 @@ public:
 public:
 	Game* m_owner = nullptr;
 	LevelProperties* m_levelProperties = nullptr;
-
 	int m_levelID = -1;
-	std::vector<GDObject> m_objects;
 };

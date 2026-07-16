@@ -8,6 +8,7 @@
 #include "Engine/Math/MathUtils.hpp"
 
 #include <vector>
+#include "Game.hpp"
 
 //-----------------------------------------------------------------------------------------------
 ActivatableButton::ActivatableButton(UIHandler* owner, Camera* referenceCamera, AABB2 const& buttonBox, UIAction action, BitmapFont* font, std::string const& buttonTextureName, Rgba8 const& buttonColor, Rgba8 const& textColor)
@@ -41,7 +42,6 @@ UIAction ActivatableButton::Update()
 	if (IsHoveringAtBox())
 	{
 		m_buttonColor = Rgba8(200, 200, 200, 200);
-
 		if (m_buttonTextureName == "SliderButton_SFX" && g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
 		{
 			float minX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 0.75f;
@@ -53,6 +53,14 @@ UIAction ActivatableButton::Update()
 			Vec2 boxCenter = m_buttonBox.GetCenter();
 			windowPosition.x = GetClamped(windowPosition.x, minX, maxX);
 			m_buttonBox = AABB2(windowPosition.x - SLIDER_BUTTON_HALF_SIZE, boxCenter.y - SLIDER_BUTTON_HALF_SIZE, windowPosition.x + SLIDER_BUTTON_HALF_SIZE, boxCenter.y + SLIDER_BUTTON_HALF_SIZE);
+
+			AudioHandler* audioHandler = m_owner->m_owner->m_audioHandler;
+			if (audioHandler)
+			{
+				float soundVolume = RangeMapClamped(windowPosition.x, minX, maxX, 0.f, 1.f);
+				audioHandler->m_soundEffectVolume = soundVolume;
+				audioHandler->ChangeSoundEffectVolume(soundVolume);
+			}
 			return UIAction::NOTHING;
 		}
 		if (m_buttonTextureName == "SliderButton_Music" && g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
@@ -66,6 +74,14 @@ UIAction ActivatableButton::Update()
 			Vec2 boxCenter = m_buttonBox.GetCenter();
 			windowPosition.x = GetClamped(windowPosition.x, minX, maxX);
 			m_buttonBox = AABB2(windowPosition.x - SLIDER_BUTTON_HALF_SIZE, boxCenter.y - SLIDER_BUTTON_HALF_SIZE, windowPosition.x + SLIDER_BUTTON_HALF_SIZE, boxCenter.y + SLIDER_BUTTON_HALF_SIZE);
+
+			AudioHandler* audioHandler = m_owner->m_owner->m_audioHandler;
+			if (audioHandler)
+			{
+				float soundVolume = RangeMapClamped(windowPosition.x, minX, maxX, 0.f, 1.f);
+				audioHandler->m_musicVolume = soundVolume;
+				audioHandler->ChangeMusicVolume(soundVolume);
+			}
 			return UIAction::NOTHING;
 		}
 
@@ -75,7 +91,6 @@ UIAction ActivatableButton::Update()
 			m_isClicked = true;
 			return m_action;
 		}	
-		
 	}
 	else
 	{

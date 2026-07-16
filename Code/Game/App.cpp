@@ -10,6 +10,7 @@
 
 #include <vector>
 #include <string>
+#include <Engine/Core/ErrorWarningAssert.hpp>
 
 //-------------------------------------------------------------------------
 App*					g_app = nullptr;
@@ -30,7 +31,7 @@ App::App()
 	SubscribeEventCallbackFunction("quit", App::OnEventQuit);
 	AddTextToDevConsole();
 
-	TestNewFunction();
+	// TestNewFunction();
 }
 
 //-------------------------------------------------------------------------
@@ -133,16 +134,6 @@ void App::Render() const
 		g_engine->m_renderer->BindTexture(nullptr);
 	}
 }
-
-//-------------------------------------------------------------------------
-void App::TestNewFunction()
-{
-	std::vector<uint8_t> t;
-	std::string n = "Data/TestFile.txt";
-	FileUtils f;
-	int x = f.FileReadToBuffer(t, n);
-	x;
- }
 
 //-------------------------------------------------------------------------
 void App::UpdateInputFromKeyboard()
