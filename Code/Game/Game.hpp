@@ -77,7 +77,6 @@ public:
 	// ImGUI Info - MegaHack v6 / Eclipse Mod -like Interface
 	void			Update_ImGUI(float deltaSeconds);
 	void			Update_ImGUI_LevelDebugInfo();
-
 	void			Update_ImGUI_PlayerInfo();
 
 	// Render Functions

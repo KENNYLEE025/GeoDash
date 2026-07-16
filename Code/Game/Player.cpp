@@ -113,7 +113,7 @@ void Player::Update_PlayerVisuals()
 {
 	if (g_engine->m_input->wasKeyJustPressed('T'))
 	{
-		m_canToggleTextures = !m_canToggleTextures;
+		m_canToggleTexture = !m_canToggleTexture;
 	}
 	if (g_engine->m_input->wasKeyJustPressed('H'))
 	{
@@ -374,7 +374,7 @@ void Player::OnEvent_CubePlatformCollision(AABB2 playerHitbox, AABB2 objectHitbo
 		}
 	}
 
-	if (DoAABBsOverlap2D(currentPlatformCollisionHitbox, objectHitbox))
+	if (DoAABBsOverlap2D(currentPlatformCollisionHitbox, objectHitbox) && !m_isInvincible)
 	{
 		m_isAlive = false;
 		return;
@@ -466,7 +466,7 @@ void Player::OnEvent_SpeedPortalOverlap(GDObject* speedObject)
 //-----------------------------------------------------------------------------------------------
 void Player::Render() const
 {
-	if (m_canToggleTextures)	Render_CubeTexture();
+	if (m_canToggleTexture)	Render_CubeTexture();
 	if (m_canToggleHitboxes)	Render_CubeHitboxes();
 	// Render_CubeUpdateBoxes();
 	RenderUI();

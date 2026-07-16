@@ -53,8 +53,6 @@ public:
 	void RenderUI() const;
 
 	void Render_CubeTexture() const;
-
-
 	float CalculateNearestQuadrantDegrees(float degrees);
 
 public:
@@ -99,10 +97,12 @@ public:
 	float m_horizontalSpeedFactor = SPEED_1X;
 
 public:	// DEBUG
-	bool m_canToggleTextures = true;
+	bool m_canToggleTexture = true;
 	bool m_canToggleHitboxes = false;
 
 	bool m_canAutoScroll = true;
+
+	bool m_isInvincible = false;
 
 	int m_physicsStepIndex = 0;
 	int m_lastJumpPhysicsStep = 0;

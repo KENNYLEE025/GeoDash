@@ -229,7 +229,10 @@ void LevelHandler::CheckPlayerCollision(Player* player)
 		}
 		if (spriteProperties->m_metaData == HAZARD)
 		{
-			player->m_isAlive = false;
+			if (!player->m_isInvincible)
+			{
+				player->m_isAlive = false;
+			}
 			return;
 		}
 		if (spriteProperties->m_metaData == SPEED)

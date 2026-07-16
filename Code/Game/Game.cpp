@@ -310,13 +310,14 @@ void Game::Update_ImGUI(float deltaSeconds)
 	ImGui::End();	
 
 	Update_ImGUI_LevelDebugInfo();
+	Update_ImGUI_PlayerInfo();
 }
 
 //-------------------------------------------------------------------------
 void Game::Update_ImGUI_LevelDebugInfo()
 {
 	ImGui::Begin("Level Information");
-	ImGui::Text(Stringf("Level Name: + %s",		!m_player ? "N/A"	: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_source.c_str()).c_str());
+	ImGui::Text(Stringf("Level Name: %s",		!m_player ? "N/A"	: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_source.c_str()).c_str());
 	ImGui::Text(Stringf("Level Info: %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelID).c_str()).c_str());
 	ImGui::Text(Stringf("Object Count: %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_gdObjects.size()).c_str()).c_str());
 	ImGui::Text(Stringf("Object Count: %.0f",	!m_player ? 0.f		: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_finishedPositionX).c_str());
@@ -327,6 +328,17 @@ void Game::Update_ImGUI_LevelDebugInfo()
 void Game::Update_ImGUI_PlayerInfo()
 {
 	ImGui::Begin("Player Information");
+	if (!m_player)
+	{
+		ImGui::End();
+		return;
+	}
+	ImGui::Text("[F1]: Auto-Complete Level");
+	ImGui::Text("[F2]: Crash Player");
+	ImGui::Text("-------------------------");
+	ImGui::Checkbox("Toggle Textures: ", &m_player->m_canToggleTexture);
+	ImGui::Checkbox("Toggle Hitboxes: ", &m_player->m_canToggleHitboxes);
+	ImGui::Checkbox("Toggle No Clip: ", &m_player->m_isInvincible);
 	ImGui::End();
 }
 
@@ -459,55 +471,71 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 	switch (action)
 	{
 		case UIAction::GOTO_MAIN_MENU:
+		{
 			ChangeGameState(UIGameHandlerID::MAIN_MENU);
 			break;
-
+		}
 		case UIAction::GOTO_MAIN_SETTINGS:
+		{
 			ChangeGameState(UIGameHandlerID::MAIN_SETTINGS);
 			break;
-
+		}
 		case UIAction::GOTO_LEVEL_SELECT:
+		{
 			ResetGameplayStatsOnLevel();
 			DeletePlayer();
 			DeleteLevelsAndObjects();
 			ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
 			break;
-
+		}
 		case UIAction::PLAY_LEVEL:
+		{
 			CreateLevelsAndObjects();
 			CreatePlayer();
 			ChangeGameState(UIGameHandlerID::PLAYING_LEVEL);
 			break;
-
+		}
 		case UIAction::PAUSE_GAME:
+		{
 			ChangeGameState(UIGameHandlerID::PAUSED_MENU);
 			break;
-
+		}
 		case UIAction::RESUME_GAME:
+		{
 			ChangeGameState(UIGameHandlerID::PLAYING_LEVEL);
 			break;
-
+		}
 		case UIAction::CRASH_PLAYER:
+		{
 			ChangeGameState(UIGameHandlerID::LEVEL_CRASH);
 			break;
-
+		}
 		case UIAction::RESTART_LEVEL:
+		{
+			bool canToggleHitboxes = m_player->m_canToggleHitboxes;
+			bool canToggleTexture = m_player->m_canToggleTexture;
 			DeletePlayer();
 			DeleteLevelsAndObjects();
 			CreateLevelsAndObjects();
 			CreatePlayer();
+			m_player->m_canToggleHitboxes = canToggleHitboxes;
+			m_player->m_canToggleTexture = canToggleTexture;
 			ChangeGameState(UIGameHandlerID::PLAYING_LEVEL);
 			break;
-
+		}
 		case UIAction::COMPLETE_LEVEL:
+		{
 			ChangeGameState(UIGameHandlerID::LEVEL_COMPLETE);
 			break;
-
+		}
 		case UIAction::NOTHING:
+		{
 			break;
-
+		}
 		default:
+		{
 			ERROR_RECOVERABLE("UI Action not handled for this button");
+		}
 	}
 }
 
