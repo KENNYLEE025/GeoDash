@@ -30,8 +30,6 @@ App::App()
 
 	SubscribeEventCallbackFunction("quit", App::OnEventQuit);
 	AddTextToDevConsole();
-
-	// TestNewFunction();
 }
 
 //-------------------------------------------------------------------------
@@ -114,11 +112,13 @@ void App::Update()
 {
 	if (g_engine->m_console->GetMode() != HIDDEN)
 	{
+		m_game->Update_OnConsoleOpenFull();
 		return;
 	}
 
 	UpdateInputFromKeyboard();
 	m_game->Update();
+
 }
 
 //-------------------------------------------------------------------------

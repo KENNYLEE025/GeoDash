@@ -57,7 +57,7 @@ public:
 	void			ShutdownAudio();
 	void			ShutdownCameras();
 
-	// Update Functions
+	// Update Functions - Live
 	void			Update();
 	void			Update_MenuState();
 	void			Update_MainMenuSettings();
@@ -71,9 +71,14 @@ public:
 	void			HandlePlayerCrashAudio();
 	void			HandleLevelCompleteAudio();
 	
+	// Update - On DevConsole::OPEN_FULL
+	void			Update_OnConsoleOpenFull();
+
 	// ImGUI Info - MegaHack v6 / Eclipse Mod -like Interface
 	void			Update_ImGUI(float deltaSeconds);
 	void			Update_ImGUI_LevelDebugInfo();
+
+	void			Update_ImGUI_PlayerInfo();
 
 	// Render Functions
 	void			Render() const;

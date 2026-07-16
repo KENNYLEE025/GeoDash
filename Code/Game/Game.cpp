@@ -287,6 +287,21 @@ void Game::HandleLevelCompleteAudio()
 }
 
 //-------------------------------------------------------------------------
+void Game::Update_OnConsoleOpenFull()
+{
+	if (!m_audioHandler)	return;
+	
+	if (g_engine->m_console->GetMode() == OPEN_FULL)
+	{
+		m_audioHandler->PauseMusic();
+	}
+	if (g_engine->m_console->GetMode() == HIDDEN)
+	{
+		m_audioHandler->ResumeMusic();
+	}
+}
+
+//-------------------------------------------------------------------------
 void Game::Update_ImGUI(float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
@@ -301,14 +316,19 @@ void Game::Update_ImGUI(float deltaSeconds)
 void Game::Update_ImGUI_LevelDebugInfo()
 {
 	ImGui::Begin("Level Information");
-	ImGui::Text(Stringf("Level Name: + %s", !m_player ? "N/A" : m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_source.c_str()).c_str());
-	ImGui::Text(Stringf("Level Info: %s", !m_player ? "N/A" : std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelID).c_str()).c_str());
-	ImGui::Text(Stringf("Object Count: %s", !m_player ? "N/A" : std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_gdObjects.size()).c_str()).c_str());
-	ImGui::Text(Stringf("Object Count: %.0f", !m_player ? 0.f :m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_finishedPositionX).c_str());
+	ImGui::Text(Stringf("Level Name: + %s",		!m_player ? "N/A"	: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_source.c_str()).c_str());
+	ImGui::Text(Stringf("Level Info: %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelID).c_str()).c_str());
+	ImGui::Text(Stringf("Object Count: %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_gdObjects.size()).c_str()).c_str());
+	ImGui::Text(Stringf("Object Count: %.0f",	!m_player ? 0.f		: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_finishedPositionX).c_str());
 	ImGui::End();
 }
 
-
+//-------------------------------------------------------------------------
+void Game::Update_ImGUI_PlayerInfo()
+{
+	ImGui::Begin("Player Information");
+	ImGui::End();
+}
 
 //-------------------------------------------------------------------------
 void Game::Update_MenuState()
@@ -357,6 +377,16 @@ void Game::Update_InGameState(float deltaSeconds)
 	if (g_engine->m_input->wasKeyJustPressed('G'))
 	{
 		m_canRenderGrid = !m_canRenderGrid;
+	}
+
+	if (g_engine->m_console->GetMode() == DevConsoleMode::OPEN_FULL)
+	{
+		m_audioHandler->PauseMusic();
+	}
+	
+	if (g_engine->m_console->GetMode() == DevConsoleMode::HIDDEN)
+	{
+		m_audioHandler->ResumeMusic();
 	}
 
 	if (m_player && m_player->m_isLevelComplete)
