@@ -59,13 +59,14 @@ public:
 
 	// Update Functions - Live
 	void			Update();
-	void			Update_MenuState();
-	void			Update_MainMenuSettings();
-	void			Update_LevelSelectState();
-	void			Update_InGameState(float deltaSeconds);
-	void			Update_PausedGameState();
-	void			Update_LevelCompleteState();
-	void			Update_LevelCrashState();
+	void			Update_MenuStateInput();
+	void			Update_MainMenuSettingsInput();
+	void			Update_LevelSelectStateInput();
+	void			Update_HowToPlayInput();
+	void			Update_InGameStateInput(float deltaSeconds);
+	void			Update_PausedGameStateInput();
+	void			Update_LevelCompleteStateInput();
+	void			Update_LevelCrashStateInput();
 	void			Update_OnEventGoToUIAction(UIAction action);
 	void			ChangeGameState(UIGameHandlerID gameStateID);
 	void			HandlePlayerCrashAudio();

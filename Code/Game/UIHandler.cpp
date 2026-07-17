@@ -31,6 +31,7 @@ void UIHandler::CreateAllUIElements()
 	m_uiElements.resize((int)UIGameHandlerID::COUNT);
 	CreateEachUIElementForID(UIGameHandlerID::MAIN_MENU);
 	CreateEachUIElementForID(UIGameHandlerID::MAIN_SETTINGS);
+	CreateEachUIElementForID(UIGameHandlerID::HOW_TO_PLAY);
 	CreateEachUIElementForID(UIGameHandlerID::LEVEL_SELECT);
 	CreateEachUIElementForID(UIGameHandlerID::PLAYING_LEVEL);
 	CreateEachUIElementForID(UIGameHandlerID::PAUSED_MENU);
@@ -80,19 +81,25 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 
 		float settingsButtonPositionX = screenCenter.x * 0.66f;
 		float settingsButtonPositionY = screenCenter.y;
-		float playButtonHalfSize = 45.f;
+		float minorIconHalfSize = 45.f;
+
+		float howToPlayButtonPositionX = screenCenter.x * 1.33f;
+		float howToPlayButtonPositionY = screenCenter.y;
 
 		AABB2 titleBox = AABB2(playButtonScreenXCenter - playButtonXOffset, playButtonScreenYCenter - playButtonYOffset, playButtonScreenXCenter + playButtonXOffset, playButtonScreenYCenter + playButtonYOffset);
 		ActivatableButton* titleButton = new ActivatableButton(this, m_screenCamera, titleBox, UIAction::NOTHING, m_bitmapFont, "Title", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(titleButton);
 
-		AABB2 settingsBox = AABB2(settingsButtonPositionX - playButtonHalfSize, settingsButtonPositionY - playButtonHalfSize, settingsButtonPositionX + playButtonHalfSize, settingsButtonPositionY + playButtonHalfSize);
+		AABB2 settingsBox = AABB2(settingsButtonPositionX - minorIconHalfSize, settingsButtonPositionY - minorIconHalfSize, settingsButtonPositionX + minorIconHalfSize, settingsButtonPositionY + minorIconHalfSize);
 		ActivatableButton* settingsButton = new ActivatableButton(this, m_screenCamera, settingsBox, UIAction::GOTO_MAIN_SETTINGS, m_bitmapFont, "MainMenuSettings", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(settingsButton);
+
+		AABB2 howToPlayBox = AABB2(howToPlayButtonPositionX - minorIconHalfSize, howToPlayButtonPositionY - minorIconHalfSize, howToPlayButtonPositionX + minorIconHalfSize, howToPlayButtonPositionY + minorIconHalfSize);
+		ActivatableButton* howToPlayButton = new ActivatableButton(this, m_screenCamera, howToPlayBox, UIAction::GOTO_HOW_TO_PLAY, m_bitmapFont, "HowToPlay", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(howToPlayButton);
 	}
 	else if (uiID == UIGameHandlerID::MAIN_SETTINGS)
 	{
-
 		AABB2 musicVolumeSliderBox = AABB2(screenCenter.x * 0.75f, screenCenter.y * 0.6f, screenCenter.x * 1.33f, screenCenter.y * 0.5f);
 		ActivatableButton* musicVolumeSlider = new ActivatableButton(this, m_screenCamera, musicVolumeSliderBox, UIAction::NOTHING, m_bitmapFont, "SliderBar", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(musicVolumeSlider);
@@ -125,6 +132,101 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		ActivatableButton* backButton = new ActivatableButton(this, m_screenCamera, backBox, UIAction::GOTO_MAIN_MENU, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(backButton);
 	}
+	else if (uiID == UIGameHandlerID::HOW_TO_PLAY)
+	{
+		Vec2 backBoxPosition = Vec2(70.f, m_screenCamera->GetOrthoTopRight().y - 70.f);		
+		float boxHalfDimensions = 30.f;
+		AABB2 backBox = AABB2(backBoxPosition.x - boxHalfDimensions, backBoxPosition.y - boxHalfDimensions, backBoxPosition.x + boxHalfDimensions, backBoxPosition.y + boxHalfDimensions);
+		ActivatableButton* backButton = new ActivatableButton(this, m_screenCamera, backBox, UIAction::GOTO_MAIN_MENU, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(backButton);
+
+		float fontSize = 20.f;
+		float spacing = 30.f;
+		Vec2 textMinsPosition = Vec2(30.f, backBox.m_mins.y - spacing);
+		
+		std::string tutorialText = "Use the Left Mouse Button, spacebar, or up arrow to Jump.\n";
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Hold the jump button to keep jumping.\n";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Jump rings can be activated by pressing the jump button.\n";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Jump pads can be activated by the cube touches the pad.\n";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+		
+		tutorialText = "Each color of the pads and rings have its unique effects.\n";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+		
+		// New line
+		textMinsPosition.y -= spacing;
+		float subheaderYPosition = textMinsPosition.y;
+
+		tutorialText = "-=- Pads -=-";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Yellow : Big Jump Boost";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Blue   : Reverse Gravity";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Purple : Small Jump Boost";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		textMinsPosition = Vec2(830.f, subheaderYPosition);
+		
+		tutorialText = "-=- Orbs -=-";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Yellow : Regular Jump Boost";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Blue   : Reverse Gravity";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Purple : Small Jump Boost";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		textMinsPosition = Vec2(550.f, textMinsPosition.y - spacing);
+		
+		tutorialText = "-=- Speed Portal (unscaled) -=-";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Orange speed portal : 0.5x";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Blue speed portal   : 1x";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Green speed portal  : 2x";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Pink speed portal   : 3x";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+
+		tutorialText = "Red speed portal    : 4x";
+		textMinsPosition.y -= spacing;
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, tutorialText, textMinsPosition, fontSize);
+	}
 	else if (uiID == UIGameHandlerID::LEVEL_SELECT)
 	{
 		float playButtonScreenCenterOffset = 80.f;
@@ -147,18 +249,10 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		ActivatableButton* navRightButton = new ActivatableButton(this, m_screenCamera, rightBox, UIAction::NOTHING, m_bitmapFont, "NavigateRight", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(navRightButton);
 
-
 		Vec2 backBoxPosition = Vec2(70.f, m_screenCamera->GetOrthoTopRight().y - 70.f);
 		AABB2 backBox = AABB2(backBoxPosition.x - boxHalfDimensions, backBoxPosition.y - boxHalfDimensions, backBoxPosition.x + boxHalfDimensions, backBoxPosition.y + boxHalfDimensions);
 		ActivatableButton* backButton = new ActivatableButton(this, m_screenCamera, backBox, UIAction::GOTO_MAIN_MENU, m_bitmapFont, "Back", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(backButton);
-	}
-
-	else if (uiID == UIGameHandlerID::PLAYING_LEVEL)
-	{
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Whitebox Testing: Pause by Pressing ESC]", Vec2(1200.f, 750.f), plainTextFontSize, Rgba8::WHITE);
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Crash by Pressing F1]", Vec2(1200.f, 720.f), plainTextFontSize, Rgba8::WHITE);
-		// m_bitmapFont->AddVertsForText2D(plainTextVerts, "[Complete by Pressing F2]", Vec2(1200.f, 690.f), plainTextFontSize, Rgba8::WHITE);
 	}
 	else if (uiID == UIGameHandlerID::PAUSED_MENU)
 	{
@@ -216,6 +310,7 @@ void UIHandler::SetUI(UIGameHandlerID gameHandlerID)
 		case		UIGameHandlerID::MAIN_MENU:					m_navigationUI = UIGameHandlerID::MAIN_MENU;			break;
 		case		UIGameHandlerID::MAIN_SETTINGS:				m_navigationUI = UIGameHandlerID::MAIN_SETTINGS;		break;
 		case		UIGameHandlerID::LEVEL_SELECT:				m_navigationUI = UIGameHandlerID::LEVEL_SELECT;			break;
+		case		UIGameHandlerID::HOW_TO_PLAY:				m_navigationUI = UIGameHandlerID::HOW_TO_PLAY;			break;
 		case		UIGameHandlerID::PLAYING_LEVEL:				m_navigationUI = UIGameHandlerID::PLAYING_LEVEL;		break;
 		case		UIGameHandlerID::PAUSED_MENU:				m_navigationUI = UIGameHandlerID::PAUSED_MENU;			break;
 		case		UIGameHandlerID::LEVEL_CRASH:				m_navigationUI = UIGameHandlerID::LEVEL_CRASH;			break;

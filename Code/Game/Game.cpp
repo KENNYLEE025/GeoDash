@@ -207,15 +207,19 @@ void Game::Update()
 	// Update GameState
 	if (m_gameState == UIGameHandlerID::MAIN_MENU)
 	{
-		Update_MenuState();
+		Update_MenuStateInput();
 	}
 	else if (m_gameState == UIGameHandlerID::MAIN_SETTINGS)
 	{
-		Update_MainMenuSettings();
+		Update_MainMenuSettingsInput();
+	}
+	else if (m_gameState == UIGameHandlerID::HOW_TO_PLAY)
+	{
+		Update_HowToPlayInput();
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_SELECT)
 	{
-		Update_LevelSelectState();
+		Update_LevelSelectStateInput();
 	}
 	else if (m_gameState == UIGameHandlerID::PLAYING_LEVEL)
 	{
@@ -231,19 +235,19 @@ void Game::Update()
 			Update_OnEventGoToUIAction(UIAction::CRASH_PLAYER);
 		}
 
-		Update_InGameState(deltaSeconds);
+		Update_InGameStateInput(deltaSeconds);
 	}
 	else if (m_gameState == UIGameHandlerID::PAUSED_MENU)
 	{
-		Update_PausedGameState();
+		Update_PausedGameStateInput();
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_COMPLETE)
 	{
-		Update_LevelCompleteState();
+		Update_LevelCompleteStateInput();
 	}
 	else if (m_gameState == UIGameHandlerID::LEVEL_CRASH)
 	{
-		Update_LevelCrashState();
+		Update_LevelCrashStateInput();
 	}
 
 	if (m_canShowImGUI)	Update_ImGUI(deltaSeconds);
@@ -321,6 +325,8 @@ void Game::Update_ImGUI_LevelDebugInfo()
 	ImGui::Text(Stringf("Level Info: %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelID).c_str()).c_str());
 	ImGui::Text(Stringf("Object Count: %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_gdObjects.size()).c_str()).c_str());
 	ImGui::Text(Stringf("Object Count: %.0f",	!m_player ? 0.f		: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_finishedPositionX).c_str());
+	ImGui::Text("------------------------------");
+	ImGui::Text("");
 	ImGui::End();
 }
 
@@ -343,7 +349,7 @@ void Game::Update_ImGUI_PlayerInfo()
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_MenuState()
+void Game::Update_MenuStateInput()
 {
 	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
@@ -357,7 +363,7 @@ void Game::Update_MenuState()
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_MainMenuSettings()
+void Game::Update_MainMenuSettingsInput()
 {
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
 	{
@@ -367,7 +373,7 @@ void Game::Update_MainMenuSettings()
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_LevelSelectState()
+void Game::Update_LevelSelectStateInput()
 {
 	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
@@ -382,7 +388,17 @@ void Game::Update_LevelSelectState()
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_InGameState(float deltaSeconds)
+void Game::Update_HowToPlayInput()
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		Update_OnEventGoToUIAction(UIAction::GOTO_MAIN_MENU);
+	}
+}
+
+//-------------------------------------------------------------------------
+void Game::Update_InGameStateInput(float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
 
@@ -424,7 +440,7 @@ void Game::Update_InGameState(float deltaSeconds)
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_PausedGameState()
+void Game::Update_PausedGameStateInput()
 {
 	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
@@ -439,7 +455,7 @@ void Game::Update_PausedGameState()
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_LevelCompleteState()
+void Game::Update_LevelCompleteStateInput()
 {
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC) || g_engine->m_input->wasKeyJustPressed(' '))
 	{
@@ -450,7 +466,7 @@ void Game::Update_LevelCompleteState()
 }
 
 //-------------------------------------------------------------------------
-void Game::Update_LevelCrashState()
+void Game::Update_LevelCrashStateInput()
 {
 	if (g_engine->m_input->wasKeyJustPressed(' '))
 	{
@@ -478,6 +494,11 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 		case UIAction::GOTO_MAIN_SETTINGS:
 		{
 			ChangeGameState(UIGameHandlerID::MAIN_SETTINGS);
+			break;
+		}
+		case UIAction::GOTO_HOW_TO_PLAY:
+		{
+			ChangeGameState(UIGameHandlerID::HOW_TO_PLAY);
 			break;
 		}
 		case UIAction::GOTO_LEVEL_SELECT:

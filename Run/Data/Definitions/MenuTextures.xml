@@ -5,6 +5,7 @@
 	<Texture name="Play"				image="Data/Textures/GJ_playBtn_001.png" />
 	<Texture name="Back"				image="Data/Textures/GJ_backBtn_001.png" />
 	<Texture name="Exit"				image="Data/Textures/GJ_closeBtn_001.png" />
+	<Texture name="HowToPlay"				image="Data/Textures/GJ_helpBtn_001.png" />
 	<Texture name="Pause"				image="Data/Textures/GJ_pauseBtn_001.png" />
 	<Texture name="Retry"				image="Data/Textures/GJ_replayBtn_001.png" />
 	<Texture name="PlayLevel"			image="Data/Textures/GJ_playEditorBtn_001.png" />
