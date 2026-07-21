@@ -321,12 +321,12 @@ void Game::Update_ImGUI(float deltaSeconds)
 void Game::Update_ImGUI_LevelDebugInfo()
 {
 	ImGui::Begin("Level Information");
-	ImGui::Text(Stringf("Level Name: %s",		!m_player ? "N/A"	: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_source.c_str()).c_str());
-	ImGui::Text(Stringf("Level Info: %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelID).c_str()).c_str());
-	ImGui::Text(Stringf("Object Count: %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_gdObjects.size()).c_str()).c_str());
-	ImGui::Text(Stringf("Object Count: %.0f",	!m_player ? 0.f		: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_finishedPositionX).c_str());
+	ImGui::Text(Stringf("Level Name       : %s",		!m_player ? "N/A"	: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_source.c_str()).c_str());
+	ImGui::Text(Stringf("Level Info       : %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelID).c_str()).c_str());
+	ImGui::Text(Stringf("Object Count     : %s",		!m_player ? "N/A"	: std::to_string(m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_gdObjects.size()).c_str()).c_str());
+	ImGui::Text(Stringf("Finish Position X: %.0f",	!m_player ? 0.f		: m_levelHandler[(int)m_levelSelection]->m_levelProperties->m_finishedPositionX).c_str());
 	ImGui::Text("------------------------------");
-	ImGui::Text("");
+	ImGui::Checkbox("Toggle Grid: ", &m_canRenderGrid);
 	ImGui::End();
 }
 
@@ -345,6 +345,10 @@ void Game::Update_ImGUI_PlayerInfo()
 	ImGui::Checkbox("Toggle Textures: ", &m_player->m_canToggleTexture);
 	ImGui::Checkbox("Toggle Hitboxes: ", &m_player->m_canToggleHitboxes);
 	ImGui::Checkbox("Toggle No Clip: ", &m_player->m_isInvincible);
+	ImGui::Text("-------------------------");
+	ImGui::Text(Stringf("Player Coords (X, Y): %.0f, %.0f", &m_player->m_cubeCurrentPosition.x, &m_player->m_cubeCurrentPosition.y).c_str());
+	ImGui::Text(Stringf("On Ground           : %s", &m_player->m_isGrounded ? "Yes" : "No").c_str());
+	ImGui::Text(Stringf("Gravity             : %s", &m_player->m_isGravityReversed ? "Up" : "Down").c_str());
 	ImGui::End();
 }
 
@@ -513,6 +517,7 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 		{
 			CreateLevelsAndObjects();
 			CreatePlayer();
+			m_player->m_canAutoScroll = m_levelSelection == LevelSelection::TEST_LEVEL ? false : true;
 			ChangeGameState(UIGameHandlerID::PLAYING_LEVEL);
 			break;
 		}
@@ -534,13 +539,17 @@ void Game::Update_OnEventGoToUIAction(UIAction action)
 		case UIAction::RESTART_LEVEL:
 		{
 			bool canToggleHitboxes = m_player->m_canToggleHitboxes;
-			bool canToggleTexture = m_player->m_canToggleTexture;
+			bool canToggleTexture  = m_player->m_canToggleTexture;
+			bool canNoClip			= m_player->m_isInvincible;
 			DeletePlayer();
 			DeleteLevelsAndObjects();
 			CreateLevelsAndObjects();
 			CreatePlayer();
 			m_player->m_canToggleHitboxes = canToggleHitboxes;
 			m_player->m_canToggleTexture = canToggleTexture;
+			m_player->m_isInvincible = canNoClip;
+			m_player->m_canAutoScroll = m_levelSelection == LevelSelection::TEST_LEVEL ? false : true;
+
 			ChangeGameState(UIGameHandlerID::PLAYING_LEVEL);
 			break;
 		}

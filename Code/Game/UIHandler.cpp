@@ -1,15 +1,14 @@
 #include "Game/UIHandler.hpp"
 
+#include "Game/App.hpp"
 #include "Game/GameCommon.hpp"
+#include "Game/Player.hpp"
 #include "Game/UIGameHandlerID.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/Camera.hpp"
-#include "Player.hpp"
-#include "App.hpp"
-#include <Engine/Math/MathUtils.hpp>
-
 
 //-----------------------------------------------------------------------------------------------
 UIHandler::UIHandler(Game* owner, Camera* screenCamera, BitmapFont* font)
@@ -100,22 +99,30 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	}
 	else if (uiID == UIGameHandlerID::MAIN_SETTINGS)
 	{
-		AABB2 musicVolumeSliderBox = AABB2(screenCenter.x * 0.75f, screenCenter.y * 0.6f, screenCenter.x * 1.33f, screenCenter.y * 0.5f);
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Audio Settings", Vec2(500.f, 600.f), 50.f);
+
+		float maxSliderX = screenCenter.x * 1.33f;
+		float minSliderX = screenCenter.x * 0.75f;
+
+		AABB2 musicVolumeSliderBox = AABB2(minSliderX, screenCenter.y * 0.6f, maxSliderX, screenCenter.y * 0.5f);
 		ActivatableButton* musicVolumeSlider = new ActivatableButton(this, m_screenCamera, musicVolumeSliderBox, UIAction::NOTHING, m_bitmapFont, "SliderBar", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(musicVolumeSlider);
 
-		AABB2 soundEffectVolumeSliderBox = AABB2(screenCenter.x * 0.75f, screenCenter.y * 0.3f, screenCenter.x * 1.33f, screenCenter.y * 0.2f);
+		AABB2 soundEffectVolumeSliderBox = AABB2(minSliderX, screenCenter.y * 0.3f, maxSliderX, screenCenter.y * 0.2f);
 		ActivatableButton* soundEffectVolumeSlider = new ActivatableButton(this, m_screenCamera, soundEffectVolumeSliderBox, UIAction::NOTHING, m_bitmapFont, "SliderBar", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(soundEffectVolumeSlider);
 
-		m_minMusicVolumeButton = Vec2(screenCenter.x * 0.75f - SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.55f - SLIDER_BUTTON_HALF_SIZE);
-		m_maxMusicVolumeButton = Vec2(screenCenter.x * 0.75f + SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.55f + SLIDER_BUTTON_HALF_SIZE);
+		float musicVolumeX = RangeMapClamped(m_owner->m_audioHandler->m_musicVolume, 0.f, 1.f, minSliderX, maxSliderX);
+		float sfxVolumeX = RangeMapClamped(m_owner->m_audioHandler->m_musicVolume, 0.f, 1.f, minSliderX, maxSliderX);
+
+		m_minMusicVolumeButton = Vec2(musicVolumeX - SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.55f - SLIDER_BUTTON_HALF_SIZE);
+		m_maxMusicVolumeButton = Vec2(musicVolumeX + SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.55f + SLIDER_BUTTON_HALF_SIZE);
 		AABB2 musicVolumeBox = AABB2(m_minMusicVolumeButton, m_maxMusicVolumeButton);
 		ActivatableButton* musicButton = new ActivatableButton(this, m_screenCamera, musicVolumeBox, UIAction::NOTHING, m_bitmapFont, "SliderButton_Music", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(musicButton);
 		
-		m_minSFXVolumeButton = Vec2(screenCenter.x * 0.75f - SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.25f - SLIDER_BUTTON_HALF_SIZE);
-		m_maxSFXVolumeButton = Vec2(screenCenter.x * 0.75f + SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.25f + SLIDER_BUTTON_HALF_SIZE);
+		m_minSFXVolumeButton = Vec2(sfxVolumeX - SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.25f - SLIDER_BUTTON_HALF_SIZE);
+		m_maxSFXVolumeButton = Vec2(sfxVolumeX + SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.25f + SLIDER_BUTTON_HALF_SIZE);
 		AABB2 soundEffectVolumeBox = AABB2(m_minSFXVolumeButton, m_maxSFXVolumeButton);
 		ActivatableButton* soundEffectButton = new ActivatableButton(this, m_screenCamera, soundEffectVolumeBox, UIAction::NOTHING, m_bitmapFont, "SliderButton_SFX", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(soundEffectButton);
@@ -264,6 +271,38 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		AABB2 retryBoxLocation = AABB2(screenCenter.x * 1.25f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 1.25f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
 		ActivatableButton* buttonToRetry = new ActivatableButton(this, m_screenCamera, retryBoxLocation, UIAction::RESTART_LEVEL, m_bitmapFont, "Retry", defaultBoxColor, defaultTextColor);
 		activatableButtonVerts.push_back(buttonToRetry);
+
+		float maxSliderX = screenCenter.x * 1.33f;
+		float minSliderX = screenCenter.x * 0.75f;
+
+		AABB2 musicVolumeSliderBox = AABB2(minSliderX, screenCenter.y * 0.6f, maxSliderX, screenCenter.y * 0.5f);
+		ActivatableButton* musicVolumeSlider = new ActivatableButton(this, m_screenCamera, musicVolumeSliderBox, UIAction::NOTHING, m_bitmapFont, "SliderBar", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(musicVolumeSlider);
+
+		AABB2 soundEffectVolumeSliderBox = AABB2(minSliderX, screenCenter.y * 0.3f, maxSliderX, screenCenter.y * 0.2f);
+		ActivatableButton* soundEffectVolumeSlider = new ActivatableButton(this, m_screenCamera, soundEffectVolumeSliderBox, UIAction::NOTHING, m_bitmapFont, "SliderBar", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(soundEffectVolumeSlider);
+
+		float musicVolumeX = RangeMapClamped(m_owner->m_audioHandler->m_musicVolume, 0.f, 1.f, minSliderX, maxSliderX);
+		float sfxVolumeX = RangeMapClamped(m_owner->m_audioHandler->m_musicVolume, 0.f, 1.f, minSliderX, maxSliderX);
+
+		m_minMusicVolumeButton = Vec2(musicVolumeX - SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.55f - SLIDER_BUTTON_HALF_SIZE);
+		m_maxMusicVolumeButton = Vec2(musicVolumeX + SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.55f + SLIDER_BUTTON_HALF_SIZE);
+		AABB2 musicVolumeBox = AABB2(m_minMusicVolumeButton, m_maxMusicVolumeButton);
+		ActivatableButton* musicButton = new ActivatableButton(this, m_screenCamera, musicVolumeBox, UIAction::NOTHING, m_bitmapFont, "SliderButton_Music", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(musicButton);
+
+		m_minSFXVolumeButton = Vec2(sfxVolumeX - SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.25f - SLIDER_BUTTON_HALF_SIZE);
+		m_maxSFXVolumeButton = Vec2(sfxVolumeX + SLIDER_BUTTON_HALF_SIZE, screenCenter.y * 0.25f + SLIDER_BUTTON_HALF_SIZE);
+		AABB2 soundEffectVolumeBox = AABB2(m_minSFXVolumeButton, m_maxSFXVolumeButton);
+		ActivatableButton* soundEffectButton = new ActivatableButton(this, m_screenCamera, soundEffectVolumeBox, UIAction::NOTHING, m_bitmapFont, "SliderButton_SFX", defaultBoxColor, defaultTextColor);
+		activatableButtonVerts.push_back(soundEffectButton);
+
+		float settingsFontSize = 30.f;
+		Vec2 soundEffectTextPosition = Vec2(screenCenter.x * 0.98f, screenCenter.y * 0.35f);
+		Vec2 musicTextPosition = Vec2(screenCenter.x * 0.95f, screenCenter.y * 0.65f);
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, "SFX", soundEffectTextPosition, settingsFontSize);
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Music", musicTextPosition, settingsFontSize);
 	}
 	else if (uiID == UIGameHandlerID::LEVEL_CRASH)
 	{
@@ -435,9 +474,9 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 			// Render_GDCoordsUI();
 			Render_GameplayStats();
 			std::vector<Vertex> verts;
-			Vec2 basisNormal = g_app->m_game->m_player->m_orientedHitbox.m_iBasisNormal;
-			m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis: %.2f, %.2f", basisNormal.x, basisNormal.y), Vec2(10.f, 200.f), 15.f, Rgba8::WHITE);
-			m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis Degrees : %.1f", Atan2Degrees(basisNormal.y, basisNormal.x)), Vec2(10.f, 220.f), 15.f, Rgba8::WHITE);
+			// Vec2 basisNormal = g_app->m_game->m_player->m_orientedHitbox.m_iBasisNormal;
+			// m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis: %.2f, %.2f", basisNormal.x, basisNormal.y), Vec2(10.f, 200.f), 15.f, Rgba8::WHITE);
+			// m_bitmapFont->AddVertsForText2D(verts, Stringf("Orientation Basis Degrees : %.1f", Atan2Degrees(basisNormal.y, basisNormal.x)), Vec2(10.f, 220.f), 15.f, Rgba8::WHITE);
 
 			g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 			g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
@@ -453,7 +492,35 @@ void UIHandler::Render(UIGameHandlerID currentState) const
 		if (!player) return;
 		
 		std::vector<Vertex> verts;
-		m_bitmapFont->AddVertsForText2D(verts, Stringf("Progress Percentage: %.2f", player->m_playerProgressPercentage), Vec2(350.f, 420.f), 16.f, Rgba8::WHITE);
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Progress Percentage: %.2f", player->m_playerProgressPercentage), Vec2(650.f, 420.f), 16.f, Rgba8::WHITE);
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Attempts: %i", m_owner->m_gameplayStatsOnLevel.m_attemptCount), Vec2(650.f, 400.f), 16.f, Rgba8::WHITE);
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Jumps: %i", m_owner->m_gameplayStatsOnLevel.m_jumpCount), Vec2(650.f, 380.f), 16.f, Rgba8::WHITE);
+		
+		int seconds = (int)m_owner->m_gameplayStatsOnLevel.m_levelTimer % 60;
+		int minutes = (int)m_owner->m_gameplayStatsOnLevel.m_levelTimer / 60;
+		int hours = minutes / 60;
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Playtime: %ih %im %is", hours, minutes, seconds), Vec2(650.f, 360.f), 16.f);
+
+		g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
+		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());
+	}
+
+	if (currentState == UIGameHandlerID::LEVEL_COMPLETE)
+	{
+		Player*& player = m_owner->m_player;
+		if (!player) return;
+
+		std::vector<Vertex> verts;
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Progress Percentage: %.2f", player->m_playerProgressPercentage), Vec2(650.f, 420.f), 16.f, Rgba8::WHITE);
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Attempts: %i", m_owner->m_gameplayStatsOnLevel.m_attemptCount), Vec2(650.f, 400.f), 16.f, Rgba8::WHITE);
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Jumps: %i", m_owner->m_gameplayStatsOnLevel.m_jumpCount), Vec2(650.f, 380.f), 16.f, Rgba8::WHITE);
+
+		int seconds = (int)m_owner->m_gameplayStatsOnLevel.m_levelTimer % 60;
+		int minutes = (int)m_owner->m_gameplayStatsOnLevel.m_levelTimer / 60;
+		int hours = minutes / 60;
+		m_bitmapFont->AddVertsForText2D(verts, Stringf("Playtime: %ih %im %is", hours, minutes, seconds), Vec2(650.f, 360.f), 16.f);
+
 		g_engine->m_renderer->BindTexture(&m_bitmapFont->GetTexture());
 		g_engine->m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 		g_engine->m_renderer->DrawVertexArray((int)verts.size(), verts.data());

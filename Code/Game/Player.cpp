@@ -213,6 +213,11 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 
 	int numPhysicsSteps = 0;
 
+	if (g_engine->m_input->wasKeyJustPressed('I'))
+	{
+		m_isInvincible = !m_isInvincible;
+	}
+
 	while (m_physicsAccumulator >= FIXED_PHYSICS_TIMESTEP && numPhysicsSteps < maxPhysicsStepsPerFrame)
 	{
 		UpdateMovement_PhysicsFixedTimestep(FIXED_PHYSICS_TIMESTEP);
