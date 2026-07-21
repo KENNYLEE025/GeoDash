@@ -263,6 +263,8 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 	}
 	else if (uiID == UIGameHandlerID::PAUSED_MENU)
 	{
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Game Paused", Vec2(screenCenter.x * 0.65f, screenCenter.y * 1.33f), 50.f);
+
 		float screenCenterOffset = 40.f;
 		AABB2 backBoxLocation = AABB2(screenCenter.x * 0.75f - screenCenterOffset, screenCenter.y * 0.75f - screenCenterOffset, screenCenter.x * 0.75f + screenCenterOffset, screenCenter.y * 0.75f + screenCenterOffset);
 		ActivatableButton* buttonToLevelSelect = new ActivatableButton(this, m_screenCamera, backBoxLocation, UIAction::GOTO_LEVEL_SELECT, m_bitmapFont, "LevelSelect", defaultBoxColor, defaultTextColor);
