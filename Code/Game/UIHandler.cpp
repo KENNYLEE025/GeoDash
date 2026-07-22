@@ -65,7 +65,7 @@ void UIHandler::CreateEachUIElementForID(UIGameHandlerID uiID)
 		float creditsFont = 12.f;
 
 		m_bitmapFont->AddVertsForText2D(plainTextVerts, "Created by Kenny Lee", Vec2(10.f, 40.f), creditsFont, Rgba8::WHITE);
-		m_bitmapFont->AddVertsForText2D(plainTextVerts, "SMU Guildhall - C35 Fall 2025", Vec2(10.f, 20.f), creditsFont, Rgba8::WHITE);
+		m_bitmapFont->AddVertsForText2D(plainTextVerts, "SMU Guildhall - C35 Summer 2026", Vec2(10.f, 20.f), creditsFont, Rgba8::WHITE);
 
 		// Activatable Buttons
 		float playButtonScreenCenterOffset = 80.f;

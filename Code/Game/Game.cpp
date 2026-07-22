@@ -346,9 +346,9 @@ void Game::Update_ImGUI_PlayerInfo()
 	ImGui::Checkbox("Toggle Hitboxes: ", &m_player->m_canToggleHitboxes);
 	ImGui::Checkbox("Toggle No Clip: ", &m_player->m_isInvincible);
 	ImGui::Text("-------------------------");
-	ImGui::Text(Stringf("Player Coords (X, Y): %.0f, %.0f", &m_player->m_cubeCurrentPosition.x, &m_player->m_cubeCurrentPosition.y).c_str());
-	ImGui::Text(Stringf("On Ground           : %s", &m_player->m_isGrounded ? "Yes" : "No").c_str());
-	ImGui::Text(Stringf("Gravity             : %s", &m_player->m_isGravityReversed ? "Up" : "Down").c_str());
+	ImGui::Text(Stringf("Player Coords (X, Y): %.1f, %.1f", m_player->m_cubeCurrentPosition.x, m_player->m_cubeCurrentPosition.y).c_str());
+	ImGui::Text(Stringf("On Ground           : %s", m_player->m_isGrounded ? "Yes" : "No").c_str());
+	ImGui::Text(Stringf("Gravity             : %s", m_player->m_isGravityReversed ? "Up" : "Down").c_str());
 	ImGui::End();
 }
 
@@ -395,7 +395,7 @@ void Game::Update_LevelSelectStateInput()
 		int firstLevelSelection = (int)LevelSelection::FIRST_LEVEL;
 		int lastLevelSelection = (int)LevelSelection::LAST_LEVEL;
 		int levelSelectionIndex = (int)m_levelSelection - 1;
-		if (levelSelectionIndex < 0)
+		if (levelSelectionIndex < firstLevelSelection)
 		{
 			levelSelectionIndex = lastLevelSelection;
 		}
