@@ -293,7 +293,7 @@ void Game::HandleLevelCompleteAudio()
 //-------------------------------------------------------------------------
 void Game::Update_OnConsoleOpenFull()
 {
-	if (!m_audioHandler)	return;
+	if (!m_audioHandler || m_gameState != UIGameHandlerID::PLAYING_LEVEL)	return;
 	
 	if (g_engine->m_console->GetMode() == OPEN_FULL)
 	{
