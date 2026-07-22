@@ -389,6 +389,31 @@ void Game::Update_LevelSelectStateInput()
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		Update_OnEventGoToUIAction(UIAction::GOTO_MAIN_MENU);
 	}
+	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFTARROW))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_LEFTARROW);
+		int firstLevelSelection = (int)LevelSelection::FIRST_LEVEL;
+		int lastLevelSelection = (int)LevelSelection::LAST_LEVEL;
+		int levelSelectionIndex = (int)m_levelSelection - 1;
+		if (levelSelectionIndex < 0)
+		{
+			levelSelectionIndex = lastLevelSelection;
+		}
+		m_levelSelection = (LevelSelection)levelSelectionIndex;
+	}
+	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RIGHTARROW))
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_LEFTARROW);
+		int firstLevelSelection = (int)LevelSelection::FIRST_LEVEL;
+		int lastLevelSelection = (int)LevelSelection::LAST_LEVEL;
+		int levelSelectionIndex = (int)m_levelSelection + 1;
+		if (levelSelectionIndex > lastLevelSelection)
+		{
+			levelSelectionIndex = firstLevelSelection;
+		}
+
+		m_levelSelection = (LevelSelection)levelSelectionIndex;
+	}
 }
 
 //-------------------------------------------------------------------------
