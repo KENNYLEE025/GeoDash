@@ -252,7 +252,7 @@ void Game::Update()
 
 	if (m_canShowImGUI)	Update_ImGUI(deltaSeconds);
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_TAB))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_TAB))
 	{
 		m_canShowImGUI = !m_canShowImGUI;
 	}
@@ -355,12 +355,12 @@ void Game::Update_ImGUI_PlayerInfo()
 //-------------------------------------------------------------------------
 void Game::Update_MenuStateInput()
 {
-	if (g_engine->m_input->wasKeyJustPressed(' '))
+	if (g_engine->m_input->WasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
 		ChangeGameState(UIGameHandlerID::LEVEL_SELECT);
 	}
-	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))	
+	else if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC))	
 	{
 		g_app->m_isQuitting = true;
 	}
@@ -369,7 +369,7 @@ void Game::Update_MenuStateInput()
 //-------------------------------------------------------------------------
 void Game::Update_MainMenuSettingsInput()
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		ChangeGameState(UIGameHandlerID::MAIN_MENU);
@@ -379,17 +379,17 @@ void Game::Update_MainMenuSettingsInput()
 //-------------------------------------------------------------------------
 void Game::Update_LevelSelectStateInput()
 {
-	if (g_engine->m_input->wasKeyJustPressed(' '))
+	if (g_engine->m_input->WasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
 		Update_OnEventGoToUIAction(UIAction::PLAY_LEVEL);
 	}
-	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	else if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		Update_OnEventGoToUIAction(UIAction::GOTO_MAIN_MENU);
 	}
-	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFTARROW))
+	else if (g_engine->m_input->WasKeyJustPressed(KEYCODE_LEFTARROW))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_LEFTARROW);
 		int firstLevelSelection = (int)LevelSelection::FIRST_LEVEL;
@@ -401,7 +401,7 @@ void Game::Update_LevelSelectStateInput()
 		}
 		m_levelSelection = (LevelSelection)levelSelectionIndex;
 	}
-	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RIGHTARROW))
+	else if (g_engine->m_input->WasKeyJustPressed(KEYCODE_RIGHTARROW))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_LEFTARROW);
 		int firstLevelSelection = (int)LevelSelection::FIRST_LEVEL;
@@ -419,7 +419,7 @@ void Game::Update_LevelSelectStateInput()
 //-------------------------------------------------------------------------
 void Game::Update_HowToPlayInput()
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		Update_OnEventGoToUIAction(UIAction::GOTO_MAIN_MENU);
@@ -431,7 +431,7 @@ void Game::Update_InGameStateInput(float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
 
-	if (g_engine->m_input->wasKeyJustPressed('G'))
+	if (g_engine->m_input->WasKeyJustPressed('G'))
 	{
 		m_canRenderGrid = !m_canRenderGrid;
 	}
@@ -451,17 +451,17 @@ void Game::Update_InGameStateInput(float deltaSeconds)
 		Update_OnEventGoToUIAction(UIAction::COMPLETE_LEVEL);
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		Update_OnEventGoToUIAction(UIAction::PAUSE_GAME);
 	}
-	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F1))
+	else if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F1))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_F1);
 		Update_OnEventGoToUIAction(UIAction::CRASH_PLAYER);
 	}
-	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F2))
+	else if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F2))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_F2);
 		Update_OnEventGoToUIAction(UIAction::COMPLETE_LEVEL);
@@ -471,12 +471,12 @@ void Game::Update_InGameStateInput(float deltaSeconds)
 //-------------------------------------------------------------------------
 void Game::Update_PausedGameStateInput()
 {
-	if (g_engine->m_input->wasKeyJustPressed(' '))
+	if (g_engine->m_input->WasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
 		Update_OnEventGoToUIAction(UIAction::RESUME_GAME);
 	}
-	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	else if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		Update_OnEventGoToUIAction(UIAction::GOTO_LEVEL_SELECT);
@@ -486,7 +486,7 @@ void Game::Update_PausedGameStateInput()
 //-------------------------------------------------------------------------
 void Game::Update_LevelCompleteStateInput()
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC) || g_engine->m_input->wasKeyJustPressed(' '))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC) || g_engine->m_input->WasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		g_engine->m_input->HandleKeyReleased(' ');
@@ -497,13 +497,13 @@ void Game::Update_LevelCompleteStateInput()
 //-------------------------------------------------------------------------
 void Game::Update_LevelCrashStateInput()
 {
-	if (g_engine->m_input->wasKeyJustPressed(' '))
+	if (g_engine->m_input->WasKeyJustPressed(' '))
 	{
 		g_engine->m_input->HandleKeyReleased(' ');
 		Update_OnEventGoToUIAction(UIAction::RESTART_LEVEL);
 
 	}
-	else if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	else if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC))
 	{
 		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 		Update_OnEventGoToUIAction(UIAction::GOTO_LEVEL_SELECT);

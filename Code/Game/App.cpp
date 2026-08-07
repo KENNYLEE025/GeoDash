@@ -138,18 +138,18 @@ void App::Render() const
 //-------------------------------------------------------------------------
 void App::UpdateInputFromKeyboard()
 {
-	m_isSlowMo = g_engine->m_input->isKeyDown('T');
+	m_isSlowMo = g_engine->m_input->IsKeyDown('T');
 
-	if (g_engine->m_input->wasKeyJustPressed('P'))			
+	if (g_engine->m_input->WasKeyJustPressed('P'))			
 	{
 		m_isPaused = !m_isPaused;
 	}
-	if (g_engine->m_input->wasKeyJustPressed('O'))			
+	if (g_engine->m_input->WasKeyJustPressed('O'))			
 	{ 
 		m_isPaused = false;
 		m_pauseAfterNextUpdate = true;
 	}
-	if (g_engine->m_input->wasKeyJustPressed(119))			
+	if (g_engine->m_input->WasKeyJustPressed(119))			
 	{
 		delete m_game;
 		m_game = nullptr;

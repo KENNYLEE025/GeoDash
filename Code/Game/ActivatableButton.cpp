@@ -42,7 +42,7 @@ UIAction ActivatableButton::Update()
 	if (IsHoveringAtBox())
 	{
 		m_buttonColor = Rgba8(200, 200, 200, 200);
-		if (m_buttonTextureName == "SliderButton_SFX" && g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
+		if (m_buttonTextureName == "SliderButton_SFX" && g_engine->m_input->IsKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
 		{
 			float minX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 0.75f;
 			float maxX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 1.33f;
@@ -63,7 +63,7 @@ UIAction ActivatableButton::Update()
 			}
 			return UIAction::NOTHING;
 		}
-		if (m_buttonTextureName == "SliderButton_Music" && g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
+		if (m_buttonTextureName == "SliderButton_Music" && g_engine->m_input->IsKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
 		{
 			float minX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 0.75f;
 			float maxX = m_owner->m_screenCamera->GetOrthoTopRight().x * 0.5f * 1.33f;
@@ -85,7 +85,7 @@ UIAction ActivatableButton::Update()
 			return UIAction::NOTHING;
 		}
 
-		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))
+		if (g_engine->m_input->WasKeyJustPressed(KEYCODE_LEFT_MOUSE_BUTTON))
 		{
 			g_engine->m_input->HandleKeyReleased(KEYCODE_LEFT_MOUSE_BUTTON);
 			m_isClicked = true;

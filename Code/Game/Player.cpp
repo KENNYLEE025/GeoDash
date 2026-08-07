@@ -97,12 +97,12 @@ void Player::UpdateMovement_HorizontalInput(float deltaSeconds)
 	{
 		m_currentHorizontalSpeed = 0.f;
 
-		if (g_engine->m_input->isKeyDown('A'))
+		if (g_engine->m_input->IsKeyDown('A'))
 		{
 			m_currentHorizontalSpeed -= m_horizontalSpeedFactor;
 		}
 
-		if (g_engine->m_input->isKeyDown('D'))
+		if (g_engine->m_input->IsKeyDown('D'))
 		{
 			m_currentHorizontalSpeed += m_horizontalSpeedFactor;
 		}
@@ -111,11 +111,11 @@ void Player::UpdateMovement_HorizontalInput(float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void Player::Update_PlayerVisuals()
 {
-	if (g_engine->m_input->wasKeyJustPressed('T'))
+	if (g_engine->m_input->WasKeyJustPressed('T'))
 	{
 		m_canToggleTexture = !m_canToggleTexture;
 	}
-	if (g_engine->m_input->wasKeyJustPressed('H'))
+	if (g_engine->m_input->WasKeyJustPressed('H'))
 	{
 		m_canToggleHitboxes = !m_canToggleHitboxes;
 	}
@@ -213,7 +213,7 @@ void Player::UpdateMovement_Physics(float deltaSeconds)
 
 	int numPhysicsSteps = 0;
 
-	if (g_engine->m_input->wasKeyJustPressed('I'))
+	if (g_engine->m_input->WasKeyJustPressed('I'))
 	{
 		m_isInvincible = !m_isInvincible;
 	}
@@ -562,7 +562,7 @@ float Player::CalculateNearestQuadrantDegrees(float degrees)
 //-----------------------------------------------------------------------------------------------
 bool Player::IsJumpInputDown() const
 {
-	return g_engine->m_input->isKeyDown(' ') || g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON) || g_engine->m_input->isKeyDown(KEYCODE_UPARROW);
+	return g_engine->m_input->IsKeyDown(' ') || g_engine->m_input->IsKeyDown(KEYCODE_LEFT_MOUSE_BUTTON) || g_engine->m_input->IsKeyDown(KEYCODE_UPARROW);
 }
 
 //-----------------------------------------------------------------------------------------------
